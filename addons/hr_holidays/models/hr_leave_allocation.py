@@ -1200,15 +1200,20 @@ class HrLeaveAllocation(models.Model):
 
         :raise UserError: when another state is given
         """
+        employees_sudo = self.env['hr.employee'].sudo().browse({
+            values['employee_id'] for values in vals_list if values.get('employee_id')})
         for values in vals_list:
             if 'state' in values and values['state'] != 'confirm':
                 raise UserError(_('Incorrect state for new allocation'))
             employee_id = values.get('employee_id', False)
             if not values.get('department_id'):
-                values.update({'department_id': self.env['hr.employee'].sudo().browse(employee_id).department_id.id})
+                employee_sudo = employees_sudo.browse(employee_id).with_prefetch(employees_sudo.ids)
+                values.update({'department_id': employee_sudo.department_id.id})
         allocations = super(HrLeaveAllocation, self.with_context(mail_create_nosubscribe=True)).create(vals_list)
         is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         skip_auto_approve = self.env.context.get('allocation_skip_auto_approve', False)
+        is_import = self.env.context.get('import_file')
+        allocations_to_approve = self.env['hr.leave.allocation']
         for allocation in allocations:
             partners_to_subscribe = set()
             if allocation.employee_id.user_id:
@@ -1216,9 +1221,6 @@ class HrLeaveAllocation(models.Model):
             if allocation.validation_type == 'hr':
                 partners_to_subscribe.add(allocation.employee_id.sudo().parent_id.user_id.partner_id.id)
                 partners_to_subscribe.add(allocation.employee_id.leave_manager_id.partner_id.id)
-            allocation.message_subscribe(partner_ids=tuple(partners_to_subscribe))
-            if not self.env.context.get('import_file'):
-                allocation.activity_update()
             if allocation.state == "confirm" and (
                 allocation.validation_type == "no_validation"
                 or (
@@ -1227,7 +1229,15 @@ class HrLeaveAllocation(models.Model):
                     and not skip_auto_approve
                 )
             ):
-                allocation.action_approve()
+                allocations_to_approve += allocation
+                if allocation.validation_type != 'no_validation' and not is_import:
+                    # approved at once: its approver follows it, without an activity to approve it
+                    partners_to_subscribe.update(allocation.sudo()._get_responsible_for_approval().partner_id.ids)
+            allocation.message_subscribe(partner_ids=tuple(partners_to_subscribe))
+        if not is_import:
+            (allocations - allocations_to_approve).activity_update()
+        if allocations_to_approve:
+            allocations_to_approve.action_approve()
         return allocations
 
     def write(self, vals):
