@@ -27,7 +27,7 @@ patch(PosPaymentMethod.prototype, {
                 (pl) =>
                     pl.payment_method_id.id === this.id &&
                     pl.uuid !== paymentline?.uuid &&
-                    pl.isProcessing()
+                    pl.isProcessing
             );
             if (hasProcessingPaymentSameSticker) {
                 return {
@@ -49,5 +49,13 @@ patch(PosPaymentMethod.prototype, {
             return super.getPaymentInterfaceStates({ ...args, order: undefined });
         }
         return super.getPaymentInterfaceStates(args);
+    },
+
+    getUnsettledPayment(order) {
+        // Two payments can run side by side, so always add a new line
+        if (this.payment_provider === "bancontact_pay" && this.bancontact_usage === "display") {
+            return undefined;
+        }
+        return super.getUnsettledPayment(order);
     },
 });

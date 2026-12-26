@@ -3,7 +3,14 @@ import { advanceTime } from "@odoo/hoot-mock";
 import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { session } from "@web/session";
 import { patch } from "@web/core/utils/patch";
-import { setupPosEnv, getFilledOrder, expectFormattedPrice, addTestTerminals } from "../utils";
+import {
+    setupPosEnv,
+    getFilledOrder,
+    expectFormattedPrice,
+    addTestTerminals,
+    createPaymentLine,
+} from "../utils";
+import { PosPayment } from "@point_of_sale/app/models/pos_payment";
 import { definePosModels } from "../data/generate_model_definitions";
 import { queryOne } from "@odoo/hoot-dom";
 import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
@@ -157,6 +164,183 @@ test("onClickProvider", async () => {
     expect(order.payment_ids[0].payment_method_id).toBe(terminal2);
 });
 
+test("deletePaymentLine", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const cash = store.models["pos.payment.method"].get(1);
+    const [terminal] = addTestTerminals(store, 1);
+    const comp = await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+
+    let cancelSuccess;
+    const cancelledLines = [];
+    patch(PosPayment.prototype, {
+        async cancelPayment() {
+            cancelledLines.push(this.uuid);
+            return cancelSuccess;
+        },
+    });
+    const deleteLine = async (line) => {
+        comp.deletePaymentLine(line.uuid);
+        await animationFrame();
+        return !order.payment_ids.includes(line);
+    };
+
+    // Not cancellable: removed at once
+    const cashLine = createPaymentLine(store, order, cash);
+    expect(cashLine.isCancellable).toBe(false);
+    expect(await deleteLine(cashLine)).toBe(true);
+    expect(cancelledLines).toHaveLength(0);
+
+    // Cancellable: removed only when the cancel succeeds
+    const waitingLine = createPaymentLine(store, order, terminal, {
+        payment_status: "waiting_card",
+    });
+    expect(waitingLine.isCancellable).toBe(true);
+    cancelSuccess = false;
+    expect(await deleteLine(waitingLine)).toBe(false);
+    expect(cancelledLines).toEqual([waitingLine.uuid]);
+
+    cancelSuccess = true;
+    expect(await deleteLine(waitingLine)).toBe(true);
+    expect(cancelledLines).toEqual([waitingLine.uuid, waitingLine.uuid]);
+});
+
+test("addNewPaymentLine selects the unsettled line of the same method", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const [terminal] = addTestTerminals(store, 1);
+    const comp = await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+
+    await comp.addNewPaymentLine(terminal);
+    expect(order.payment_ids).toHaveLength(1);
+    const line = order.payment_ids[0];
+
+    for (const status of ["pending", "failed", "waiting_card", "unknown"]) {
+        line.payment_status = status;
+        order.uiState.selected_paymentline_uuid = null;
+        await comp.addNewPaymentLine(terminal);
+        expect(order.payment_ids).toHaveLength(1);
+        expect(line.isSelected()).toBe(true, { message: `${status} line is selected` });
+    }
+
+    // A done line is settled: the method can be used again
+    line.payment_status = "done";
+    await comp.addNewPaymentLine(terminal);
+    expect(order.payment_ids).toHaveLength(2);
+});
+
+test("addNewPaymentLine does not select the line of another method", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const [terminal1, terminal2] = addTestTerminals(store);
+    const line = createPaymentLine(store, order, terminal1, { payment_status: "waiting_card" });
+    const comp = await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    const dialogs = [];
+    patchWithCleanup(comp.dialog, {
+        add: (_component, props) => dialogs.push(props),
+    });
+
+    await comp.addNewPaymentLine(terminal2);
+    expect(order.payment_ids).toHaveLength(1);
+    expect(line.isSelected()).toBe(false);
+    expect(dialogs.map((dialog) => dialog.body)).toEqual([
+        "There is already an electronic payment in progress.",
+    ]);
+});
+
+test("payment method button is dimmed only when it cannot be used", async () => {
+    const store = await setupPosEnv();
+    const otherOrder = await getFilledOrder(store);
+    const order = await getFilledOrder(store);
+    const [terminal] = addTestTerminals(store, 1);
+    await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    const button = `.paymentmethod:contains("${terminal.name}")`;
+    expect(button).not.toHaveClass("opacity-50");
+
+    // In use by another order: tapping it shows an error
+    createPaymentLine(store, otherOrder, terminal, { payment_status: "waiting_card" });
+    await animationFrame();
+    expect(button).toHaveClass("opacity-50");
+
+    // This order has a line of the method too: tapping it selects that line
+    createPaymentLine(store, order, terminal, { payment_status: "waiting_card" });
+    await animationFrame();
+    expect(button).not.toHaveClass("opacity-50");
+});
+
+test("onNewTip", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const card = store.models["pos.payment.method"].get(2);
+    const comp = await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    const paymentline = createPaymentLine(store, order, card);
+
+    const tips = [];
+    const notifications = [];
+    patch(store, {
+        async setTip(tipAmount) {
+            tips.push(tipAmount);
+        },
+    });
+    patch(comp, {
+        computeNewTip: ({ value }) => value,
+    });
+    patch(comp.notification, {
+        add: (message) => notifications.push(message),
+    });
+
+    // No value: nothing happens
+    await comp.onNewTip({ newValue: undefined, type: "fixed", currentTipAmount: 0, change: 0 });
+    expect(tips).toEqual([]);
+
+    // No selected line: the tip is only set on the order
+    await comp.onNewTip({ newValue: 2, type: "fixed", currentTipAmount: 0, change: 0 });
+    expect(tips).toEqual([2]);
+    expect(paymentline.getAmount()).toBe(10);
+
+    // Same tip as before: the selected line is left alone
+    order.selectPaymentline(paymentline);
+    await comp.onNewTip({ newValue: 2, type: "fixed", currentTipAmount: 2, change: 0 });
+    expect(tips).toEqual([2, 2]);
+    expect(paymentline.getAmount()).toBe(10);
+
+    // Line not editable: the cashier is notified and the line is left alone
+    paymentline.payment_status = "waiting_card";
+    await comp.onNewTip({ newValue: 3, type: "fixed", currentTipAmount: 2, change: 0 });
+    expect(tips).toEqual([2, 2, 3]);
+    expect(notifications).toHaveLength(1);
+    expect(paymentline.getAmount()).toBe(10);
+
+    // No change: the tip difference is added to the line
+    paymentline.payment_status = null;
+    await comp.onNewTip({ newValue: 2, type: "fixed", currentTipAmount: undefined, change: 0 });
+    expect(paymentline.getAmount()).toBe(12);
+
+    // Editable status of a payment interface: the tip difference is added to the line
+    paymentline.payment_status = "failed";
+    await comp.onNewTip({ newValue: 5, type: "fixed", currentTipAmount: 2, change: -1 });
+    expect(paymentline.getAmount()).toBe(15);
+
+    // Change covers part of the tip: only the rest is added to the line
+    await comp.onNewTip({ newValue: 9, type: "fixed", currentTipAmount: 5, change: 1 });
+    expect(paymentline.getAmount()).toBe(18);
+
+    // Change covers the whole tip: the line is left alone
+    await comp.onNewTip({ newValue: 10, type: "fixed", currentTipAmount: 9, change: 3 });
+    expect(paymentline.getAmount()).toBe(18);
+    expect(notifications).toHaveLength(1);
+});
+
 test("force done dialog closes once the payment ends", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
@@ -165,15 +349,15 @@ test("force done dialog closes once the payment ends", async () => {
         props: { orderUuid: order.uuid },
     });
     const { data: line } = order.addPaymentline(terminal);
-    line.setPaymentStatus("waiting");
+    line.payment_status = "waiting";
 
     comp.sendForceDone(line);
     await animationFrame();
-    line.setPaymentStatus("waitingCard");
+    line.payment_status = "waiting_card";
     await animationFrame();
     expect(".modal").toHaveCount(1);
 
-    line.setPaymentStatus("done");
+    line.payment_status = "done";
     await animationFrame();
     expect(".modal").toHaveCount(0);
 });
@@ -186,7 +370,7 @@ test("force done dialog on a payment already done", async () => {
         props: { orderUuid: order.uuid },
     });
     const { data: line } = order.addPaymentline(terminal);
-    line.setPaymentStatus("done");
+    line.payment_status = "done";
 
     comp.sendForceDone(line);
     await animationFrame();
