@@ -330,6 +330,17 @@ class WebsiteSearchableMixin(models.AbstractModel):
     _description = 'Website Searchable Mixin'
 
     @api.model
+    def _search_get_hyphen_fields(self, fields):
+        """Stored direct char fields on the model table eligible for hyphen-variant expansion."""
+        return [
+            f for f in fields
+            if (field := self._fields.get(f))
+            and field.store
+            and not field.related
+            and field.type == 'char'
+        ]
+
+    @api.model
     def _search_build_domain(self, domain_list, search, fields, extra=None):
         """
         Builds a search domain AND-combining a base domain with partial matches of each term in
@@ -344,10 +355,32 @@ class WebsiteSearchableMixin(models.AbstractModel):
         """
         domain = Domain.AND(domain_list)
         if search:
+            hyphen_fields = self._search_get_hyphen_fields(fields)
             for search_term in search.split():
                 subdomains = [Domain(field, 'ilike', escape_psql(search_term)) for field in fields]
+                clean_term = search_term.replace('-', '')
+                if clean_term and hyphen_fields:
+                    if clean_term != search_term:
+                        subdomains.extend(
+                            Domain(field, 'ilike', escape_psql(clean_term))
+                            for field in hyphen_fields
+                        )
+                    elif 3 <= len(clean_term) <= 12:
+                        start = 1 if len(clean_term) <= 7 else 2
+                        end = len(clean_term) if len(clean_term) <= 7 else len(clean_term) - 1
+                        variants = [
+                            f"{clean_term[:i]}-{clean_term[i:]}"
+                            for i in range(start, end)
+                        ]
+                        subdomains.extend(
+                            Domain(field, 'ilike', escape_psql(variant))
+                            for field in hyphen_fields
+                            for variant in variants
+                        )
                 if extra:
                     subdomains.append(extra(self.env, search_term))
+                    if clean_term and clean_term != search_term:
+                        subdomains.append(extra(self.env, clean_term))
                 domain &= Domain.OR(subdomains)
         return domain
 
