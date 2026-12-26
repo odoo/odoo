@@ -49,3 +49,10 @@ class AccountMoveLine(models.Model):
             'price_subtotal': invoice.currency_id.round(raw_total),
             'price_net': price_net,
         }
+
+    def _l10n_ar_get_section_subtotal(self):
+        """ Sum of the amounts printed on the product lines of the section: it includes VAT when the
+        invoice does not detail it. """
+        self.ensure_one()
+        lines = self._get_section_lines().filtered(lambda line: line.display_type == 'product')
+        return sum(line._l10n_ar_prices_and_taxes()['price_subtotal'] for line in lines)
