@@ -124,6 +124,68 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
         with self.assertRaises(AccessError, msg="Non collaborator portal user should not have access to mention suggestions"):
             self.task_portal.with_user(self.user_portal).get_mention_suggestions(search="")
 
+    def test_recipient_suggestions(self):
+        """ Check recipient suggestions available to a portal collaborator. """
+        same_company_partner = self.env['res.partner'].create({
+            'name': 'Same Company Contact',
+            'email': 'same.company@example.com',
+            'parent_id': self.user_portal.partner_id.commercial_partner_id.id,
+        })
+        self.env['project.collaborator'].create({
+            'project_id': self.project_portal.id,
+            'partner_id': self.partner_1.id,
+        })
+        data = (
+            self.task_portal.with_user(self.user_portal)
+            .get_recipient_suggestions(search="")
+            ._build_result()
+        )
+        partners_data = {partner["id"]: partner for partner in data["res.partner"]}
+        self.assertEqual(
+            set(partners_data),
+            {self.partner_1.id, same_company_partner.id},
+            "Only other project collaborators and partners of the same commercial company should be suggested",
+        )
+        self.assertEqual(
+            partners_data[self.partner_1.id]["mention_token"],
+            self.partner_1._get_mention_token(),
+        )
+        data = (
+            self.task_portal.with_user(self.user_portal)
+            .get_recipient_suggestions(search="", partner_ids=self.partner_1.ids)
+            ._build_result()
+        )
+        self.assertEqual(
+            {partner["id"] for partner in data["res.partner"]},
+            {same_company_partner.id},
+            "Already selected recipients should not be suggested again",
+        )
+        self.project_portal.collaborator_ids.filtered(
+            lambda rec: rec.partner_id == self.user_portal.partner_id,
+        ).unlink()
+        with self.assertRaises(AccessError, msg="Non collaborator portal user should not have access to recipient suggestions"):
+            self.task_portal.with_user(self.user_portal).get_recipient_suggestions(search="")
+
+    def test_chatter_default_recipients(self):
+        """ The portal chatter prefills the same recipients and followers badge as the backend chatter. """
+        customer, previous_to, previous_cc = self.env['res.partner'].create([
+            {'name': 'Customer', 'email': 'customer@example.com'},
+            {'name': 'Previous To', 'email': 'previous.to@example.com'},
+            {'name': 'Previous Cc', 'email': 'previous.cc@example.com'},
+        ])
+        self.task_portal.partner_id = customer
+        self.task_portal.message_post(
+            body='Hello', message_type='comment', subtype_xmlid='mail.mt_comment',
+            partner_ids=previous_to.ids, partner_cc_ids=previous_cc.ids,
+        )
+        data = self.task_portal.with_user(self.user_portal).get_project_sharing_chatter_data()._build_result()
+        self.assertEqual(
+            {recipient['name']: recipient['recipient_type'] for recipient in data['mail.thread'][0]['suggestedRecipients']},
+            {'Customer': 'to', 'Previous To': 'to', 'Previous Cc': 'cc'},
+        )
+        self.assertEqual(data['mail.thread'][0]['recipientsCount'], 1)
+        self.assertEqual([follower['partner_id'] for follower in data['mail.followers']], self.user_projectuser.partner_id.ids)
+
     def test_readonly_fields(self):
         """ The fields are not writeable should not be editable by the portal user. """
         view_infos = self.task_portal.get_view(self.env.ref(self.project_sharing_form_view_xml_id).id)

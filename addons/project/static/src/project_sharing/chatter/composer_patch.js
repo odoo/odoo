@@ -29,6 +29,14 @@ patch(Composer.prototype, {
         return extraData;
     },
 
+    get postData() {
+        const postData = super.postData;
+        if (this.ancestors.projectSharingId) {
+            postData.isCcEnabled = this.ancestors.inChatter.isCcEnabled;
+        }
+        return postData;
+    },
+
     get isSendButtonDisabled() {
         if (this.thread && !this.thread.id) {
             return true;
