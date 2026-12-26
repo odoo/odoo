@@ -174,6 +174,10 @@ class ResourceCalendarLeaves(models.Model):
         Reads ``hr_holidays/data/public_holidays/public_holidays_<country>.csv`` and skips the
         holidays overlapping existing global leaves.
 
+        A row may have an ``observed`` date: the day the holiday moves to for the working
+        schedules that do not work on its ``date``. When the schedules of the company all get
+        the same day, one company-wide holiday is prepared, otherwise one per schedule.
+
         :param datetime.date start_date: first day
         :param datetime.date end_date: last day
         :return: dict with ``prepared_public_holidays`` (``{company_id: [values]}``) and the
@@ -213,6 +217,8 @@ class ResourceCalendarLeaves(models.Model):
                 continue
 
             company_tz = ZoneInfo(company.tz or self.env.user.tz or 'UTC')
+            no_calendar = self.env['resource.calendar']
+            calendars = None
             public_holidays_values_dict = {}
             total_holidays_count = 0
             existing_holidays_count = 0
@@ -228,29 +234,59 @@ class ResourceCalendarLeaves(models.Model):
                     if holiday_date < start_date:
                         continue
 
-                    total_holidays_count += 1
-
-                    holiday_start_utc = convert_timezone(datetime.combine(holiday_date, time.min), UTC, company_tz)
-                    holiday_end_utc = convert_timezone(datetime.combine(holiday_date, time.max), UTC, company_tz)
-                    overlapping = any(
-                        holiday.date_from <= holiday_end_utc and holiday.date_to >= holiday_start_utc
-                        for holiday in existing_holidays_dict.get(company, [])
-                    )
-                    if overlapping:
-                        existing_holidays_count += 1
-                        continue
+                    if row.get("observed"):
+                        # The holiday stays on its date for the schedules working that day and moves
+                        # to the observed date for the others. A flexible schedule has no working
+                        # days to check: it gets the observed date.
+                        if calendars is None:
+                            calendars = self.env['resource.calendar'].search([('company_id', 'in', [company.id, False])])
+                        observed_date = datetime.strptime(row["observed"], "%Y-%m-%d").date()
+                        date_by_calendar = {
+                            calendar: holiday_date
+                            if not calendar._is_flexible() and calendar._works_on_date(holiday_date)
+                            else observed_date
+                            for calendar in calendars
+                        }
+                        if len(set(date_by_calendar.values())) > 1:
+                            dates_and_calendars = [(day, calendar) for calendar, day in date_by_calendar.items()]
+                        else:
+                            dates_and_calendars = [(next(iter(date_by_calendar.values()), observed_date), no_calendar)]
+                    else:
+                        dates_and_calendars = [(holiday_date, no_calendar)]
 
                     holiday_name = row["holiday"].strip()
-                    if holiday_date in public_holidays_values_dict:
-                        public_holidays_values_dict[holiday_date]['name'] += f" / {holiday_name}"
-                    else:
-                        public_holidays_values_dict[holiday_date] = {
-                            'name': holiday_name,
-                            'date_from': holiday_start_utc,
-                            'date_to': holiday_end_utc,
-                            'company_id': company.id,
-                        }
+                    for day, calendar in dates_and_calendars:
+                        total_holidays_count += 1
+                        holiday_start_utc = convert_timezone(datetime.combine(day, time.min), UTC, company_tz)
+                        holiday_end_utc = convert_timezone(datetime.combine(day, time.max), UTC, company_tz)
+                        overlapping = any(
+                            holiday.date_from <= holiday_end_utc and holiday.date_to >= holiday_start_utc
+                            and (not calendar or not holiday.calendar_id or holiday.calendar_id == calendar)
+                            for holiday in existing_holidays_dict.get(company, [])
+                        )
+                        if overlapping:
+                            existing_holidays_count += 1
+                            continue
 
+                        key = (day, calendar.id)
+                        if key in public_holidays_values_dict:
+                            public_holidays_values_dict[key]['name'] += f" / {holiday_name}"
+                        else:
+                            public_holidays_values_dict[key] = {
+                                'name': holiday_name,
+                                'date_from': holiday_start_utc,
+                                'date_to': holiday_end_utc,
+                                'company_id': company.id,
+                                'calendar_id': calendar.id,
+                            }
+
+            # a schedule already off on a day through a company-wide holiday needs no own holiday
+            # that day, and could not have one as public holidays cannot overlap
+            public_holidays_values_dict = {
+                (day, calendar_id): values
+                for (day, calendar_id), values in public_holidays_values_dict.items()
+                if not calendar_id or (day, False) not in public_holidays_values_dict
+            }
             if public_holidays_values_dict:
                 prepared_public_holidays[company.id] = list(public_holidays_values_dict.values())
                 if existing_holidays_count > 0:
