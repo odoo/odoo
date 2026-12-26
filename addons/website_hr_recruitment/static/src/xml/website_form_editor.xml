@@ -42,23 +42,28 @@
                     <div t-if="!selectedTypeIds.length" class="col-12 o_website_form_skills_empty">
                         <input class="form-control" placeholder="No selected categories!" disabled=""/>
                     </div>
-                    <t t-foreach="field.skill_types.filter((type) => selectedTypeIds.includes(type.id)).flatMap((type) => type.skill_ids)" t-as="record" t-key="record_index">
-                        <t t-set="recordId" t-value="field.id + '_skill_' + record_index"/>
-                        <div t-attf-class="horizontal col-lg-4 col-md-6">
-                            <div class="form-check">
-                                <input
-                                    type="checkbox"
-                                    class="s_website_form_input form-check-input"
-                                    t-att-id="recordId"
-                                    name="skill_ids"
-                                    t-att-value="record.id"
-                                    t-att-required="field.required || field.modelRequired || None"
-                                />
-                                <label class="form-check-label s_website_form_check_label" t-att-for="recordId">
-                                    <t t-out="record.display_name"/>
-                                </label>
-                            </div>
+                    <t t-foreach="field.skill_types.filter((type) => selectedTypeIds.includes(type.id) &amp;&amp; type.skill_ids.length)" t-as="skillType" t-key="skillType.id">
+                        <div class="col-12 o_website_form_skill_type">
+                            <h6 class="mt-2 mb-1" t-out="skillType.display_name"/>
                         </div>
+                        <t t-foreach="skillType.skill_ids" t-as="record" t-key="record.id">
+                            <t t-set="recordId" t-value="field.id + '_skill_' + record.id"/>
+                            <div t-attf-class="horizontal col-lg-4 col-md-6">
+                                <div class="form-check">
+                                    <input
+                                        type="checkbox"
+                                        class="s_website_form_input form-check-input"
+                                        t-att-id="recordId"
+                                        name="skill_ids"
+                                        t-att-value="record.id"
+                                        t-att-required="field.required || field.modelRequired || None"
+                                    />
+                                    <label class="form-check-label s_website_form_check_label" t-att-for="recordId">
+                                        <t t-out="record.display_name"/>
+                                    </label>
+                                </div>
+                            </div>
+                        </t>
                     </t>
                 </div>
             </t>
