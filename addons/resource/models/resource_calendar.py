@@ -598,6 +598,11 @@ class ResourceCalendar(models.Model):
             for _, resources in resources_per_tz.items():
                 all_resources |= set(resources)
 
+        # Several calendars have no single company to filter on.
+        calendar_company = self.company_id if len(self) == 1 else self.env['res.company']
+        if calendar_company and all_resources == {self.env['resource.resource']}:
+            domain = domain + [('company_id', 'in', [False, calendar_company.id])]
+
         # for the computation, express all datetimes in UTC
         # Public leave don't have a resource_id
         domain = domain + [
@@ -619,8 +624,11 @@ class ResourceCalendar(models.Model):
                 for resource in chain(resources, (self.env['resource.resource'],) if self else ()):
                     if leave_resource.id not in [False, resource.id]:
                         continue
-                    if not leave_resource and resource:
-                        if resource.company_id and leave_company and resource.company_id != leave_company:
+                    if not leave_resource:
+                        # Global leaves only apply to the company of the resource, or of the
+                        # calendar for the calendar-level entry
+                        company = resource.company_id if resource else calendar_company
+                        if company and leave_company and company != leave_company:
                             continue
                     if (tz, start_dt) in tz_dates:
                         start = tz_dates[tz, start_dt]
