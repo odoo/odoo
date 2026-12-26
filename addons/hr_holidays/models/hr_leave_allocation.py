@@ -1474,20 +1474,13 @@ class HrLeaveAllocation(models.Model):
         :rtype: res.users
         """
         self.ensure_one()
-        responsible = self.env['res.users']
-
         if self.validation_type == 'manager' or (self.validation_type == 'both' and self.state == 'confirm'):
-            if self.employee_id.leave_manager_id:
-                responsible = self.employee_id.leave_manager_id
-            elif self.employee_id.parent_id.user_id:
-                responsible = self.employee_id.parent_id.user_id
-            elif self.employee_id.hr_responsible_id:
-                responsible = self.employee_id.hr_responsible_id
-        elif self.validation_type == 'hr' or (self.validation_type == 'both' and self.state == 'validate1'):
-            if self.employee_id.hr_responsible_id:
-                responsible = self.employee_id.hr_responsible_id
-
-        return responsible
+            return self.employee_id.leave_manager_id
+        if self.validation_type == 'hr' or (self.validation_type == 'both' and self.state == 'validate1'):
+            hr_responsible = self.employee_id.hr_responsible_id
+            if hr_responsible and hr_responsible.has_group('hr_holidays.group_hr_holidays_user'):
+                return hr_responsible
+        return self.env['res.users']
 
     def activity_update(self):
         to_clean, to_do, to_second_do = self.env['hr.leave.allocation'], self.env['hr.leave.allocation'], self.env['hr.leave.allocation']

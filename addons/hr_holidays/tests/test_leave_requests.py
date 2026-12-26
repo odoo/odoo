@@ -11,9 +11,11 @@ from lxml import etree
 from odoo import fields, Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import date_utils, mute_logger
+from odoo.tools.safe_eval import expr_eval
 from odoo.tests import Form, tagged, users
 
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
+from odoo.addons.mail.tests.common import mail_new_test_user
 
 @tagged('leave_requests')
 @tagged('at_install', '-post_install')  # LEGACY at_install, fails post install
@@ -2957,36 +2959,48 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         self.assertEqual(leave.number_of_hours, 4.0)
         self.assertEqual(leave.number_of_days, 0.5)
 
-    def test_leave_request_both_notified_users(self):
-        """ Test the Fallback to Responsible Users are notified when a leave request is made
-        with ("both","By Employee's Approver and Time Off Officer") set for leave_validation_type,
-          even if the employee has no manager or time off officer. """
-        user_admin = self.env.ref('base.user_admin')
-        employee_admin = self.env['hr.employee'].search([('user_id', '=', user_admin.id)])
-        self.employee_emp.write({"parent_id": employee_admin.id, "leave_manager_id": False})
-        leave_type = self.env['hr.work.entry.type'].with_user(self.user_hrmanager_id)
-        holidays_type_5 = leave_type.create({
-            'name': 'Limited with 2 approvals and Responsible IDS',
-            'request_unit': 'hour',
+    def test_approval_activity_only_to_approvers(self):
+        """ Approval activities go to the employee's time off approver, and to the HR responsible
+        only if they are a Time Off Officer. """
+        hr_officer = mail_new_test_user(self.env, login='hr_officer_only', groups='base.group_user,hr.group_hr_user')
+        self.employee_emp.write({'leave_manager_id': False, 'hr_responsible_id': hr_officer.id})
+        types = self.env['hr.work.entry.type'].create([{
+            'name': f'Validated by {validation}',
+            'code': f'APPROVAL_{validation}',
             'requires_allocation': False,
-            'employee_requests': 'yes',
-            'leave_validation_type': 'both',
-            'code': 'PARADISE10'
-        })
+            'leave_validation_type': validation,
+        } for validation in ('manager', 'hr')])
 
-        request = self.env['hr.leave'].with_user(self.employee_emp.user_id).create({
-            'name': '2 Approvers with no manager or time off Leave Request',
-            'employee_id': self.employee_emp.id,
-            'work_entry_type_id': holidays_type_5.id,
-            'request_date_from': '2026-02-24',
-            'request_date_to': '2026-02-24',
-            'request_hour_from': 8,
-            'request_hour_to': 12,
-        })
-        message_partner_ids = request.message_partner_ids
-        self.assertEqual(len(request.message_partner_ids), 2)
-        self.assertIn(self.employee_emp.user_id.partner_id, message_partner_ids)
-        self.assertIn(user_admin.partner_id, message_partner_ids)
+        def request(work_entry_type, day):
+            return self.env['hr.leave'].with_user(self.user_employee).create({
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'request_date_from': day,
+                'request_date_to': day,
+            }).sudo()
+
+        leave = request(types[0], '2026-03-02')
+        self.assertFalse(leave.activity_ids, "no time off approver")
+        self.assertEqual(leave.message_partner_ids, self.employee_emp.user_id.partner_id, "nobody else is notified")
+        self.assertFalse(request(types[1], '2026-03-03').activity_ids, "HR responsible is not a Time Off Officer")
+        self.employee_emp.hr_responsible_id = self.user_hruser
+        self.assertEqual(request(types[1], '2026-03-04').activity_ids.user_id, self.user_hruser)
+        self.employee_emp.leave_manager_id = self.user_responsible
+        self.assertEqual(request(types[0], '2026-03-05').activity_ids.user_id, self.user_responsible)
+
+    def test_hr_responsible_domain(self):
+        """ The HR responsible is an Employees Officer of the employee's company, even if they
+        are not a Time Off Officer. """
+        hr_officer = mail_new_test_user(self.env, login='hr_officer_domain', groups='base.group_user,hr.group_hr_user')
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        other_company_hr_officer = mail_new_test_user(self.env, login='hr_officer_other_company', groups='base.group_user,hr.group_hr_user', company_id=other_company.id)
+        domain = self.env['hr.employee'].fields_get(['hr_responsible_id'], ['domain'])['hr_responsible_id']['domain']
+        candidates = self.env['res.users'].search(expr_eval(domain, {'company_id': self.employee_emp.company_id.id}))
+        self.assertIn(hr_officer, candidates)
+        self.assertNotIn(other_company_hr_officer, candidates)
+        # the company of the employee, not the current one
+        candidates = self.env['res.users'].search(expr_eval(domain, {'company_id': other_company.id}))
+        self.assertIn(other_company_hr_officer, candidates)
 
     def test_group_time_off_wizard_without_work_entry_type(self):
         """Test group time off wizard creation when no work entry types exist."""
