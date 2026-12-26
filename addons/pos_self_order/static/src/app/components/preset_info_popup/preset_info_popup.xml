@@ -29,6 +29,7 @@
                     class="form-control form-control-lg"
                     placeholder="Name"
                     t-model="state.name"/>
+                <p t-if="!checkFullName()" class="text-danger">Please enter your first and last name.</p>
                 <input t-if="preset.needsEmail || preset.needsPartner"
                     type="text"
                     class="form-control form-control-lg"
