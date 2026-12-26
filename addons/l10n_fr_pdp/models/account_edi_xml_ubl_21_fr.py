@@ -203,10 +203,17 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         commercial_partner = partner.commercial_partner_id
 
         if identifier_vals := commercial_partner._get_preferred_legal_entity_identifier_vals():
-            # [UBL-SR-16] Buyer identifier shall occur maximum once
-            vals['party_node']['cac:PartyIdentification'] = [{
-                'cbc:ID': {'_text': identifier_vals['value'], 'schemeID': identifier_vals['scheme']},
-            }]
+            if identifier_vals.get('key') == 'FR_VAT':
+                # [BR-CL-10/BR-FREXT-CL-10] The VAT scheme (9957) is an EAS code, not an ISO 6523 ICD one: report the SIREN instead
+                if value := commercial_partner._l10n_fr_pdp_get_siren():
+                    vals['party_node']['cac:PartyIdentification'] = [{
+                        'cbc:ID': {'_text': value, 'schemeID': '0002'},
+                    }]
+            else:
+                # [UBL-SR-16] Buyer identifier shall occur maximum once
+                vals['party_node']['cac:PartyIdentification'] = [{
+                    'cbc:ID': {'_text': identifier_vals['value'], 'schemeID': identifier_vals['scheme']},
+                }]
 
     def _ubl_add_accounting_supplier_party_identification_nodes(self, vals):
         # [CGI art. 256 C] [BR-FR-32] For Single Taxpayer Groups, report the group SIREN (BT-29) with scheme 0231
