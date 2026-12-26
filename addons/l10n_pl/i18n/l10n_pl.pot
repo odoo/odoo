@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1+e\n"
+"Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:22+0000\n"
-"PO-Revision-Date: 2026-08-28 18:22+0000\n"
+"POT-Creation-Date: 2026-12-25 18:26+0000\n"
+"PO-Revision-Date: 2026-12-25 18:26+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -33,11 +33,6 @@ msgstr ""
 #. module: l10n_pl
 #: model:ir.model,name:l10n_pl.model_account_chart_template
 msgid "Account Chart Template"
-msgstr ""
-
-#. module: l10n_pl
-#: model:ir.model.fields.selection,name:l10n_pl.selection__l10n_pl_bank_account_verification__verification_status__error
-msgid "An error occurred during check with Government API"
 msgstr ""
 
 #. module: l10n_pl
@@ -137,15 +132,22 @@ msgid "Display Name"
 msgstr ""
 
 #. module: l10n_pl
+#: model:ir.model.fields.selection,name:l10n_pl.selection__l10n_pl_bank_account_verification__verification_status__error
+msgid "Error"
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.model.fields,help:l10n_pl.field_account_payment__l10n_pl_verification_status
 #: model:ir.model.fields,help:l10n_pl.field_l10n_pl_bank_account_verification__verification_status
 msgid ""
 "Flag the payment verification status with one of the following:\n"
 "- Valid: The partner VAT is linked to the bank account used for this payment.\n"
 "- Invalid: The partner VAT is not linked to the bank account used for this payment.\n"
-"- Incomplete partner: The partner has no VAT or no bank account.\n"
+"- Incomplete partner: The partner has no VAT and/or no bank account, or vat has not the right format.\n"
+"- Wrong data format: The vat and/or the bank account have not the right format.\n"
 "- Partner not found: Partner VAT not found in Government files.\n"
-"- Error: An error occurred during check with Government API.\n"
+"- Pending validation: For technical reasons, it will be checked again automatically later.\n"
+"- Error: An error occurred during check with IAP.\n"
 msgstr ""
 
 #. module: l10n_pl
@@ -245,6 +247,12 @@ msgid "Incomplete partner"
 msgstr ""
 
 #. module: l10n_pl
+#. odoo-python
+#: code:addons/l10n_pl/models/account_payment.py:0
+msgid "Information"
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.model.fields.selection,name:l10n_pl.selection__l10n_pl_bank_account_verification__verification_status__invalid
 msgid "Invalid"
 msgstr ""
@@ -278,6 +286,11 @@ msgstr ""
 #. module: l10n_pl
 #: model:ir.model.fields,field_description:l10n_pl.field_account_payment_register__l10n_pl_not_found_partner_ids
 msgid "L10N Pl Not Found Partner"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_account_payment_register__l10n_pl_wrong_format_bank_ids
+msgid "L10N Pl Wrong Format Bank"
 msgstr ""
 
 #. module: l10n_pl
@@ -349,8 +362,24 @@ msgid "Payment"
 msgstr ""
 
 #. module: l10n_pl
+#. odoo-python
+#: code:addons/l10n_pl/models/account_payment.py:0
+msgid "Payment verification was updated"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields.selection,name:l10n_pl.selection__l10n_pl_bank_account_verification__verification_status__pending
+msgid "Pending validation"
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.module.module,shortdesc:base.module_l10n_pl
 msgid "Poland - Accounting"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.actions.server,name:l10n_pl.ir_cron_l10n_pl_bank_verification_pending_ir_actions_server
+msgid "Poland: check pending bank verifications"
 msgstr ""
 
 #. module: l10n_pl
@@ -361,6 +390,18 @@ msgstr ""
 #. module: l10n_pl
 #: model:ir.model,name:l10n_pl.model_product_template
 msgid "Product"
+msgstr ""
+
+#. module: l10n_pl
+#. odoo-python
+#: code:addons/l10n_pl/models/account_payment.py:0
+msgid "Service not available, try again later"
+msgstr ""
+
+#. module: l10n_pl
+#. odoo-python
+#: code:addons/l10n_pl/models/account_payment.py:0
+msgid "Success"
 msgstr ""
 
 #. module: l10n_pl
@@ -405,6 +446,13 @@ msgstr ""
 #. module: l10n_pl
 #: model_terms:ir.ui.view,arch_db:l10n_pl.l10n_pl_view_account_payment_register_form
 msgid ""
+"The following bank accounts have a partner with a wrong VAT number format "
+"and/or a wrong bank account format:"
+msgstr ""
+
+#. module: l10n_pl
+#: model_terms:ir.ui.view,arch_db:l10n_pl.l10n_pl_view_account_payment_register_form
+msgid ""
 "The following partner(s) bank account(s) are not linked with their vat in "
 "the government files:"
 msgstr ""
@@ -432,6 +480,11 @@ msgid ""
 msgstr ""
 
 #. module: l10n_pl
+#: model_terms:ir.ui.view,arch_db:l10n_pl.view_account_payment_form_inherit_l10n_pl
+msgid "Try Again"
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.model.fields.selection,name:l10n_pl.selection__l10n_pl_bank_account_verification__verification_status__valid
 msgid "Valid"
 msgstr ""
@@ -442,6 +495,7 @@ msgid "Values set here are company-specific."
 msgstr ""
 
 #. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_account_payment__l10n_pl_verification_date
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_bank_account_verification__verification_date
 msgid "Verification Date"
 msgstr ""
@@ -453,7 +507,31 @@ msgid "Verification Status"
 msgstr ""
 
 #. module: l10n_pl
+#: model_terms:ir.ui.view,arch_db:l10n_pl.view_account_payment_search_inherit_l10n_pl
+msgid "Verification Status (PL)"
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.model.fields,field_description:l10n_pl.field_account_payment__l10n_pl_verification_timestamp
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_bank_account_verification__verification_timestamp
 msgid "Verification Timestamp"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields.selection,name:l10n_pl.selection__l10n_pl_bank_account_verification__verification_status__incorrect_data
+msgid "Wrong data format"
+msgstr ""
+
+#. module: l10n_pl
+#. odoo-python
+#: code:addons/l10n_pl/models/account_payment.py:0
+msgid ""
+"You can check a verification every 30 seconds, please try again in a few "
+"seconds"
+msgstr ""
+
+#. module: l10n_pl
+#. odoo-python
+#: code:addons/l10n_pl/models/account_payment.py:0
+msgid "You can only check again a payment with a pending verification"
 msgstr ""

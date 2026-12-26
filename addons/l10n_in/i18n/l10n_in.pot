@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 18:32+0000\n"
-"PO-Revision-Date: 2026-12-18 18:32+0000\n"
+"POT-Creation-Date: 2026-12-25 18:24+0000\n"
+"PO-Revision-Date: 2026-12-25 18:24+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -36,11 +36,10 @@ msgid ""
 "\n"
 "Indian accounting chart and localization.\n"
 "\n"
-"Odoo allows to manage Indian Accounting by providing Two Formats Of Chart of Accounts i.e Indian Chart Of Accounts - Standard and Indian Chart Of Accounts - Schedule VI.\n"
+"Odoo provides the Indian chart of accounts in two formats:\n"
 "\n"
-"Note: The Schedule VI has been revised by MCA and is applicable for all Balance Sheet made after\n"
-"31st March, 2011. The Format has done away with earlier two options of format of Balance\n"
-"Sheet, now only Vertical format has been permitted Which is Supported By Odoo.\n"
+"- Non-Corporate Entities: standard format.\n"
+"- Corporate Entities: format following Schedule III of the Companies Act, 2013.\n"
 msgstr ""
 
 #. module: l10n_in
@@ -623,6 +622,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_in.field_account_payment_register__display_name
 #: model:ir.model.fields,field_description:l10n_in.field_account_report__display_name
 #: model:ir.model.fields,field_description:l10n_in.field_account_tax__display_name
+#: model:ir.model.fields,field_description:l10n_in.field_account_withholding_line__display_name
 #: model:ir.model.fields,field_description:l10n_in.field_iap_account__display_name
 #: model:ir.model.fields,field_description:l10n_in.field_l10n_in_pan_entity__display_name
 #: model:ir.model.fields,field_description:l10n_in.field_l10n_in_port_code__display_name
@@ -1014,6 +1014,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_in.field_account_payment_register__id
 #: model:ir.model.fields,field_description:l10n_in.field_account_report__id
 #: model:ir.model.fields,field_description:l10n_in.field_account_tax__id
+#: model:ir.model.fields,field_description:l10n_in.field_account_withholding_line__id
 #: model:ir.model.fields,field_description:l10n_in.field_iap_account__id
 #: model:ir.model.fields,field_description:l10n_in.field_l10n_in_pan_entity__id
 #: model:ir.model.fields,field_description:l10n_in.field_l10n_in_port_code__id
@@ -3105,4 +3106,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_in.l10n_in_view_partner_form
 #: model_terms:ir.ui.view,arch_db:l10n_in.view_company_form
 msgid "update it"
+msgstr ""
+
+#. module: l10n_in
+#: model:ir.model,name:l10n_in.model_account_withholding_line
+msgid "withholding line"
 msgstr ""
