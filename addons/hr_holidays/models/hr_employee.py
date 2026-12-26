@@ -8,6 +8,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
 from odoo.addons.resource.models.utils import HOURS_PER_DAY
 from odoo.addons.mail.tools.discuss import Store
 from odoo.tools import OrderedSet, float_round
@@ -653,6 +654,9 @@ class HrEmployee(models.Model):
             Requests of other types can be deducted from the allocations of a type, see
             :meth:`~odoo.addons.hr_holidays.models.hr_work_entry_type.HrWorkEntryType._get_allocation_work_entry_type_per_leave_type`.
 
+            The requests to approve of a pool are deducted from its members, after all the other requests (see
+            :meth:`_reserve_pool_requests`), unless the context has ``ignore_pool_requests``.
+
             :param work_entry_types: ``hr.work.entry.type`` records to consider
             :param datetime.date target_date: date of the balance, today by default
             :param bool ignore_future: only consider leaves having ``date_from`` <= ``target_date``
@@ -660,9 +664,7 @@ class HrEmployee(models.Model):
         """
         assert not (ignore_future and same_year_only)
         employees = self or self._get_contextual_employee()
-        allocation_type_per_leave_type = work_entry_types._get_allocation_work_entry_type_per_leave_type()
         leaves_domain = [
-            ('work_entry_type_id', 'in', [leave_type.id for leave_type in allocation_type_per_leave_type]),
             ('employee_id', 'in', employees.ids),
             ('state', 'in', ['confirm', 'validate1', 'validate']),
         ]
@@ -676,6 +678,18 @@ class HrEmployee(models.Model):
         if same_year_only:
             leaves_domain.append(('date_from', '>=', datetime.combine(date(target_date.year, 1, 1), time.min)))
             leaves_domain.append(('date_from', '<=', datetime.combine(date(target_date.year, 12, 31), time.max)))
+
+        requested_types = work_entry_types
+        pool_leaves = self.env['hr.leave']
+        pools = work_entry_types.pool_id
+        if pools and not self.env.context.get('ignore_pool_requests'):
+            pool_leaves = pool_leaves.search(Domain.AND([
+                leaves_domain, [('work_entry_type_id', 'in', pools.ids), ('state', '!=', 'validate')]]), order='id')
+            # what a pool request takes from a member depends on what the other members have left
+            work_entry_types |= pool_leaves.work_entry_type_id.pool_member_ids
+
+        allocation_type_per_leave_type = work_entry_types._get_allocation_work_entry_type_per_leave_type()
+        leaves_domain.append(('work_entry_type_id', 'in', [leave_type.id for leave_type in allocation_type_per_leave_type]))
         leaves = self.env['hr.leave'].search(leaves_domain)
         leaves_by_employee_and_type = defaultdict(lambda: self.env['hr.leave'])
         for leave in leaves:
@@ -792,7 +806,31 @@ class HrEmployee(models.Model):
                         allocations_data, leaves_excess['future_accrual_linked_leaves'])
                     leaves_excess['future_accrual_exceeding_duration'] = res['excess_leaves_duration']
 
+        if pool_leaves:
+            self._reserve_pool_requests(pool_leaves, allocation_consumed_data)
+            for data in (allocation_consumed_data.data, leaves_excess_by_type_by_employee):
+                for data_by_type in data.values():
+                    for work_entry_type in work_entry_types - requested_types:
+                        data_by_type.pop(work_entry_type, None)
+
         return allocation_consumed_data.data, leaves_excess_by_type_by_employee
+
+    def _reserve_pool_requests(self, pool_leaves, allocation_consumed_data):
+        """Deduct the requests to approve of a pool from the allocations of its members.
+
+        Only a reservation: the share of each member is settled on approval. It is taken from what
+        the other requests leave, the oldest request first.
+
+        :param pool_leaves: ``hr.leave`` to approve, the oldest first
+        :param allocation_consumed_data: ``AllocationConsumedData`` holding all the members, updated in place
+        """
+        # shortcut: a request in the future only reserves what an accrual allocation has on the date of the
+        # balance, not what it will have by then. Split it on its own date if accruals are used in a pool.
+        for leave in pool_leaves:
+            slices, _ = leave._get_pool_split(allocation_consumed_data.data[leave.employee_id])
+            for pool_slice in slices:
+                allocation_consumed_data.consume_value(pool_slice.days, pool_slice.allocation, leave, 'day')
+                allocation_consumed_data.consume_value(pool_slice.hours, pool_slice.allocation, leave, 'hour')
 
     def _get_hours_per_day(self, date_from):
         """Return the hours per day of the employee's calendar on ``date_from``.
