@@ -975,6 +975,150 @@
         <field name="count_days_as">calendar</field>
     </record>
 
+<!-- ET : Ethiopia -->
+    <!-- The overtime and the work on a rest day or a public holiday are encoded by HR, not requested by the employees -->
+    <record id="hr_work_entry.et_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_et_work_entry_type_overtime_night" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_et_work_entry_type_rest_day_work" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_et_work_entry_type_public_holiday_work" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_et_work_entry_type_public_holiday_overtime" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="hr_work_entry.et_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">hour</field>
+        <field name="unit_of_measure">hour</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="hr_work_entry.et_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <!-- 16 working days for the first year of service, one more for every two additional years (Labour Proclamation No. 1156/2019, art. 77) -->
+    <record id="hr_work_entry.et_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <!-- One month with full pay, two months with half pay, then three months without pay, within twelve months (Labour Proclamation
+         No. 1156/2019, art. 85 and 86) -->
+    <record id="hr_work_entry.et_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_et_work_entry_type_sick_leave_half" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_et_work_entry_type_sick_leave_unpaid" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <!-- 30 consecutive days before the birth and 90 after it, paid by the employer (Labour Proclamation No. 1156/2019, art. 88(3)) -->
+    <record id="hr_work_entry.l10n_et_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <!-- 3 consecutive days (Labour Proclamation No. 1156/2019, art. 81(2)) -->
+    <record id="hr_work_entry.l10n_et_work_entry_type_paternity_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <!-- 3 working days for a marriage or a death in the family (Labour Proclamation No. 1156/2019, art. 81(1)) -->
+    <record id="hr_work_entry.l10n_et_work_entry_type_family_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <!-- Three months with full pay, reduced afterwards (Labour Proclamation No. 1156/2019, art. 108) -->
+    <record id="hr_work_entry.l10n_et_work_entry_type_work_accident" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="hr_work_entry.et_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
 <!-- GE : Georgia -->
     <!-- Overtime is encoded by HR, not requested by the employees: work beyond the standard time and on the
          public holidays, paid at the increased rate agreed in the contract (Labour Code, art. 27 and 30(4)) -->
