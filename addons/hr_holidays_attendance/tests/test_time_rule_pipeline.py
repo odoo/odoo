@@ -3351,6 +3351,16 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertAlmostEqual(expired_alloc.number_of_days, 5.0, places=5,
                                msg="Expired allocation must be untouched")
 
+    def test_employee_unlink_with_attendances(self):
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.cal_emp.id,
+            'check_in': datetime(2022, 12, 12, 8),
+            'check_out': datetime(2022, 12, 12, 17),
+        })
+        self.cal_emp.unlink()
+        self.assertFalse(self.cal_emp.exists())
+        self.assertFalse(attendance.exists())
+
 
 @tagged('-at_install', 'post_install', 'work_entry_pipeline', 'time_rule_pipeline')
 class TestTimeRuleCronBehavior(TransactionCase):
