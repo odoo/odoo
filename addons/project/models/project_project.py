@@ -592,7 +592,7 @@ class ProjectProject(models.Model):
             for vals in vals_list:
                 if 'label_tasks' in vals and not vals['label_tasks']:
                     vals['label_tasks'] = task_label
-        if self.env.user.has_group('project.group_project_stages'):
+        if self.env.su or self.env.user.has_group('project.group_project_stages'):
             if 'default_stage_id' in self.env.context:
                 stage = self.env['project.project.stage'].browse(self.env.context['default_stage_id'])
                 # The project's company_id must be the same as the stage's company_id

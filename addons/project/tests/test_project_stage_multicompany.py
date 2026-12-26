@@ -1,6 +1,7 @@
 from .test_multicompany import TestMultiCompanyProject
 
 from odoo.exceptions import UserError
+from odoo.tests import new_test_user
 
 
 class TestProjectStagesMulticompany(TestMultiCompanyProject):
@@ -117,6 +118,29 @@ class TestProjectStagesMulticompany(TestMultiCompanyProject):
             'name': 'Project no company',
         })
         self.assertFalse(project_no_company.stage_id)
+
+    def test_project_creation_default_stage_without_stage_access(self):
+        """
+         Check that a project created in sudo for a user who does not use the project
+         stages, e.g. a customer paying a sales order, gets the first stage of the
+         project's company or without company.
+        """
+        # Stage order: company A, company B, no company
+        self.stage_company_a.sequence = 1
+        self.stage_company_b.sequence = 2
+        self.stage_company_none.sequence = 3
+        portal_user = new_test_user(self.env, login='portal_user', groups='base.group_portal')
+
+        project_company_b, project_no_company = self.env['project.project'].with_user(portal_user).sudo().create([{
+            'name': 'Project company B',
+            'company_id': self.company_b.id,
+        }, {
+            'name': 'Project no company',
+        }])
+        self.assertEqual(project_company_b.company_id, self.company_b)
+        self.assertEqual(project_company_b.stage_id, self.stage_company_b)
+        self.assertFalse(project_no_company.company_id)
+        self.assertEqual(project_no_company.stage_id, self.stage_company_none)
 
     def test_project_creation_default_stage_in_context(self):
         """
