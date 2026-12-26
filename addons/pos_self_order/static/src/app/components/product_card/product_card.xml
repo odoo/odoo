@@ -29,7 +29,7 @@
                 <span t-if="!this.props.hidePrice" t-out="this.selfOrder.formatMonetary(this.selfOrder.getProductDisplayPrice(product))" class="o-so-tabular-nums fs-4 fw-bold text-primary"/>
                 <div t-if="product.public_description" t-out="product.productDescriptionMarkup" class="product_descr o_line_clamp d-lg-none mt-1 text-muted small"/>
             </div>
-            <span t-if="this.props.qty" t-out="this.props.qty" class="badge position-absolute top-0 end-0 m-0 m-lg-2 rounded-4 fs-5 text-bg-primary fw-bold"/>
+            <span t-if="this.props.qty" t-out="this.props.qty" class="badge position-absolute top-0 end-0 m-0 m-lg-2 rounded-4 text-bg-primary fw-bold" t-att-class="this.ui.isSmall ? 'fs-2' : 'fs-5'"/>
         </article>
     </t>
 </templates>

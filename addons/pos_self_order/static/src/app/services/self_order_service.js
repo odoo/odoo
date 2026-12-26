@@ -68,6 +68,7 @@ export class SelfOrder {
         this.productByCategIds = {};
         this.availableCategories = [];
         this.pendingComboConversion = null;
+        this.productTmplIdToFlyToCart = null;
 
         this.env.utils = {
             roundCurrency: (amount) => this.currency.round(amount),

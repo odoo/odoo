@@ -1,8 +1,10 @@
 import { test, expect } from "@odoo/hoot";
+import { queryAll } from "@odoo/hoot-dom";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { ComboPage } from "@pos_self_order/app/pages/combo_page/combo_page";
 import { setupSelfPosEnv } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
+import * as Utils from "@pos_self_order/../tests/unit/ui_utils";
 
 definePosSelfModels();
 
@@ -188,4 +190,47 @@ test("getComboPrice takes quantity into account without any combo choice", async
 
     comp.state.qty = 3;
     expect(comp.getComboPrice()).toBe(unitPrice * 3);
+});
+
+test("confirmation has no separator under the last item when the last choice is skipped", async () => {
+    const store = await setupSelfPosEnv(
+        "mobile",
+        "counter",
+        "each",
+        { use_presets: false, available_preset_ids: [] },
+        true
+    );
+    const officeCombo = store.models["product.template"].get(230);
+    officeCombo.combo_ids = [202, 201].map((id) => store.models["product.combo"].get(id));
+    await Utils.clickOrderNow();
+    await Utils.clickProduct("Office Combo");
+    await Utils.clickComboProduct("Combo Product 8");
+    await Utils.clickBtn("Next");
+    await Utils.clickBtn("No, thanks");
+    await Utils.verifyConfirmationPageShown();
+    expect(".confirmation_box > div:contains('Combo Product 8')").toHaveCount(1);
+    expect(".confirmation_box .border-bottom").toHaveCount(0);
+});
+
+test.tags("mobile");
+test("adding a combo to the cart flies its card to the cart total", async () => {
+    const store = await setupSelfPosEnv(
+        "mobile",
+        "counter",
+        "each",
+        { use_presets: false, available_preset_ids: [] },
+        true
+    );
+    await Utils.clickOrderNow();
+    await Utils.clickProduct("Test Combo");
+    await Utils.clickComboProduct("Combo Product 5");
+    await Utils.clickBtn("Next");
+    await Utils.clickBtn("Add to cart");
+    await Utils.page.isProductList();
+    expect(store.productTmplIdToFlyToCart).toBe(null);
+    expect(
+        queryAll(".position-fixed > .o_self_product_card:contains('Test Combo')", {
+            root: document.body,
+        })
+    ).toHaveLength(1);
 });
