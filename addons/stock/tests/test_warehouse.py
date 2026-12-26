@@ -977,6 +977,18 @@ class TestWarehouse(TestStockCommon):
             res = self.env['stock.warehouse.orderpoint'].search([('qty_to_order', op, 0)])
             self.assertEqual(res, expected, "Error with operator %s" % op)
 
+    def test_move_location_with_children_to_other_warehouse(self):
+        warehouse_2 = self.env['stock.warehouse'].create({'name': 'Warehouse 2', 'code': 'WH2'})
+        shelf = self.env['stock.location'].create({
+            'name': 'Shelf',
+            'location_id': self.warehouse_1.lot_stock_id.id,
+        })
+        bin_location = self.env['stock.location'].create({'name': 'Bin', 'location_id': shelf.id})
+        self.assertEqual(bin_location.warehouse_id, self.warehouse_1)
+        shelf.location_id = warehouse_2.lot_stock_id
+        self.assertEqual(shelf.warehouse_id, warehouse_2)
+        self.assertEqual(bin_location.warehouse_id, warehouse_2)
+
 
 @tagged('-at_install', 'post_install')
 class TestWarehousePostInstall(TestStockCommon):
