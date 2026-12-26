@@ -9,6 +9,7 @@ export class ResPartner extends Base {
     setup(_vals) {
         super.setup(_vals);
         this._searchString = null;
+        this._normalizedBarcode = null;
     }
 
     get company() {
@@ -20,27 +21,25 @@ export class ResPartner extends Base {
     }
 
     get searchString() {
-        if (this._searchString) {
-            return this._searchString;
-        }
-
-        const fields = ["name", "barcode", "phone", "email", "vat", "parent_name", "address"];
-        const raw = fields
-            .map((field) => {
-                if (field === "phone" && this[field]) {
-                    return this[field].replace(/[+\s()-]/g, "");
-                }
-                return this[field] || "";
-            })
-            .filter(Boolean)
-            .join(" ");
-        this._searchString = normalize(raw);
+        this._searchString ??= normalize(
+            [
+                this.name,
+                this.barcode,
+                this.phone && this.phone.replace(/[+\s()-]/g, ""),
+                this.email,
+                this.vat,
+                this.parent_name,
+                this.address,
+            ]
+                .filter(Boolean)
+                .join(" ")
+        );
         return this._searchString;
     }
 
     exactMatch(searchWord) {
-        const fields = ["barcode"];
-        return fields.some((field) => this[field] && normalize(this[field]) === searchWord);
+        this._normalizedBarcode ??= normalize(this.barcode || "");
+        return this._normalizedBarcode === searchWord;
     }
 }
 registry.category("pos_available_models").add(ResPartner.pythonModel, ResPartner);
