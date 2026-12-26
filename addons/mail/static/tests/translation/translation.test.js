@@ -3,6 +3,7 @@ import {
     click,
     contains,
     defineMailModels,
+    insertText,
     onRpcBefore,
     openFormView,
     start,
@@ -45,6 +46,29 @@ test("Toggle display of original/translated version of chatter message", async (
     await click("[title='Translate']");
     // The translation button should not trigger more than one external request for a single message.
     await waitForSteps(["Request"]);
+});
+
+test.tags("desktop");
+test("Editing a translated message shows the edited text", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({});
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: "Hola",
+        message_type: "comment",
+        model: "res.partner",
+        res_id: partnerId,
+    });
+    onRpcBefore("/mail/message/translate", () => ({ body: "Hello", lang_name: "Spanish" }));
+    await start();
+    await openFormView("res.partner", partnerId);
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:contains('Translate')");
+    await contains(".o-mail-Message-body", { text: "Hello(Translated from: Spanish)" });
+    await click(".o-mail-Message [title='Edit']");
+    await insertText(".o-mail-Message .o-mail-Composer-input", "Adiós", { replace: true });
+    await click(".o-mail-Message button", { text: "save" });
+    await contains(".o-mail-Message-body", { text: "Adiós (edited)" });
 });
 
 test.tags("desktop");
