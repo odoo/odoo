@@ -110,7 +110,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 node['Payment']['SubTotals'].append({
                     'TaxPercent': {'_text': tax_subtotal['tax'].amount if tax_subtotal['tax'] else 0},
                     'CurrencyCode': {'_text': currency_code},
-                    'Amount': {'_text': float_round(tax_subtotal['tax_amount'], 6)},  # G1.16
+                    'Amount': {'_text': float_round(tax_subtotal['tax_amount'], 6)},  # G7.07
                 })
             return node
 
