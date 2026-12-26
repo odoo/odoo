@@ -16,7 +16,6 @@ class TestJPSaleReport(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.env.user.group_ids |= cls.env.ref('sales_team.group_sale_salesman')
-        cls.company_data['company'].external_report_layout_id = cls.env.ref('l10n_jp.external_layout_jp_standard')
 
     def test_unit_price_column_drops_its_decimals_beside_a_whole_surcharge(self):
         order = self.env['sale.order'].create({
