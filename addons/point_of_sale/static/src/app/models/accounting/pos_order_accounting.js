@@ -5,6 +5,17 @@ import { formatCurrency } from "@web/core/currency";
 
 const CONSOLE_COLOR = "#4EFF4D";
 
+/**
+ * Key identifying a combination of taxes, whatever their order.
+ * @param {object[]} taxIds account.tax records
+ * @returns {string}
+ */
+export const taxKey = (taxIds) =>
+    taxIds
+        .map((tax) => tax.id)
+        .sort((a, b) => a - b)
+        .join("_");
+
 export class PosOrderAccounting extends Base {
     static accountingFields = new Set(["pricelist_id", "fiscal_position_id"]);
 
