@@ -47,6 +47,8 @@ class PosSession(models.Model):
 
     def close_session_from_ui(self, payment_method_closing={}):
         result = super().close_session_from_ui(payment_method_closing)
+        if not result.get('status'):
+            return result
         if self.update_stock_at_closing:
             self._create_picking_at_end_of_session()
             self._get_closed_orders().filtered(lambda o: not o.is_total_cost_computed)._compute_total_cost_at_session_closing()
