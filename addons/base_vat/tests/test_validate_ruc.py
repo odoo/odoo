@@ -134,6 +134,16 @@ class TestStructure(TransactionCase):
         with self.assertRaisesRegex(ValidationError, msg):
             test_partner.write({'vat': '0123457890-11134'})
 
+    def test_vat_cn(self):
+        test_partner = self.env["res.partner"].create({"name": "CN Company", "country_id": self.env.ref("base.cn").id})
+
+        for uscc in ['91000000MA0000000N', 'G1000000MC0000000K']:
+            test_partner.vat = uscc
+
+        for uscc in ['91000000MA0000000A', 'G1000000MC0000000A', 'G1A00000MC0000000N']:
+            with self.assertRaises(ValidationError):
+                test_partner.vat = uscc
+
     def test_vat_tw(self):
         test_partner = self.env["res.partner"].create({"name": "TW Company", "country_id": self.env.ref("base.tw").id})
 
