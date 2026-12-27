@@ -253,6 +253,13 @@ class SaleOrder(models.Model):
         """Exclude delivery-related lines."""
         return self.order_line.filtered(lambda line: not line.is_delivery)
 
+    def _get_lines_to_merge(self):
+        """Return the lines to move to another cart when merging this one into it.
+
+        Delivery lines are excluded, as the other cart keeps its own delivery method, if any.
+        """
+        return self._get_non_delivery_lines()
+
     def _get_amount_total_excluding_delivery(self):
         return sum(self._get_non_delivery_lines().mapped('price_total'))
 
