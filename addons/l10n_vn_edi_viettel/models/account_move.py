@@ -876,6 +876,18 @@ class AccountMove(models.Model):
     def l10n_vn_edi_fetch_files_with_tax_code(self):
         """ Fetch the tax code assigned by sinvoice for this invoice. """
         self.ensure_one()
+<<<<<<< a967749d76b83054999db5d8145fec19e148e30a
+||||||| c18e6df59b2a8e1e5d42d26a32af071bb0687282
+        credentials_company = self._l10n_vn_edi_get_credentials_company()
+        # First, check if we have a token stored and if it is still valid.
+        if credentials_company.l10n_vn_edi_token and credentials_company.l10n_vn_edi_token_expiry > datetime.now():
+            return credentials_company.l10n_vn_edi_token, ""
+=======
+        credentials_company = self._l10n_vn_edi_get_credentials_company().sudo()
+        # First, check if we have a token stored and if it is still valid.
+        if credentials_company.l10n_vn_edi_token and credentials_company.l10n_vn_edi_token_expiry > datetime.now():
+            return credentials_company.l10n_vn_edi_token, ""
+>>>>>>> 66301d62b6e3bb20bd5e28d8125acb3bc476c6f4
 
         if not self.l10n_vn_edi_invoice_number.startswith('C'):
             raise UserError(_("This invoice uses a symbol without the tax authority's code. There is no code to be fetched."))
