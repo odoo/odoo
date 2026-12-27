@@ -206,6 +206,14 @@ class ProductTemplate(models.Model):
                 """, RARE_DELIMITER))
         return super()._auto_init()
 
+    website_message_ids = fields.One2many(
+        domain=lambda self: [
+            ('model', '=', self._name),
+            ('message_type', '=', 'comment'),
+            ('rating_ids', '!=', False)
+        ]
+    )
+
     #=== COMPUTE METHODS ===#
 
     @api.depends('is_published')
