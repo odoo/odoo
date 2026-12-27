@@ -2313,7 +2313,9 @@ class HrLeave(models.Model):
             '082.00',  # Incapacity for work with guaranteed salary system for workers - 2nd week
             '072.01',  # Incapacity for work with guaranteed salary system for workers - 2nd week (Short Term Employee)
             '072.00',  # Incapacity for work with salary supplement for workers - after the 2nd week CCT 12bis/13bis
+            '121.00',  # Days of illness with less than 1 month of seniority
             '122.00',  # days of illness after 30th day
+            '126.00',  # Days of illness (Not paid)
             '009.00',  # Work accident or occupational illness with normal daily pay at 100% for the first week
             '070.00',  # Work accident or occupational illness with employer supplement from the 2nd week of CCT 12bis/13bis
             '082.01',  # Work accident or occupational illness with employer supplement from the 2nd week of CCT 12bis/13bis (Short Term Employee)
