@@ -1,9 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.base.tests.common import HttpCaseWithUserPortal
+from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 
 
 @tagged('post_install', '-at_install')
@@ -20,6 +21,33 @@ class TestWebsiteSaleCartRecovery(HttpCaseWithUserPortal):
         })
 
         self.start_tour('/', 'website_sale.cart_recovery', login='portal')
+
+
+@tagged('post_install', '-at_install')
+class TestWebsiteSaleCartMerge(HttpCase, WebsiteSaleCommon):
+
+    def _merge_with_current_cart(self, abandoned_cart):
+        """Merge the given cart into `self.cart` from the recovery link."""
+        self.authenticate(None, None, session_extra={'sale_order_id': self.cart.id})
+        response = self.url_open('/shop/cart', params={
+            'id': abandoned_cart.id,
+            'access_token': abandoned_cart._portal_ensure_token(),
+            'revive_method': 'merge',
+        })
+        self.assertEqual(response.status_code, 200)
+
+    def test_merge_carts_with_delivery_methods(self):
+        """The merged cart has all the products and a single delivery line."""
+        abandoned_cart = self._create_so()
+        abandoned_cart._set_delivery_method(self.carrier)
+        self.cart._set_delivery_method(self.carrier)
+        cart_quantity = abandoned_cart.cart_quantity + self.cart.cart_quantity
+
+        self._merge_with_current_cart(abandoned_cart)
+
+        self.assertEqual(abandoned_cart.state, 'cancel')
+        self.assertEqual(self.cart.cart_quantity, cart_quantity)
+        self.assertEqual(len(self.cart.order_line.filtered('is_delivery')), 1)
 
 
 @tagged('post_install', '-at_install')
