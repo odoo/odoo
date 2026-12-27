@@ -122,3 +122,7 @@ class TestPartnerVCard(HttpCase):
         res = self.url_open('/web/partner/vcard?partner_ids=%s' % partner.id)
         vcard = vobject.readOne(res.text)
         self.assertEqual(vcard.contents["n"][0].value.family, partner.complete_name, "Vcard will have the complete name when it dosen't have name")
+
+    def test_fetch_vcard_without_partner(self):
+        res = self.url_open('/web/partner/vcard')
+        self.assertEqual(res.status_code, 404)
