@@ -78,15 +78,7 @@ class MailPoll(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _poll_on_delete(self):
-        thread_by_message = (self.start_message_id | self.end_message_id)._record_by_message()
-        stores = lazymapping(lambda m: Store(**thread_by_message[m]._store_target()))
-        for message in self.start_message_id | self.end_message_id:
-            stores[message].add(
-                message,
-                lambda res: (
-                    res.many("started_poll_ids", [], mode="DELETE"),
-                    res.many("ended_poll_ids", [], mode="DELETE"),
-                ),
-            )
-        for store in stores.values():
-            store.bus_send()
+        thread_by_message = self.start_message_id._record_by_message()
+        for poll in self:
+            thread = thread_by_message[poll.start_message_id]
+            Store(**thread._store_target()).delete(poll).bus_send()
