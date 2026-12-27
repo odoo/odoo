@@ -159,8 +159,16 @@ test("Remove attachment from message", async () => {
     await openDiscuss(channelId, { target: env2 });
     await waitFor(`${env1.selector} .o-mail-AttachmentCard:has(:text('test.txt')):count(1)`);
     await click(`${env2.selector} .o-mail-Attachment-unlink`);
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await click(`${env2.selector} .modal-footer .btn:text('Delete Attachment')`);
     await waitForNone(`${env1.selector} .o-mail-AttachmentCard:has(:text('test.txt'))`);
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await click(`${env2.selector} .modal-footer .btn:text('Delete Attachment')`);
+    await contains(`${env1.selector} .o-mail-AttachmentCard:has(:text('test.txt'))`, { count: 0 });
+=======
+    await click(`${env2.selector} .modal-footer .btn:text('Delete')`);
+    await contains(`${env1.selector} .o-mail-AttachmentCard:has(:text('test.txt'))`, { count: 0 });
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
 });
 
 test("Message (hard) delete notification", async () => {

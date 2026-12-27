@@ -2121,11 +2121,27 @@ test("allow attachment delete on authored message", async () => {
     await openDiscuss(channelId);
     await waitFor(".o-mail-AttachmentImage:count(1)");
     await click("button[title='Remove']");
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await waitFor(
         ".modal-dialog .modal-body p:text('Are you sure you want to delete \"BLAH\"? This action cannot be undone.'):count(1)"
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await contains(
+        ".modal-dialog .modal-body p:text('Are you sure you want to delete \"BLAH\"? This action cannot be undone.')"
+=======
+    await contains(
+        ".modal-dialog .modal-body p:text('Ready to say goodbye to \"BLAH\"? It will be gone forever!')"
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
     );
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await click(".modal-footer .btn-primary");
     await waitForNone(".o-mail-AttachmentImage");
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await click(".modal-footer .btn-primary");
+    await contains(".o-mail-AttachmentImage", { count: 0 });
+=======
+    await click(".modal-footer .btn-danger");
+    await contains(".o-mail-AttachmentImage", { count: 0 });
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
 });
 
 test("prevent attachment delete on non-authored message in channels", async () => {
@@ -2445,8 +2461,16 @@ test("delete all attachments of a message with some text content should still ke
     await openDiscuss(channelId);
     await waitFor(".o-mail-Message:count(1)");
     await click(".o-mail-AttachmentContainer button[title='Remove']");
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await click(".modal button:text('Delete Attachment')");
     await waitFor(".o-mail-Message:count(1)");
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await click(".modal button:text('Delete Attachment')");
+    await contains(".o-mail-Message");
+=======
+    await click(".modal button:text('Delete')");
+    await contains(".o-mail-Message");
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
 });
 
 test("message with subtype should be displayed (and not considered as empty)", async () => {
