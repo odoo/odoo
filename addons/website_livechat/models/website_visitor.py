@@ -78,12 +78,21 @@ class WebsiteVisitor(models.Model):
             operator = self.env.user
             country = visitor.country_id
             visitor_name = "Visitor #%d (%s)" % (visitor.id, country.name) if country else f"Visitor #{visitor.id}"
+<<<<<<< d5c971d21e15f24e4114e1db95ebb984efb0ccc1
             members_to_add = [
                 Command.create(
                     {"partner_id": operator.partner_id.id, "livechat_member_type": "agent"}
                 )
             ]
+||||||| b403e3dabb7b4abbf12aa4e6918410a9f0a8aebf
+            members_to_add = [Command.link(operator.partner_id.id)]
+=======
+            members_to_add = [
+                Command.create({"partner_id": operator.partner_id.id, "livechat_member_type": "agent"}),
+            ]
+>>>>>>> c1e04e43e59505a17eb17e9c4f8f5ab6927945b0
             if visitor.partner_id:
+<<<<<<< d5c971d21e15f24e4114e1db95ebb984efb0ccc1
                 members_to_add.append(
                     Command.create(
                         {"partner_id": visitor.partner_id.id, "livechat_member_type": "visitor"}
@@ -102,7 +111,32 @@ class WebsiteVisitor(models.Model):
                 members_to_add.append(
                     Command.create({"guest_id": guest.id, "livechat_member_type": "visitor"})
                 )
+||||||| b403e3dabb7b4abbf12aa4e6918410a9f0a8aebf
+                members_to_add.append(Command.link(visitor.partner_id.id))
+=======
+                if visitor.partner_id != operator.partner_id:
+                    members_to_add.append(
+                        Command.create({"partner_id": visitor.partner_id.id, "livechat_member_type": "visitor"}),
+                    )
+            else:
+                # sudo: mail.guest - creating a guest in a dedicated channel created from livechat
+                guest = self.env["mail.guest"].sudo().create(
+                    {
+                        "country_id": country.id,
+                        "lang": get_lang(self.env).code,
+                        "name": _("Visitor #%d", visitor.id),
+                        "timezone": visitor.timezone,
+                    }
+                )
+                members_to_add.append(Command.create({"guest_id": guest.id, "livechat_member_type": "visitor"}))
+>>>>>>> c1e04e43e59505a17eb17e9c4f8f5ab6927945b0
             discuss_channel_vals_list.append({
+<<<<<<< d5c971d21e15f24e4114e1db95ebb984efb0ccc1
+||||||| b403e3dabb7b4abbf12aa4e6918410a9f0a8aebf
+                'channel_partner_ids': members_to_add,
+=======
+                "channel_member_ids": members_to_add,
+>>>>>>> c1e04e43e59505a17eb17e9c4f8f5ab6927945b0
                 "is_pending_chat_request": True,
                 'livechat_channel_id': visitor.website_id.channel_id.id,
                 "channel_member_ids": members_to_add,
@@ -112,8 +146,34 @@ class WebsiteVisitor(models.Model):
                 'livechat_visitor_id': visitor.id,
             })
         discuss_channels = self.env['discuss.channel'].create(discuss_channel_vals_list)
+<<<<<<< d5c971d21e15f24e4114e1db95ebb984efb0ccc1
         # Open empty channel to allow the agent to start chatting with the visitor
         return discuss_channels.open_chat_window_action()
+||||||| b403e3dabb7b4abbf12aa4e6918410a9f0a8aebf
+        for channel in discuss_channels:
+            if not channel.livechat_visitor_id.partner_id:
+                # sudo: mail.guest - creating a guest in a dedicated channel created from livechat
+                guest = self.env["mail.guest"].sudo().create(
+                    {
+                        "country_id": country.id,
+                        "lang": get_lang(channel.env).code,
+                        "name": _("Visitor #%d", channel.livechat_visitor_id.id),
+                        "timezone": visitor.timezone,
+                    }
+                )
+                channel._add_members(guests=guest, post_joined_message=False)
+        # Open empty channel to allow the operator to start chatting with the visitor
+        Store(bus_channel=self.env.user).add(
+            discuss_channels,
+            extra_fields={"open_chat_window": True},
+        ).bus_send()
+=======
+        # Open empty channel to allow the operator to start chatting with the visitor
+        Store(bus_channel=self.env.user).add(
+            discuss_channels,
+            extra_fields={"open_chat_window": True},
+        ).bus_send()
+>>>>>>> c1e04e43e59505a17eb17e9c4f8f5ab6927945b0
 
     def _merge_visitor(self, target):
         """ Copy sessions of the secondary visitors to the main partner visitor. """

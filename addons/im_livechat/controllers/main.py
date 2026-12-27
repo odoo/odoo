@@ -3,6 +3,7 @@
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+<<<<<<< d5c971d21e15f24e4114e1db95ebb984efb0ccc1
 from werkzeug.exceptions import NotFound
 
 from odoo import _, http
@@ -11,6 +12,18 @@ from odoo.http.stream import Stream, content_disposition
 from odoo.tools import format_list
 
 from odoo.addons.mail.tools.discuss import Store, add_guest_to_context
+||||||| b403e3dabb7b4abbf12aa4e6918410a9f0a8aebf
+from odoo import http, _
+from odoo.http import content_disposition, request
+from odoo.addons.base.models.ir_qweb_fields import nl2br
+from odoo.addons.mail.tools.discuss import add_guest_to_context, Store
+=======
+from odoo import http, _
+from odoo.http import content_disposition, request
+from odoo.addons.base.models.ir_qweb_fields import nl2br
+from odoo.addons.im_livechat.tools.misc import get_own_livechat_channel_domain
+from odoo.addons.mail.tools.discuss import add_guest_to_context, Store
+>>>>>>> c1e04e43e59505a17eb17e9c4f8f5ab6927945b0
 
 
 class LivechatController(http.Controller):
@@ -200,14 +213,77 @@ class LivechatController(http.Controller):
     @http.route("/im_livechat/feedback", type="jsonrpc", auth="public")
     @add_guest_to_context
     def feedback(self, channel_id, rate, reason=None, **kwargs):
+<<<<<<< d5c971d21e15f24e4114e1db95ebb984efb0ccc1
         if channel := request.env["discuss.channel"].search([("id", "=", channel_id)]):
             return channel._apply_livechat_feedback(rate, reason, **kwargs)
+||||||| b403e3dabb7b4abbf12aa4e6918410a9f0a8aebf
+        if channel := request.env["discuss.channel"].search([("id", "=", channel_id)]):
+            # limit the creation : only ONE rating per session
+            values = {
+                'rating': rate,
+                'consumed': True,
+                'feedback': reason,
+                'is_internal': False,
+            }
+            # sudo: rating.rating - visitor can access rating to check if
+            # feedback was already given
+            if not channel.sudo().rating_ids:
+                values.update({
+                    'res_id': channel.id,
+                    'res_model_id': request.env['ir.model']._get_id('discuss.channel'),
+                })
+                # sudo: res.partner - visitor must find the operator to rate
+                if channel.sudo().channel_partner_ids:
+                    values['rated_partner_id'] = channel.channel_partner_ids[0].id
+                # if logged in user, set its partner on rating
+                values['partner_id'] = request.env.user.partner_id.id if request.session.uid else False
+                # create the rating
+                rating = request.env['rating.rating'].sudo().create(values)
+            else:
+                rating = channel.rating_ids[0]
+                # sudo: rating.rating - guest or portal user can update their livechat rating
+                rating.sudo().write(values)
+            self._post_feedback_message(channel, rating, reason)
+            return rating.id
+=======
+        domain = get_own_livechat_channel_domain(channel_id)
+        channel = request.env["discuss.channel"].search(domain)
+        if channel.self_member_id.livechat_member_type == "visitor":
+            # limit the creation : only ONE rating per session
+            values = {
+                'rating': rate,
+                'consumed': True,
+                'feedback': reason,
+                'is_internal': False,
+            }
+            # sudo: rating.rating - visitor can access rating to check if
+            # feedback was already given
+            if not channel.sudo().rating_ids:
+                values.update({
+                    'res_id': channel.id,
+                    'res_model_id': request.env['ir.model']._get_id('discuss.channel'),
+                })
+                # sudo: res.partner - visitor must find the operator to rate
+                if channel.sudo().channel_partner_ids:
+                    values['rated_partner_id'] = channel.channel_partner_ids[0].id
+                # if logged in user, set its partner on rating
+                values['partner_id'] = request.env.user.partner_id.id if request.session.uid else False
+                # create the rating
+                rating = request.env['rating.rating'].sudo().create(values)
+            else:
+                rating = channel.rating_ids[0]
+                # sudo: rating.rating - guest or portal user can update their livechat rating
+                rating.sudo().write(values)
+            self._post_feedback_message(channel, rating, reason)
+            return rating.id
+>>>>>>> c1e04e43e59505a17eb17e9c4f8f5ab6927945b0
         return False
 
     @http.route("/im_livechat/history", type="jsonrpc", auth="public")
     @add_guest_to_context
     def history_pages(self, pid, channel_id, page_history=None):
-        if channel := request.env["discuss.channel"].search([("id", "=", channel_id)]):
+        domain = get_own_livechat_channel_domain(channel_id)
+        if channel := request.env["discuss.channel"].search(domain):
             if pid in channel.sudo().channel_member_ids.partner_id.ids:
                 request.env["res.partner"].browse(pid)._bus_send_history_message(channel, page_history)
 
@@ -216,13 +292,19 @@ class LivechatController(http.Controller):
     def email_livechat_transcript(self, channel_id, email):
         if not request.env.user._is_internal():
             raise NotFound()
-        if channel := request.env["discuss.channel"].search([("id", "=", channel_id)]):
+        domain = [
+            ("id", "=", channel_id),
+            ("channel_type", "=", "livechat"),
+        ]
+        if channel := request.env["discuss.channel"].search(domain):
             channel._email_livechat_transcript(email)
 
     @http.route("/im_livechat/download_transcript/<int:channel_id>", type="http", auth="public")
     @add_guest_to_context
     def download_livechat_transcript(self, channel_id):
-        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        channel = request.env["discuss.channel"].search(
+            [("id", "=", channel_id), ("channel_type", "=", "livechat")]
+        )
         if not channel:
             raise NotFound()
         user, guest = request.env["res.users"]._get_current_persona()
@@ -261,5 +343,14 @@ class LivechatController(http.Controller):
         This will clean the chat request and warn the operator that the conversation is over.
         This allows also to re-send a new chat request to the visitor, as while the visitor is
         in conversation with an operator, it's not possible to send the visitor a chat request."""
+<<<<<<< d5c971d21e15f24e4114e1db95ebb984efb0ccc1
         if channel := request.env["discuss.channel"].search([("id", "=", channel_id)]):
             channel._close_livechat_session(message=channel._get_visitor_leave_message())
+||||||| b403e3dabb7b4abbf12aa4e6918410a9f0a8aebf
+        if channel := request.env["discuss.channel"].search([("id", "=", channel_id)]):
+            channel._close_livechat_session()
+=======
+        domain = get_own_livechat_channel_domain(channel_id)
+        if channel := request.env["discuss.channel"].search(domain):
+            channel._close_livechat_session()
+>>>>>>> c1e04e43e59505a17eb17e9c4f8f5ab6927945b0
