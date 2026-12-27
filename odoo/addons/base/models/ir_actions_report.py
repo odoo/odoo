@@ -13,7 +13,7 @@ from ast import literal_eval
 from collections import OrderedDict
 from contextlib import ExitStack, closing
 from itertools import islice
-from urllib.parse import urlparse
+from urllib.parse import urlsplit
 
 import lxml.html
 import requests
@@ -21,7 +21,7 @@ from lxml import etree
 from markupsafe import Markup
 from PIL import Image, ImageFile
 
-from odoo import _, api, fields, models, modules, tools
+from odoo import _, api, fields, models, modules, tools, SUPERUSER_ID
 from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.http import request
@@ -552,26 +552,29 @@ class IrActionsReport(models.Model):
         with ExitStack() as stack:
 
             # Passing the cookie to wkhtmltopdf in order to resolve internal links.
-            if request and request.db:
-                # Create a temporary session which will not create device logs
-                temp_session = session_store().new()
-                temp_session.update({
-                    **request.session,
-                    'debug': '',
-                    '_trace_disable': True,
-                })
-                if temp_session.uid:
-                    update_session_token(temp_session, self.env)
-                session_store().save(temp_session)
-                stack.callback(session_store().delete, temp_session)
+            temp_session = session_store().new()
+            temp_session.update({
+                'db': self.env.registry.db_name,
+                'debug': '',
+                '_trace_disable': True,
+            })
+            if not self.env.user._is_public():
+                if self.env.uid == SUPERUSER_ID and request and request.session.uid:
+                    # Prefer the request user (if any) over SUPERUSER_ID
+                    temp_session.uid = request.session.uid
+                else:
+                    temp_session.uid = self.env.uid
+                update_session_token(temp_session, self.env)
+            session_store().save(temp_session)
+            stack.callback(session_store().delete, temp_session)
 
-                base_url = self._get_report_url()
-                domain = urlparse(base_url).hostname
-                cookie = f'session_id={temp_session.sid}; HttpOnly; domain={domain}; path=/;'
-                cookie_jar_file = stack.enter_context(tempfile.NamedTemporaryFile(suffix='.txt', prefix='report.cookie_jar.tmp.', delete_on_close=False))
-                with closing(cookie_jar_file):
-                    cookie_jar_file.write(cookie.encode())
-                command_args.extend(['--cookie-jar', cookie_jar_file.name])
+            base_url = self._get_report_url()
+            domain = urlsplit(base_url).hostname
+            cookie = f'session_id={temp_session.sid}; HttpOnly; domain={domain}; path=/;'
+            cookie_jar_file = stack.enter_context(tempfile.NamedTemporaryFile(suffix='.txt', prefix='report.cookie_jar.tmp.', delete_on_close=False))
+            with closing(cookie_jar_file):
+                cookie_jar_file.write(cookie.encode())
+            command_args.extend(['--cookie-jar', cookie_jar_file.name])
 
             if header:
                 head_file = stack.enter_context(tempfile.NamedTemporaryFile(suffix='.html', prefix='report.header.tmp.', delete_on_close=False))
