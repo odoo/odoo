@@ -931,6 +931,71 @@ class TestDomainOptimize(TransactionCase):
             Domain('id', 'in', OrderedSet([categ_child.id, categ.id])),
         )
 
+    def test_condition_optimize_expr(self):
+        model = self.env['res.partner']
+        env = model.env
+
+        def check(domain, expected, model=model):
+            self.assertEqual(domain.optimize_dynamic(model), expected.optimize_dynamic(model))
+
+        # records are replaced by their ids
+        check(Domain('user_id', 'in.expr', 'user'), Domain('user_id', 'in', env.user.ids))
+        check(Domain('id', 'in.expr', 'partner_id'), Domain('id', 'in', env.user.partner_id.ids))
+        check(Domain('id', 'in.expr', 'user.partner_id'), Domain('id', 'in', env.user.partner_id.ids))
+        check(Domain('company_id', 'in.expr', 'company'), Domain('company_id', 'in', env.company.ids))
+        check(Domain('company_id', 'in.expr', 'companies'), Domain('company_id', 'in', env.companies.ids))
+        check(Domain('user_ids', 'in.expr', 'user'), Domain('user_ids', 'in', env.user.ids))
+        check(
+            Domain('id', 'child_of.expr', 'partner_id'),
+            Domain('id', 'child_of', env.user.partner_id.ids),
+        )
+        check(
+            Domain('id', 'parent_of.expr', 'partner_id'),
+            Domain('id', 'parent_of', env.user.partner_id.ids),
+        )
+        check(
+            Domain('parent_id.user_id', 'in.expr', 'user'),
+            Domain('parent_id', 'any', Domain('user_id', 'in', env.user.ids)),
+        )
+        check(Domain('group_ids', 'in.expr', 'groups'), Domain('group_ids', 'in', env.groups.ids), model=env['res.users'])
+
+        # collections are used as-is
+        check(
+            Domain('company_id', 'in.expr', 'companies.ids + [False]'),
+            Domain('company_id', 'in', [*env.companies.ids, False]),
+        )
+        check(Domain('name', 'in.expr', '[user.login]'), Domain('name', 'in', [env.user.login]))
+        ctx_model = model.with_context(test_expr_ids=[1, 2])
+        check(
+            Domain('id', 'in.expr', "context['test_expr_ids']"),
+            Domain('id', 'in', [1, 2]),
+            model=ctx_model,
+        )
+
+        # empty values match nothing
+        self.assertEqual(Domain('id', 'in.expr', '[]').optimize_dynamic(model), Domain.FALSE)
+        self.assertEqual(Domain('id', 'in.expr', 'False').optimize_dynamic(model), Domain.FALSE)
+
+        # invalid expressions and values
+        for domain in [
+            Domain('user_id', 'in.expr', ''),
+            Domain('user_id', 'in.expr', 5),
+            Domain('user_id', 'in.expr', 'unknown'),
+            Domain('user_id', 'in.expr', 'user +'),
+            Domain('user_id', 'in.expr', 'user.unknown_field'),
+            # not a collection
+            Domain('name', 'in.expr', 'user.login'),
+            # records of another model
+            Domain('company_id', 'in.expr', 'user'),
+            Domain('id', 'in.expr', 'user'),
+            Domain('name', 'in.expr', 'user'),
+            # domain allowed only for ('id', 'in.expr', ...)
+            Domain('user_id', 'in.expr', 'active'),
+            Domain('id', 'child_of.expr', 'active'),
+        ]:
+            with self.subTest(domain=domain), self.assertRaises(ValueError):
+                domain.optimize_dynamic(model)
+
     def test_condition_optimize_access(self):
         model = self.env['test_orm.mixed']
         model_id = self.env['ir.model']._get_id(model._name)
