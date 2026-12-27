@@ -548,6 +548,7 @@ class PosPaymentMethod(models.Model):
                 'currency_id': foreign_currency,
                 'amount': abs(amount_currency),
             })
+<<<<<<< 6349207979c8053b051df21a57b791a6e3b09ed3
         if not self.journal_id.inbound_payment_method_line_ids:
             raise ValidationError(_(
                 "Journal '%(journal_name)s' has no incoming payment method, so the payments of POS method '%(payment_method)s' cannot be recorded. Add a line with the 'Manual Payment' method in the journal's 'Incoming Payments' tab.",
@@ -561,6 +562,13 @@ class PosPaymentMethod(models.Model):
                 payment_method=self.name,
             ))
         account_payment = self.env['account.payment'].sudo().create(payment_vals)
+||||||| 6dcca8d7680ce3cce6d98e268ceaec1271696e4c
+
+        account_payment = self.env['account.payment'].sudo().create(payment_vals)
+=======
+
+        account_payment = self.env['account.payment'].sudo().with_context(pos_payment=True).create(payment_vals)
+>>>>>>> 7ceb7576155e62099f7919e6047091388b4dc6ff
 
         if float_compare(amount, 0, precision_rounding=rounding) < 0:
             # For refunds, only flip the payment direction don't swap accounts.
