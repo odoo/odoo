@@ -46,6 +46,25 @@ class TestAccountAnalyticLine(TestCommonSaleTimesheet):
             timesheet.product_id,
             "A non-billable timesheet should have no product.")
 
+    def test_unlink_timesheet_without_sales_access(self):
+        user = self.user_employee_without_sales_access
+        sale_line = self.so.order_line.filtered(lambda sol: sol.product_id == self.product_delivery_timesheet1)
+        timesheet = self.env['account.analytic.line'].create({
+            'name': 'Timesheet',
+            'project_id': self.project_global.id,
+            'unit_amount': 3,
+            'employee_id': self.employee_without_sales_access.id,
+            'so_line': sale_line.id,
+        })
+        self.assertEqual(sale_line.qty_delivered, 3)
+        self.assertFalse(sale_line.with_user(user).has_access('read'))
+
+        # The sale line values read above with more rights would otherwise be
+        # served from the cache, without access check
+        self.env.invalidate_all()
+        timesheet.with_user(user).unlink()
+        self.assertEqual(sale_line.qty_delivered, 0)
+
     def test_invoice_analytic_line_so_line(self):
         sale_order = self.env['sale.order'].create({
             'partner_id': self.partner_b.id,
