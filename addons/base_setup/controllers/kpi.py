@@ -12,7 +12,7 @@ from odoo.release import series as release_series
 from odoo.sql_db import db_connect
 from odoo.tools import SQL
 
-from odoo.addons.base.models.res_users import _check_apikey_credentials
+from odoo.addons.base.models.res_users import _get_apikey_credentials
 
 _logger = logging.getLogger(__name__)
 
@@ -99,7 +99,7 @@ def _db_kpi_summary(database, api_key):
                           database, db_version, release_series)
             return  # behave as if the database does not exist
 
-        uid = _check_apikey_credentials(cr, scope='rpc', key=api_key)
+        uid, _expiration_date = _get_apikey_credentials(cr, scope='rpc', key=api_key)
         if not uid:
             _logger.error("invalid api key for database %r", database)
             return  # behave as if the database does not exist

@@ -1684,12 +1684,27 @@ class ResUsersApikeys(models.Model):
             _logger.info("API key(s) removed: scope: <%s> for '%s' (#%s) from %s",
                self.mapped('scope'), self.env.user.login, self.env.uid, ip)
             self.sudo().unlink()
-            self.env.transaction.invalidate_ormcache()
             return {'type': 'ir.actions.act_window_close'}
         raise AccessError(_("You can not remove API keys unless they're yours or you are a system user"))
 
+    @api.ondelete(at_uninstall=True)
+    def _ondelete_invalidate(self):
+        # clear the cache of _check_credentials_cached
+        return self.env.transaction.invalidate_ormcache
+
     def _check_credentials(self, *, scope, key):
-        return _check_apikey_credentials(self.env.cr, scope=scope, key=key, table=self._table)
+        uid, expiration_date = self._check_credentials_cached(scope, key)
+        if expiration_date and expiration_date < fields.Datetime.now():
+            return None
+        return uid
+
+    @api.ormcache('scope', 'key')
+    def _check_credentials_cached(self, scope, key):
+        """ Return ``(user_id, expiration_date)`` of a valid key, or
+        ``(None, None)`` otherwise. The expiration date must be checked by the
+        caller. The cache is cleared
+        when removing keys (unlink) and when deactivating users. """
+        return _get_apikey_credentials(self.env.cr, scope=scope, key=key, table=self._table)
 
     def _check_expiration_date(self, date):
         # To be in a sudoed environment or to be an administrator
@@ -1850,7 +1865,7 @@ class ResUsersApikeys(models.Model):
         _logger.info("GC %r delete %d entries", self._name, self.env.cr.rowcount)
 
 
-def _check_apikey_credentials(cr, *, scope, key, table='res_users_apikeys'):
+def _get_apikey_credentials(cr, *, scope, key, table='res_users_apikeys'):
     """
     Check an API key.
 
@@ -1858,13 +1873,14 @@ def _check_apikey_credentials(cr, *, scope, key, table='res_users_apikeys'):
     :param str scope:                 scope of the API key
     :param str key:                   the API key to verify
     :param str|None table:            optional table name
-    :returns:                         user_id if key is valid, None otherwise
-    :rtype: int|None
+    :returns:                         ``(user_id, expiration_date)`` if key is
+                                      valid, ``(None, None)`` otherwise
+    :rtype: tuple[int, datetime.datetime|None]|tuple[None, None]
     """
     assert scope and key, "scope and key required"
     index = key[:INDEX_SIZE]
     cr.execute(SQL('''
-        SELECT user_id, key
+        SELECT user_id, key, expiration_date
         FROM %(table)s INNER JOIN res_users u ON (u.id = user_id)
         WHERE
             u.active and index = %(index)s
@@ -1875,10 +1891,10 @@ def _check_apikey_credentials(cr, *, scope, key, table='res_users_apikeys'):
             )
     ''',
     index=index, scope=scope, table=SQL.identifier(table)))
-    for user_id, current_key in cr.fetchall():
-        if key and KEY_CRYPT_CONTEXT.verify(key, current_key):
-            return user_id
-    return None
+    for user_id, current_key, expiration_date in cr.fetchall():
+        if KEY_CRYPT_CONTEXT.verify(key, current_key):
+            return user_id, expiration_date
+    return None, None
 
 
 class ResUsersApikeysDescription(models.TransientModel):
