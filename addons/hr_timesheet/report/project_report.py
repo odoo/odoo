@@ -18,11 +18,14 @@ class ReportProjectTaskUser(models.Model):
         return SQL("""%s,
                 CASE WHEN COALESCE(t.allocated_hours, 0) = 0 THEN NULL ELSE t.progress * 100 END as progress,
                 NULLIF(t.effective_hours, 0) as effective_hours,
-                CASE WHEN COALESCE(t.allocated_hours, 0) = 0 THEN NULL ELSE t.remaining_hours END as remaining_hours,
+                %s as remaining_hours,
                 CASE WHEN t.allocated_hours > 0 THEN t.remaining_hours / t.allocated_hours ELSE 0 END as remaining_hours_percentage,
                 NULLIF(t.allocated_hours, 0) as allocated_hours,
                 NULLIF(t.overtime, 0) as overtime
-        """, super()._select())
+        """, super()._select(), self._get_remaining_hours_sql())
+
+    def _get_remaining_hours_sql(self):
+        return SQL("CASE WHEN COALESCE(t.allocated_hours, 0) = 0 THEN NULL ELSE t.remaining_hours END")
 
     def _group_by(self):
         return SQL("""%s,

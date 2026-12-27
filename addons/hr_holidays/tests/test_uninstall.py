@@ -34,6 +34,9 @@ class TestHrLeaveUninstall(TransactionCase):
         self.assertTrue(activity_type)
         self.assertIn('hr.leave', activity_type.mapped('res_model'))
 
+        # Process the pending recomputations while the columns they rely on still exist,
+        # as done at the end of the transaction creating the leave in a real flow.
+        self.env.flush_all()
         model.sudo().with_context(force_delete=True).unlink()
         self.assertFalse(model.exists())
 
