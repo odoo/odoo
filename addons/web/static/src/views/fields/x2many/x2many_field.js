@@ -220,6 +220,10 @@ export class X2ManyField extends Component {
         };
         props.onOpenFormView = this.switchToForm.bind(this);
         props.hasOpenFormViewButton = archInfo.editable ? archInfo.openFormView : false;
+        if (this.props.crudOptions?.no_open) {
+            // same behavior as <list no_open="1">
+            props.archInfo = { ...archInfo, noOpen: true };
+        }
         return props;
     }
 

@@ -1992,3 +1992,50 @@ test("`this` inside rendererProps should reference the component", async () => {
     await contains(".o_field_x2many_list_row_add a").click();
     expect.verifySteps(["onAdd", "selectCreate"]);
 });
+
+test("many2many list: cannot open record with no_open option", async () => {
+    Partner._records[0].timmy = [1, 2];
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="timmy" options="{'no_open': 1}">
+                    <list>
+                        <field name="name"/>
+                    </list>
+                    <form>
+                        <field name="name"/>
+                    </form>
+                </field>
+            </form>`,
+    });
+
+    expect(".o_data_row").toHaveCount(2);
+    await contains(".o_data_row:eq(0) .o_data_cell").click();
+    expect(".modal-dialog").toHaveCount(0);
+});
+
+test("many2many list: can open record with no_open option set to false", async () => {
+    Partner._records[0].timmy = [1, 2];
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="timmy" options="{'no_open': 0}">
+                    <list>
+                        <field name="name"/>
+                    </list>
+                    <form>
+                        <field name="name"/>
+                    </form>
+                </field>
+            </form>`,
+    });
+
+    await contains(".o_data_row:eq(0) .o_data_cell").click();
+    expect(".modal-dialog").toHaveCount(1);
+});
