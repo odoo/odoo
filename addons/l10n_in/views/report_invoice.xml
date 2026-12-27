@@ -37,6 +37,11 @@
             <strong t-if="o.l10n_in_is_self_invoice" class="d-block mb-1">Bill From:</strong>
             <t t-call="l10n_in.place_of_supply"/>
         </xpath>
+        <xpath expr="//i[hasclass('oe_payment_label')]" position="inside">
+            <t t-if="payment_vals['payment_method_name'] != 'Manual Payment'">
+                using <t t-esc="payment_vals['payment_method_name']"/>
+            </t>
+        </xpath>
 
         <xpath expr="//div[@id='informations']" position="inside">
             <div class="col" t-if="o.l10n_in_adjustment_type and o.l10n_in_adjustment_type != 'standard'" name="l10n_in_adjustment_type">
