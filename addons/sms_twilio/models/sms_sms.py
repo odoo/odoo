@@ -1,13 +1,10 @@
-from collections import defaultdict
-
-from odoo import fields, models, api
+from odoo import fields, models
 
 
 class SmsSms(models.Model):
     _inherit = 'sms.sms'
 
     sms_twilio_sid = fields.Char(related="sms_tracker_id.sms_twilio_sid", depends=['sms_tracker_id'])
-    record_company_id = fields.Many2one('res.company', 'Company', ondelete='set null')
     failure_type = fields.Selection(
         selection_add=[
             ('twilio_authentication', 'Authentication Error"'),
@@ -18,37 +15,8 @@ class SmsSms(models.Model):
         ],
     )
 
-    # CRUD
-    # ------------------------------------------------------------
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        for vals in vals_list:
-            vals['record_company_id'] = vals.get('record_company_id') or self.env.company.id  # TODO RIGR in master: move this field to SmsSms, and populate it via vals_list from all flows
-        return super().create(vals_list)
-
     # SEND
     # ------------------------------------------------------------
-
-    def _split_by_api(self):
-        # override to handle twilio or IAP choice, which is company dependent
-        # even twilio accounts may differ between companies
-        sms_by_company = defaultdict(lambda: self.env['sms.sms'])  # TODO RIGR: in master, let's be smarter and group by provider/twilio account (e.g.: IAP/twilio1/twilio2)
-        todo_via_super = self.browse()
-        for sms in self:
-            sms_by_company[sms._get_sms_company()] += sms
-        for company, company_sms in sms_by_company.items():
-            if company.sms_provider == "twilio":
-                sms_api = company._get_sms_api_class()(self.env)
-                sms_api._set_company(company)
-                yield sms_api, company_sms
-            else:
-                todo_via_super += company_sms
-        if todo_via_super:
-            yield from super(SmsSms, todo_via_super)._split_by_api()
-
-    def _get_sms_company(self):
-        return self.mail_message_id.record_company_id or self.record_company_id or super()._get_sms_company()
 
     def _get_send_batch_size(self):
         companies = self._get_sms_company()

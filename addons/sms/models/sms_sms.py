@@ -2,6 +2,7 @@
 
 import logging
 
+from collections import defaultdict
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 from uuid import uuid4
@@ -44,6 +45,7 @@ class SmsSms(models.Model):
     body = fields.Text()
     partner_id = fields.Many2one('res.partner', 'Customer')
     mail_message_id = fields.Many2one('mail.message', index=True)
+    record_company_id = fields.Many2one('res.company', 'Company', ondelete='set null')
     state = fields.Selection([
         ('outgoing', 'In Queue'),
         ('process', 'Processing'),
@@ -85,6 +87,8 @@ class SmsSms(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         self.env.ref('sms.ir_cron_sms_scheduler_action')._trigger()
+        for vals in vals_list:
+            vals['record_company_id'] = vals.get('record_company_id') or self.env.company.id
         return super().create(vals_list)
 
     @api.depends('uuid')
@@ -124,7 +128,23 @@ class SmsSms(models.Model):
                 )
 
     def _split_by_api(self):
-        yield SmsApi(self.env), self
+        """ Split SMS by API to use, as the provider is company dependent. Accounts of
+        external providers may differ between companies, hence one API object per
+        company. IAP has a single account, all its SMS are sent together. """
+        sms_by_company = defaultdict(self.browse)
+        for sms in self:
+            sms_by_company[sms._get_sms_company()] += sms
+        iap_sms = self.browse()
+        for company, company_sms in sms_by_company.items():
+            sms_api_class = company._get_sms_api_class()
+            if sms_api_class is SmsApi:
+                iap_sms += company_sms
+                continue
+            sms_api = sms_api_class(self.env)
+            sms_api._set_company(company)
+            yield sms_api, company_sms
+        if iap_sms:
+            yield SmsApi(self.env), iap_sms
 
     def resend_failed(self):
         sms_to_send = self.filtered(lambda sms: sms.state == 'error' and not sms.to_delete)
@@ -170,7 +190,7 @@ class SmsSms(models.Model):
         return self.env['ir.config_parameter'].sudo().get_int('sms.session.batch.size') or 500
 
     def _get_sms_company(self):
-        return self.mail_message_id.record_company_id or self.env.company
+        return self.mail_message_id.record_company_id or self.record_company_id or self.env.company
 
     def _split_batch(self):
         batch_size = self._get_send_batch_size()
