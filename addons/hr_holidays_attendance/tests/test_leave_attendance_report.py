@@ -666,5 +666,6 @@ class TestLeaveAttendanceReport(TestHrHolidaysCommon):
             'request_duration': 'am',
         })
         self.assertEqual(morning_off.state, 'validate')
-        self.assertRecordValues(afternoon, [{'is_late_check_in': False, 'overtime_hours': 0.0, 'state': 'validated'}])
+        self.assertRecordValues(afternoon, [{'is_late_check_in': False, 'state': 'validated'}])
+        self.assertAlmostEqual(afternoon.overtime_hours, 10 / 60)
         self.assertTrue(afternoon.related_leave_ids, "The time rules wrote the extra 10 minutes as an output")

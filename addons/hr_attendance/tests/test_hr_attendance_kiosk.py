@@ -163,9 +163,10 @@ class TestHrAttendanceKiosk(HttpCase):
         self.assertTrue(result['attendance'])
         self.assertRecordValues(afternoon, [{'break_duration': 0.5, 'overtime_hours': -0.5, 'state': 'draft'}])
 
-        # within the tolerance
+        # within the tolerance: reviewed, the undertime is kept
         self._update_break(employee_id=self.employee_A.id, attendance_id=afternoon.id, break_duration=0.1)
-        self.assertRecordValues(afternoon, [{'break_duration': 0.1, 'overtime_hours': 0.0, 'state': 'validated'}])
+        self.assertRecordValues(afternoon, [{'break_duration': 0.1, 'state': 'validated'}])
+        self.assertAlmostEqual(afternoon.overtime_hours, -0.1)
 
     def test_update_break_duration_does_not_change_refused_attendance(self):
         attendance = self._create_checked_out_attendance()

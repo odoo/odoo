@@ -239,14 +239,14 @@ class TestCheckOutOvertime(HttpCase):
 
     @freeze_time('2026-06-08 17:00:00')  # Monday
     def test_systray_check_out_overtime(self):
-        # within the tolerance, the day has no overtime: it is reviewed at check-out
+        # within the tolerance, the day has no issue: it is reviewed at check-out, with its overtime
         self.company.attendance_validation_tolerance = 60
         self._check_in(datetime(2026, 6, 8, 8, 0))
         result = self._systray_check_out()
         self.assertEqual(self.employee.attendance_state, 'checked_out')
         self.assertEqual(self.employee.last_attendance_id.state, 'validated')
-        self.assertFalse(result['overtime_today'])
-        self.assertFalse(result['total_overtime'])
+        self.assertAlmostEqual(result['overtime_today'], 1.0)
+        self.assertAlmostEqual(result['total_overtime'], 1.0)
 
     @freeze_time('2026-06-08 20:00:00')
     def test_systray_check_out_overtime_pending_validation(self):
@@ -261,6 +261,14 @@ class TestCheckOutOvertime(HttpCase):
     def test_systray_check_out_without_overtime(self):
         self._check_in(datetime(2026, 6, 8, 8, 0))
         result = self._systray_check_out()
+        self.assertFalse(result['overtime_today'])
+
+    @freeze_time('2026-06-08 16:00:20')
+    def test_systray_check_out_seconds_of_overtime(self):
+        # the attendance keeps the 20 seconds, the check-out screen shows no overtime of 00:00
+        self._check_in(datetime(2026, 6, 8, 8, 0))
+        result = self._systray_check_out()
+        self.assertAlmostEqual(self.employee.last_attendance_id.overtime_hours, 20 / 3600)
         self.assertFalse(result['overtime_today'])
 
     @freeze_time('2026-06-08 08:00:00')
