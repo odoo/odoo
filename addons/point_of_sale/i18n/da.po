@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
 "PO-Revision-Date: 2026-09-09 13:58+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -1299,11 +1299,8 @@ msgstr ""
 msgid ""
 "An error occurred while closing the session. But don't worry, unsynced "
 "orders will be available in the next session.\n"
-"The page will now, be reloaded."
+"Reload this page to continue."
 msgstr ""
-"Der opstod en fejl under lukning af sessionen. Men bare rolig, ikke-"
-"synkroniserede ordrer vil være tilgængelige i næste session.\n"
-"Siden genindlæses nu."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10666,8 +10663,9 @@ msgstr ""
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
-msgid "The session is being closed by another user. The page will be reloaded."
-msgstr "Sessionen bliver lukket af en anden bruger. Siden genindlæses."
+msgid ""
+"The session is being closed by another user. Reload this page to continue."
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-python
@@ -10997,6 +10995,7 @@ msgstr "Denne proces ødelægger alle ${"
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_configurator_popup/product_configurator_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This option or combination of options is not available"
 msgstr "Denne mulighed eller kombination af muligheder er ikke tilgængelig"
 
@@ -11649,6 +11648,11 @@ msgid "VAT"
 msgstr "Moms"
 
 #. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
+msgid "VAT:"
+msgstr ""
+
+#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.xml:0
@@ -11680,6 +11684,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_bill__value
 msgid "Value"
 msgstr "Værdi"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "Variant does not exist"
+msgstr ""
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_green_hood_product_template
@@ -12615,6 +12625,19 @@ msgstr "med en værdi på"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt_product_line
 msgid "x"
 msgstr "x"
+
+#~ msgid ""
+#~ "An error occurred while closing the session. But don't worry, unsynced "
+#~ "orders will be available in the next session.\n"
+#~ "The page will now, be reloaded."
+#~ msgstr ""
+#~ "Der opstod en fejl under lukning af sessionen. Men bare rolig, ikke-"
+#~ "synkroniserede ordrer vil være tilgængelige i næste session.\n"
+#~ "Siden genindlæses nu."
+
+#~ msgid ""
+#~ "The session is being closed by another user. The page will be reloaded."
+#~ msgstr "Sessionen bliver lukket af en anden bruger. Siden genindlæses."
 
 #~ msgid "cash_machine"
 #~ msgstr "cash_machine"

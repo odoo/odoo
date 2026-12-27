@@ -29,7 +29,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 17:51+0000\n"
-"PO-Revision-Date: 2026-12-09 07:54+0000\n"
+"PO-Revision-Date: 2026-12-22 02:19+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
 "projects/odoo-s20-1/account/zh_Hans/>\n"
@@ -1195,6 +1195,17 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
 msgstr ""
+"<span class=\"o_stat_text\" invisible=\"move_type != 'out_refund'\">发票</"
+"span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type != 'in_refund'\">供应商账单</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type != 'entry'\">日记账分录</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">贷项通知单</"
+"span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">退款</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_lock_exception_form
@@ -2939,7 +2950,7 @@ msgstr "科目税项"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.tax_repartition_line_form
 msgid "Account Tax Distribution Line"
-msgstr ""
+msgstr "科目税费分配行"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_tax_group_form
@@ -3492,6 +3503,8 @@ msgid ""
 "Add a 'Total (tax incl.)' field that speeds up encoding and improves "
 "accuracy by automatically creating lines with the correct account and tax."
 msgstr ""
+"添加“总计（含税）”字段，通过自动创建包含正确科目和税项的明细行，加快录入速度"
+"并提高准确性。"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__res_company__terms_type__plain
@@ -3533,7 +3546,7 @@ msgstr "添加行"
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_form_invoice_line_ids
 msgid "Add a line for what you sell."
-msgstr ""
+msgstr "为您销售的产品添加明细行。"
 
 #. module: account
 #. odoo-javascript
@@ -3561,7 +3574,7 @@ msgstr "添加备注"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Add a payment link on PDF"
-msgstr ""
+msgstr "在PDF上添加支付链接"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_cash_rounding__strategy__add_invoice_line
@@ -4024,7 +4037,7 @@ msgstr "最小金额参数"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__amount_residual_after_payments
 #: model:ir.model.fields,field_description:account.field_account_move__amount_residual_after_payments
 msgid "Amount Residual After Payments"
-msgstr ""
+msgstr "付款后剩余金额"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__amount_signed
@@ -4105,6 +4118,12 @@ msgid ""
 "law\n"
 "                to disclose a certain amount of information."
 msgstr ""
+"科目是分类账的一部分，允许您的公司\n"
+"                登记所有类型的借记和信用交易。\n"
+"                公司主要通过两部分呈报年度账目：\n"
+"                资产负债表和损益表（利润及亏损\n"
+"                账目）。法律要求公司的年度账目\n"
+"                披露一定量的信息。"
 
 #. module: account
 #. odoo-python
@@ -4582,7 +4601,7 @@ msgstr "由于检测到一张潜在的重复发票，因此禁用了该发票的
 msgid ""
 "Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
 "(move_date)s."
-msgstr ""
+msgstr "已启用自动过账：%(auto_post_name)s。下一个会计日期：%(move_date)s。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -11616,7 +11635,7 @@ msgstr "发票和退款单分配需具有至少一个税项再分配行。"
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "Invoice generated but not sent."
-msgstr ""
+msgstr "发票已生成，但未发送。"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -13339,14 +13358,14 @@ msgstr "每月"
 #: code:addons/account/static/src/components/account_payment_field/account_payment.xml:0
 #: code:addons/account/static/src/components/document_state/document_state_field.xml:0
 msgid "More information"
-msgstr ""
+msgstr "更多详情"
 
 #. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/components/product_catalog/search/section_row/section_row.xml:0
 #: code:addons/account/static/src/components/section_and_note_fields_backend/section_and_note_fields_backend.xml:0
 msgid "More options"
-msgstr ""
+msgstr "更多选项"
 
 #. module: account
 #. odoo-javascript
@@ -19518,7 +19537,7 @@ msgstr "该条目使用了来自另一家公司的账户（%(accounts_codes_name
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The entry is using taxes (%(tax_names)s) from a different company."
-msgstr ""
+msgstr "该分录使用了来自其他公司的税费（%(tax_names)s）。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_product_category__property_account_expense_categ_id
@@ -19640,6 +19659,8 @@ msgid ""
 "To be consistent, the journal entry must always have exactly one journal "
 "item involving the bank/cash account."
 msgstr ""
+"会计分录 %s 在其关联银行交易方面处于无效状态。\n"
+"为保持一致，会计分录必须始终恰好有一个涉及银行/现金科目的日记账项目。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__account_opening_move_id
@@ -19710,6 +19731,8 @@ msgid ""
 "Please verify the dates, namely the taxable supply one, or the following "
 "lock dates to proceed: %(lock_date_info)s."
 msgstr ""
+"操作被拒绝，因为这将影响已开具的税务报表。请核实日期（即应税供应日期）或以下"
+"锁定日期以继续：%(lock_date_info)s。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__foreign_currency_id

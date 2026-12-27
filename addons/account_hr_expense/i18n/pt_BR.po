@@ -6,16 +6,16 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~20.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
+"POT-Creation-Date: 2026-12-25 17:37+0000\n"
 "PO-Revision-Date: 2026-12-14 23:33+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
 "s20-1/account_hr_expense/pt_BR/>\n"
+"Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"Language: pt_BR\n"
 "X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_hr_expense
@@ -25,8 +25,11 @@ msgid ""
 "Manage expenses by Employees\n"
 "============================\n"
 "\n"
-"This application allows you to create the accounting entries related to your expenses receipts. Allowing you to set-up preset of taxes per categories of expenses\n"
-"Employee can encode their own expenses and the validation flow puts it automatically in the accounting after validation by managers.\n"
+"This application allows you to create the accounting entries related to your "
+"expenses receipts. Allowing you to set-up preset of taxes per categories of "
+"expenses\n"
+"Employee can encode their own expenses and the validation flow puts it "
+"automatically in the accounting after validation by managers.\n"
 "\n"
 "\n"
 "The whole flow is implemented as:\n"
@@ -36,7 +39,9 @@ msgid ""
 "* Approved by his manager\n"
 "* Validation by the accountant and accounting entries creation\n"
 "\n"
-"This module also uses analytic accounting and is compatible with the invoice on timesheet module so that you are able to automatically re-invoice your customers' expenses if your work by project.\n"
+"This module also uses analytic accounting and is compatible with the invoice "
+"on timesheet module so that you are able to automatically re-invoice your "
+"customers' expenses if your work by project.\n"
 msgstr ""
 "\n"
 "Gerenciar despesas por Funcionários\n"
@@ -63,8 +68,10 @@ msgstr ""
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__has_existing_bill
 msgid ""
-" - When a bill already exists, the payment will use the supplier payable account so it can be matched with the bill.\n"
-"                 - When no bill exists, the payment will be recorded directly on the expense account, as usual.\n"
+" - When a bill already exists, the payment will use the supplier payable "
+"account so it can be matched with the bill.\n"
+"                 - When no bill exists, the payment will be recorded "
+"directly on the expense account, as usual.\n"
 "            "
 msgstr ""
 " - Quando já existir uma fatura, o pagamento usará a conta a pagar do "
@@ -139,8 +146,10 @@ msgstr "Valor devido"
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__account_id
 msgid ""
-"An expense account is expected for employee paid expenses and company paid expenses without a matched bill.\n"
-"For company paid expenses with a matched bill, the account needs to be the payable account of the bill."
+"An expense account is expected for employee paid expenses and company paid "
+"expenses without a matched bill.\n"
+"For company paid expenses with a matched bill, the account needs to be the "
+"payable account of the bill."
 msgstr ""
 "Espera-se uma conta de despesas para despesas pagas pelo funcionário e "
 "despesas pagas pela empresa sem uma fatura correspondente.\n"
@@ -529,7 +538,8 @@ msgstr "Número de despesas divididas"
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid ""
-"Odoo had a look at your expense, its product, your company and the journal but came back with empty hands.\n"
+"Odoo had a look at your expense, its product, your company and the journal "
+"but came back with empty hands.\n"
 "Give Odoo a hand to find an account by setting up an expense account.\n"
 "%(expense)s %(expense_name)s.\n"
 msgstr ""
@@ -601,8 +611,8 @@ msgstr "Métodos de pagamento disponíveis para despesas pagas pela empresa"
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid ""
-"Please specify if the expenses were paid by the company or reimbursed to the"
-" employee directly."
+"Please specify if the expenses were paid by the company or reimbursed to the "
+"employee directly."
 msgstr ""
 "Especifique se as despesas foram pagas pela empresa ou reembolsadas "
 "diretamente ao funcionário."
@@ -733,8 +743,7 @@ msgstr "A conta %(name)s (%(code)s) está arquivada. Ative-a para continuar"
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_res_company__expense_journal_id
 #: model:ir.model.fields,help:account_hr_expense.field_res_config_settings__expense_journal_id
-msgid ""
-"The company's default journal used when an employee expense is created."
+msgid "The company's default journal used when an employee expense is created."
 msgstr ""
 "O diário padrão da empresa usado quando uma despesa de funcionário é criada."
 
@@ -748,7 +757,8 @@ msgstr "O diário de despesas do funcionário deve ser um diário de compras."
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid ""
-"The following expenses payment method leads to several accounts payable and this isn't supported:\n"
+"The following expenses payment method leads to several accounts payable and "
+"this isn't supported:\n"
 "%(expenses)s"
 msgstr ""
 "O método de pagamento das seguintes despesas leva a várias contas a pagar, o "
@@ -769,7 +779,8 @@ msgstr "A soma após a divisão deve permanecer a mesma"
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid ""
-"The vendor is required for expenses using SEPA Credit Transfer as the payment method.\n"
+"The vendor is required for expenses using SEPA Credit Transfer as the "
+"payment method.\n"
 "Please set a vendor on the expenses."
 msgstr ""
 "O fornecedor é obrigatório para despesas que usam Transferência de Crédito "
@@ -859,7 +870,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You cannot cancel an expense linked to a journal entry"
-msgstr "Não é possível cancelar uma despesa vinculada a um lançamento no diário"
+msgstr ""
+"Não é possível cancelar uma despesa vinculada a um lançamento no diário"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -869,6 +881,12 @@ msgid ""
 msgstr ""
 "Não é possível fazer esta modificação, pois o pagamento está vinculado a uma "
 "despesa."
+
+#. module: account_hr_expense
+#. odoo-python
+#: code:addons/account_hr_expense/models/hr_expense.py:0
+msgid "You cannot edit the security fields of an expense manually"
+msgstr ""
 
 #. module: account_hr_expense
 #. odoo-python

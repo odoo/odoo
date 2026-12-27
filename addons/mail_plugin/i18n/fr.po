@@ -8,17 +8,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 14:16+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
+"PO-Revision-Date: 2026-12-26 18:33+0000\n"
+"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
 "mail_plugin/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail_plugin
 #. odoo-python
@@ -162,6 +162,18 @@ msgid "ID"
 msgstr "ID"
 
 #. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"If you host this plugin yourself, an administrator can allow it by adding "
+"this URL, on its own line, to the system parameter (Settings > Technical > "
+"System Parameters, in developer mode):"
+msgstr ""
+"Si vous hébergez vous-même cette extension, un administrateur peut "
+"l’autoriser en ajoutant cette URL sur une ligne distincte dans le paramètre "
+"système (Paramètres > Technique > Paramètres système, en mode développeur) :"
+
+#. module: mail_plugin
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
@@ -183,6 +195,15 @@ msgstr ""
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 msgid "Invalid URL"
 msgstr "URL invalide"
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"It wants to receive the access code on a page that Odoo doesn't publish:"
+msgstr ""
+"Elle demande à recevoir le code d’accès sur une page qui n’est pas publiée "
+"par Odoo :"
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -254,6 +275,16 @@ msgid "Odoo for Outlook"
 msgstr "Odoo pour Outlook"
 
 #. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"Only add a URL you trust: that plugin can then access the database as any "
+"user who allows it."
+msgstr ""
+"N’ajoutez qu’une URL de confiance : cette extension pourra alors accéder à "
+"la base de données au nom de tout utilisateur qui l’y autorise."
+
+#. module: mail_plugin
 #: model_terms:digest.tip,tip_description:mail_plugin.digest_tip_mail_plugin
 msgid "Outlook"
 msgstr "Outlook"
@@ -320,6 +351,14 @@ msgid ""
 msgstr ""
 "Il s'agit de votre adresse de notification. Recherchez le Contact "
 "manuellement pour lier cet e-mail à un enregistrement."
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid "This mail plugin isn't allowed to connect to this database."
+msgstr ""
+"Cette extension de messagerie n’est pas autorisée à se connecter à cette "
+"base de données."
 
 #. module: mail_plugin
 #: model_terms:digest.tip,tip_description:mail_plugin.digest_tip_mail_plugin

@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
 "PO-Revision-Date: 2026-09-02 09:51+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -1280,11 +1280,8 @@ msgstr ""
 msgid ""
 "An error occurred while closing the session. But don't worry, unsynced "
 "orders will be available in the next session.\n"
-"The page will now, be reloaded."
+"Reload this page to continue."
 msgstr ""
-"セッションの終了中にエラーが発生しました。ただし、同期されていないオーダは次"
-"回のセッションで利用可能です。\n"
-"ページはこれから再読み込みされます。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10663,8 +10660,9 @@ msgstr "セッションは異常に長い間開かれました。閉鎖をご検
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
-msgid "The session is being closed by another user. The page will be reloaded."
-msgstr "別のユーザがこのセッションを締めています。ページを再読み込みします。"
+msgid ""
+"The session is being closed by another user. Reload this page to continue."
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-python
@@ -10982,6 +10980,7 @@ msgstr "この操作は以下のすべてを削除します: ${"
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_configurator_popup/product_configurator_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This option or combination of options is not available"
 msgstr "このオプションまたはオプションの組合わせを利用できません"
 
@@ -11629,6 +11628,11 @@ msgid "VAT"
 msgstr "VAT（Value Added Tax）"
 
 #. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
+msgid "VAT:"
+msgstr ""
+
+#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.xml:0
@@ -11655,6 +11659,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_bill__value
 msgid "Value"
 msgstr "数値"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "Variant does not exist"
+msgstr ""
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_green_hood_product_template
@@ -12544,6 +12554,20 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt_product_line
 msgid "x"
 msgstr ""
+
+#~ msgid ""
+#~ "An error occurred while closing the session. But don't worry, unsynced "
+#~ "orders will be available in the next session.\n"
+#~ "The page will now, be reloaded."
+#~ msgstr ""
+#~ "セッションの終了中にエラーが発生しました。ただし、同期されていないオーダは"
+#~ "次回のセッションで利用可能です。\n"
+#~ "ページはこれから再読み込みされます。"
+
+#~ msgid ""
+#~ "The session is being closed by another user. The page will be reloaded."
+#~ msgstr ""
+#~ "別のユーザがこのセッションを締めています。ページを再読み込みします。"
 
 #~ msgid "default_preset_id"
 #~ msgstr "default_preset_id"

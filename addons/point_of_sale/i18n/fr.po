@@ -15,10 +15,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:51+0000\n"
-"PO-Revision-Date: 2026-12-09 17:42+0000\n"
-"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
-"memory@weblate.org>\n"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
+"PO-Revision-Date: 2026-12-26 18:33+0000\n"
+"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
 "point_of_sale/fr/>\n"
 "Language: fr\n"
@@ -1310,12 +1309,12 @@ msgstr ""
 msgid ""
 "An error occurred while closing the session. But don't worry, unsynced "
 "orders will be available in the next session.\n"
-"The page will now, be reloaded."
+"Reload this page to continue."
 msgstr ""
-"Une erreur s’est produite lors de la fermeture de la session. Les commandes "
-"non synchronisées seront toutefois disponibles lors de la prochaine "
-"session.\n"
-"La page va maintenant être rechargée."
+"Une erreur s’est produite lors de la fermeture de la session. Pas de "
+"panique, les commandes non synchronisées seront toutefois disponibles lors "
+"de la prochaine session.\n"
+"Rechargez cette page pour continuer."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2759,7 +2758,7 @@ msgstr "Configuration"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
 msgid "Configurations &gt; Settings"
-msgstr ""
+msgstr "Configuration &gt; Paramètres"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_kanban
@@ -5826,7 +5825,7 @@ msgstr "Plus d'options"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
 msgid "More settings:"
-msgstr ""
+msgstr "Autres paramètres :"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10944,10 +10943,11 @@ msgstr ""
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
-msgid "The session is being closed by another user. The page will be reloaded."
+msgid ""
+"The session is being closed by another user. Reload this page to continue."
 msgstr ""
-"La session est en cours de fermeture par un autre utilisateur. La page sera "
-"rechargée."
+"La session est en cours de fermeture par un autre utilisateur. Rechargez "
+"cette page pour continuer."
 
 #. module: point_of_sale
 #. odoo-python
@@ -11289,6 +11289,7 @@ msgstr "Cette opération détruira tous/toutes les ${"
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_configurator_popup/product_configurator_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This option or combination of options is not available"
 msgstr "Cette option ou cette combinaison d'options n'est pas disponible"
 
@@ -11960,6 +11961,11 @@ msgid "VAT"
 msgstr "TVA"
 
 #. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
+msgid "VAT:"
+msgstr "TVA :"
+
+#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.xml:0
@@ -11992,6 +11998,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_bill__value
 msgid "Value"
 msgstr "Valeur"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "Variant does not exist"
+msgstr "La variante n’existe pas"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_green_hood_product_template
@@ -12939,6 +12951,22 @@ msgstr "avec une valeur de"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt_product_line
 msgid "x"
 msgstr "x"
+
+#~ msgid ""
+#~ "An error occurred while closing the session. But don't worry, unsynced "
+#~ "orders will be available in the next session.\n"
+#~ "The page will now, be reloaded."
+#~ msgstr ""
+#~ "Une erreur s’est produite lors de la fermeture de la session. Les "
+#~ "commandes non synchronisées seront toutefois disponibles lors de la "
+#~ "prochaine session.\n"
+#~ "La page va maintenant être rechargée."
+
+#~ msgid ""
+#~ "The session is being closed by another user. The page will be reloaded."
+#~ msgstr ""
+#~ "La session est en cours de fermeture par un autre utilisateur. La page "
+#~ "sera rechargée."
 
 #~ msgid "cash_machine"
 #~ msgstr "cash_machine"

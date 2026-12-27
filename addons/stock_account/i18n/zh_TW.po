@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
+"POT-Creation-Date: 2026-12-25 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 20:30+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -46,12 +46,6 @@ msgstr ""
 
 #. module: stock_account
 #. odoo-python
-#: code:addons/stock_account/models/stock_quant.py:0
-msgid " [Accounted on %s]"
-msgstr " [記賬至 %s]"
-
-#. module: stock_account
-#. odoo-python
 #: code:addons/stock_account/models/stock_lot.py:0
 msgid ""
 "%(lot)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by %"
@@ -64,6 +58,12 @@ msgstr ""
 msgid ""
 "%(move)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by "
 "%(user)s"
+msgstr ""
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_quant.py:0
+msgid "%(name)s [Accounted on %(date)s]"
 msgstr ""
 
 #. module: stock_account
@@ -684,18 +684,6 @@ msgstr "產品移動（庫存移動資料行）"
 
 #. module: stock_account
 #. odoo-python
-#: code:addons/stock_account/models/stock_quant.py:0
-msgid "Product Quantity Confirmed"
-msgstr "產品數量已確認"
-
-#. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_quant.py:0
-msgid "Product Quantity Updated"
-msgstr "產品數量已更新"
-
-#. module: stock_account
-#. odoo-python
 #: code:addons/stock_account/models/account_move.py:0
 #: model:ir.model,name:stock_account.model_product_value
 #: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__product_value_id
@@ -1035,3 +1023,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
 msgid "units"
 msgstr "單位"
+
+#~ msgid " [Accounted on %s]"
+#~ msgstr " [記賬至 %s]"
+
+#~ msgid "Product Quantity Confirmed"
+#~ msgstr "產品數量已確認"
+
+#~ msgid "Product Quantity Updated"
+#~ msgstr "產品數量已更新"

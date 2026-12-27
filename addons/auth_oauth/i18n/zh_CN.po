@@ -11,16 +11,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 16:16+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2026-12-24 04:33+0000\n"
+"Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
-"projects/odoo-s19-4/auth_oauth/zh_Hans/>\n"
+"projects/odoo-s20-1/auth_oauth/zh_Hans/>\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: auth_oauth
 #: model:ir.module.module,description:base.module_auth_oauth
@@ -73,7 +73,7 @@ msgstr "允许"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__flow__pkce
 msgid "Authorization Code (PKCE)"
-msgstr ""
+msgstr "授权码（PKCE）"
 
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__access_token_method__header
@@ -238,6 +238,10 @@ msgid ""
 "\"iss\": a response carrying one is then only accepted if it comes from the "
 "origin of the Authorization URL."
 msgstr ""
+"提供商的签发者标识符，即其OpenID发现文档中的“issuer”值。设置后，每个授权响应"
+"都必须在“iss”参数（RFC 9207）中带回该值，从而防止提供商之间的混淆攻击。如果提"
+"供商不发送“iss”，请留空：此时仅当响应来自授权URL的源时，才会接受带有“iss”的响"
+"应。"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__write_uid
@@ -257,7 +261,7 @@ msgstr "登陆框链接文本"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Login Button Layout"
-msgstr ""
+msgstr "登录按钮布局"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__body
@@ -273,7 +277,7 @@ msgstr "缺漏主体身份"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__none
 msgid "None (public client)"
-msgstr ""
+msgstr "无（公共客户端）"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__oauth_access_token
@@ -288,7 +292,7 @@ msgstr "OAuth 服务商"
 #. module: auth_oauth
 #: model:ir.model.fields,help:auth_oauth.field_res_users__oauth_uid
 msgid "OAuth Provider user_id"
-msgstr ""
+msgstr "Oauth 服务商 user_id"
 
 #. module: auth_oauth
 #: model:ir.ui.menu,name:auth_oauth.menu_oauth_providers
@@ -309,12 +313,12 @@ msgstr "OAuth 用户ID"
 #. module: auth_oauth
 #: model:ir.module.module,shortdesc:base.module_auth_oauth
 msgid "OAuth2 Authentication"
-msgstr ""
+msgstr "OAuth2 Authentication"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__flow
 msgid "OAuth2 Flow"
-msgstr ""
+msgstr "OAuth2 流程"
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_auth_oauth_provider
@@ -326,7 +330,7 @@ msgstr "OAuth2服务商"
 msgid ""
 "Provider endpoint trading the authorization code for an access token. "
 "Required by the PKCE flow."
-msgstr ""
+msgstr "用于将授权码交换为访问令牌的服务商端点。PKCE流程必需。"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__name
@@ -341,7 +345,7 @@ msgstr "服务商"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__access_token_method__param
 msgid "Query Parameter"
-msgstr ""
+msgstr "查询参数"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__scope
@@ -363,7 +367,7 @@ msgstr "服务器URI"
 msgid ""
 "Shared secret of a confidential client, sent to the token endpoint along "
 "with the code verifier."
-msgstr ""
+msgstr "机密客户端的共享密钥，与代码验证器一起发送到令牌端点。"
 
 #. module: auth_oauth
 #: model:auth.oauth.provider,body:auth_oauth.provider_facebook
@@ -395,12 +399,12 @@ msgstr "系统参数"
 #. odoo-python
 #: code:addons/auth_oauth/controllers/main.py:0
 msgid "This login method is not available."
-msgstr ""
+msgstr "此登录方式不可用。"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__token_endpoint
 msgid "Token URL"
-msgstr ""
+msgstr "令牌URL"
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_res_users

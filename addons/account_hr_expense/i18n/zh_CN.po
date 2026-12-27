@@ -6,14 +6,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~20.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-12-04 17:37+0000\n"
-"Last-Translator: \n"
-"Language-Team: \n"
+"POT-Creation-Date: 2026-12-25 17:37+0000\n"
+"PO-Revision-Date: 2026-12-22 02:20+0000\n"
+"Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
+"Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
+"projects/odoo-s20-1/account_hr_expense/zh_Hans/>\n"
+"Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_hr_expense
 #: model:ir.module.module,description:base.module_account_hr_expense
@@ -22,8 +25,11 @@ msgid ""
 "Manage expenses by Employees\n"
 "============================\n"
 "\n"
-"This application allows you to create the accounting entries related to your expenses receipts. Allowing you to set-up preset of taxes per categories of expenses\n"
-"Employee can encode their own expenses and the validation flow puts it automatically in the accounting after validation by managers.\n"
+"This application allows you to create the accounting entries related to your "
+"expenses receipts. Allowing you to set-up preset of taxes per categories of "
+"expenses\n"
+"Employee can encode their own expenses and the validation flow puts it "
+"automatically in the accounting after validation by managers.\n"
 "\n"
 "\n"
 "The whole flow is implemented as:\n"
@@ -33,14 +39,18 @@ msgid ""
 "* Approved by his manager\n"
 "* Validation by the accountant and accounting entries creation\n"
 "\n"
-"This module also uses analytic accounting and is compatible with the invoice on timesheet module so that you are able to automatically re-invoice your customers' expenses if your work by project.\n"
+"This module also uses analytic accounting and is compatible with the invoice "
+"on timesheet module so that you are able to automatically re-invoice your "
+"customers' expenses if your work by project.\n"
 msgstr ""
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__has_existing_bill
 msgid ""
-" - When a bill already exists, the payment will use the supplier payable account so it can be matched with the bill.\n"
-"                 - When no bill exists, the payment will be recorded directly on the expense account, as usual.\n"
+" - When a bill already exists, the payment will use the supplier payable "
+"account so it can be matched with the bill.\n"
+"                 - When no bill exists, the payment will be recorded "
+"directly on the expense account, as usual.\n"
 "            "
 msgstr ""
 
@@ -94,25 +104,29 @@ msgstr ""
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_list_expense
 msgid "Accounting Date"
-msgstr ""
+msgstr "会计日期"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.res_config_settings_view_form
 msgid "All payment methods allowed"
-msgstr ""
+msgstr "支持所有付款方式"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__amount_residual
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_list_expense
 msgid "Amount Due"
-msgstr ""
+msgstr "应付金额"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__account_id
 msgid ""
-"An expense account is expected for employee paid expenses and company paid expenses without a matched bill.\n"
-"For company paid expenses with a matched bill, the account needs to be the payable account of the bill."
+"An expense account is expected for employee paid expenses and company paid "
+"expenses without a matched bill.\n"
+"For company paid expenses with a matched bill, the account needs to be the "
+"payable account of the bill."
 msgstr ""
+"对于员工支付的费用以及无匹配账单的公司支付费用，需要使用费用科目。\n"
+"对于有匹配账单的公司支付费用，该科目必须为账单的应付科目。"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_split
@@ -200,17 +214,17 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_company__expense_journal_id
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_config_settings__expense_journal_id
 msgid "Default Expense Journal"
-msgstr ""
+msgstr "默认费用日记账"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.res_config_settings_view_form
 msgid "Default accounting journal for expenses paid by employees."
-msgstr ""
+msgstr "员工支付费用的默认会计日记账。"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__name
 msgid "Description"
-msgstr ""
+msgstr "说明"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_account_analytic_applicability__display_name
@@ -229,12 +243,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_company__display_name
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_config_settings__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "显示名称"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__distribution_analytic_account_ids
 msgid "Distribution Analytic Account"
-msgstr ""
+msgstr "分配分析账户"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -426,7 +440,7 @@ msgstr ""
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_account_move_line
 msgid "Journal Item"
-msgstr ""
+msgstr "日记账项目"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -488,7 +502,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid ""
-"Odoo had a look at your expense, its product, your company and the journal but came back with empty hands.\n"
+"Odoo had a look at your expense, its product, your company and the journal "
+"but came back with empty hands.\n"
 "Give Odoo a hand to find an account by setting up an expense account.\n"
 "%(expense)s %(expense_name)s.\n"
 msgstr ""
@@ -517,18 +532,18 @@ msgstr ""
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_account_payment_register
 msgid "Pay"
-msgstr ""
+msgstr "支付"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_account_payment
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__account_payment_id
 msgid "Payment"
-msgstr ""
+msgstr "付款"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__payment_method_line_id
 msgid "Payment Method"
-msgstr ""
+msgstr "付款方式"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -556,8 +571,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid ""
-"Please specify if the expenses were paid by the company or reimbursed to the"
-" employee directly."
+"Please specify if the expenses were paid by the company or reimbursed to the "
+"employee directly."
 msgstr ""
 
 #. module: account_hr_expense
@@ -686,8 +701,7 @@ msgstr ""
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_res_company__expense_journal_id
 #: model:ir.model.fields,help:account_hr_expense.field_res_config_settings__expense_journal_id
-msgid ""
-"The company's default journal used when an employee expense is created."
+msgid "The company's default journal used when an employee expense is created."
 msgstr ""
 
 #. module: account_hr_expense
@@ -700,14 +714,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid ""
-"The following expenses payment method leads to several accounts payable and this isn't supported:\n"
+"The following expenses payment method leads to several accounts payable and "
+"this isn't supported:\n"
 "%(expenses)s"
 msgstr ""
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__payment_method_line_id
 msgid "The payment method used when the expense is paid by the company."
-msgstr ""
+msgstr "公司支付该费用时所使用的付款方式。"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense_split_wizard__split_possible
@@ -718,7 +733,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid ""
-"The vendor is required for expenses using SEPA Credit Transfer as the payment method.\n"
+"The vendor is required for expenses using SEPA Credit Transfer as the "
+"payment method.\n"
 "Please set a vendor on the expenses."
 msgstr ""
 
@@ -796,46 +812,52 @@ msgstr ""
 msgid ""
 "You can't create move for employee-paid expenses belonging to different "
 "companies at the same time"
-msgstr ""
+msgstr "您无法同时为属于不同公司的、由员工自付的费用创建转账"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You cannot cancel an expense linked to a journal entry"
-msgstr ""
+msgstr "您无法取消与分录相关的费用"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/account_payment.py:0
 msgid ""
 "You cannot do this modification since the payment is linked to an expense."
+msgstr "由于付款与支出挂钩，您不能进行这种修改。"
+
+#. module: account_hr_expense
+#. odoo-python
+#: code:addons/account_hr_expense/models/hr_expense.py:0
+msgid "You cannot edit the security fields of an expense manually"
 msgstr ""
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You cannot reset to draft an expense linked to a journal entry."
-msgstr ""
+msgstr "无法将已关联日记账分录的费用重置为草稿。"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You cannot split an expense that is already posted."
-msgstr ""
+msgstr "您无法拆分已过账的费用。"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You do not have the rights to edit this expense."
-msgstr ""
+msgstr "您无权编辑此费用。"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You need to add a manual payment method on the journal (%s)"
-msgstr ""
+msgstr "您需要在日记账（%s）中添加手动付款方式"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.product_product_expense_view_form_inherit
 msgid "no taxes"
-msgstr ""
+msgstr "无税"

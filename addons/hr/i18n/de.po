@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
 "PO-Revision-Date: 2026-09-11 11:36+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/hr/de/"
@@ -1905,6 +1905,7 @@ msgstr ""
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/location_picker/location_picker.xml:0
+#: code:addons/hr/static/src/components/reminder/reminder_popover.xml:0
 msgid "Close"
 msgstr ""
 
@@ -8544,6 +8545,12 @@ msgid "Today Location Name"
 msgstr "Name des heutigen Standorts"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_tree
+msgid "Today's Work Location"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "Total"
@@ -9209,7 +9216,6 @@ msgstr "E-Mail-Adresse (geschäftlich)"
 #: model:ir.model.fields,field_description:hr.field_resource_resource__work_location_id
 #: model_terms:ir.ui.view,arch_db:hr.hr_work_location_form_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_work_location_tree_view
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_tree
 msgid "Work Location"
 msgstr "Arbeitsort"
 
@@ -9300,11 +9306,6 @@ msgstr "Telefonnummer (geschäftlich) formatiert"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__work_phone_sanitized
 msgid "Work Phone Sanitized"
 msgstr "Telefonnummer (geschäftlich) bereinigt"
-
-#. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
-msgid "Work location"
-msgstr "Arbeitsort"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__resource_calendar_id
@@ -9808,6 +9809,9 @@ msgstr ""
 #: code:addons/hr/models/hr_individual_skill_mixin.py:0
 msgid "• %(skill_name)s from %(valid_from)s to %(valid_to)s"
 msgstr ""
+
+#~ msgid "Work location"
+#~ msgstr "Arbeitsort"
 
 #~ msgid "bachelor"
 #~ msgstr "Bachelor"
