@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.sms.textsms</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sms.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_sms_iap_account']" position="before">
+                <div invisible="sms_provider != 'textsms'">
+                    <div class="row mt-2">
+                        <label for="sms_textsms_api_key" string="API Key" class="col-lg-5 o_light_label"/>
+                        <field name="sms_textsms_api_key" password="True" required="sms_provider == 'textsms'"/>
+                    </div>
+                    <div class="row">
+                        <label for="sms_textsms_partner_code" string="Partner ID" class="col-lg-5 o_light_label"/>
+                        <field name="sms_textsms_partner_code" required="sms_provider == 'textsms'"/>
+                    </div>
+                    <div class="row">
+                        <label for="sms_textsms_sender_transactional" string="Transactional sender ID" class="col-lg-5 o_light_label"/>
+                        <field name="sms_textsms_sender_transactional"
+                               required="sms_provider == 'textsms' and not sms_textsms_sender_promotional"/>
+                        <div class="text-muted">Orders, reminders, codes, and the Send SMS button</div>
+                    </div>
+                    <div class="row">
+                        <label for="sms_textsms_sender_promotional" string="Promotional sender ID" class="col-lg-5 o_light_label"/>
+                        <field name="sms_textsms_sender_promotional"
+                               required="sms_provider == 'textsms' and not sms_textsms_sender_transactional"/>
+                        <div class="text-muted">SMS Marketing campaigns</div>
+                    </div>
+                    <button name="action_sms_textsms_check_balance" icon="east"
+                            type="object" class="btn-link"
+                            string="Check balance"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
