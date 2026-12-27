@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.2a1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
 "PO-Revision-Date: 2026-10-26 12:33+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-20/mail_plugin/"
@@ -31,8 +31,8 @@ msgstr "%(name)s #%(id)s"
 msgid ""
 "Access Error: Only Internal Users can link their inboxes to this database."
 msgstr ""
-"ຂໍ້ຜິດພາດໃນການເຂົ້າເຖິງ: ສະເພາະຜູ້ໃຊ້ພາຍໃນເທົ່ານັ້ນທີ່ສາມາດເຊື່ອມຕໍ່ກ່ອງຈົດໝາຍຂອງພວກເຂົາໃສ່ຖານຂໍ້ມູນນີ້ໄ"
-"ດ້."
+"ຂໍ້ຜິດພາດໃນການເຂົ້າເຖິງ: "
+"ສະເພາະຜູ້ໃຊ້ພາຍໃນເທົ່ານັ້ນທີ່ສາມາດເຊື່ອມຕໍ່ກ່ອງຈົດໝາຍຂອງພວກເຂົາໃສ່ຖານຂໍ້ມູນນີ້ໄດ້."
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -58,8 +58,7 @@ msgstr "ອະນຸຍາດໃຫ້ເຊື່ອມໂຍງກັບປລ
 msgid ""
 "Attachments could not be logged in Odoo because their total size exceeded "
 "the allowed maximum."
-msgstr ""
-"ບໍ່ສາມາດບັນທຶກໄຟລ໌ຄັດຕິດລົງໃນ Odoo ໄດ້ ເນື່ອງຈາກຂະໜາດລວມເກີນຂີດຈຳກັດສູງສຸດທີ່ອະນຸຍາດ."
+msgstr "ບໍ່ສາມາດບັນທຶກໄຟລ໌ຄັດຕິດລົງໃນ Odoo ໄດ້ ເນື່ອງຈາກຂະໜາດລວມເກີນຂີດຈຳກັດສູງສຸດທີ່ອະນຸຍາດ."
 
 #. module: mail_plugin
 #. odoo-python
@@ -97,8 +96,7 @@ msgstr "ລາຍລະອຽດຜູ້ຕິດຕໍ່"
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
 msgid "Could not connect to database. Try to log out and in."
-msgstr ""
-"ບໍ່ສາມາດເຊື່ອມຕໍ່ກັບຖານຂໍ້ມູນໄດ້. ກະລຸນາລອງອອກຈາກລະບົບ ແລ້ວເຂົ້າສູ່ລະບົບໃໝ່."
+msgstr "ບໍ່ສາມາດເຊື່ອມຕໍ່ກັບຖານຂໍ້ມູນໄດ້. ກະລຸນາລອງອອກຈາກລະບົບ ແລ້ວເຂົ້າສູ່ລະບົບໃໝ່."
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -157,6 +155,15 @@ msgid "ID"
 msgstr "ID"
 
 #. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"If you host this plugin yourself, an administrator can allow it by adding "
+"this URL, on its own line, to the system parameter (Settings > Technical > "
+"System Parameters, in developer mode):"
+msgstr ""
+
+#. module: mail_plugin
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
@@ -169,14 +176,21 @@ msgid ""
 "Integrate Odoo with your mailbox, get information about contacts directly "
 "inside your mailbox, log content of emails as internal notes"
 msgstr ""
-"ເຊື່ອມໂຍງ Odoo ເຂົ້າກັບກ່ອງຈົດໝາຍຂອງທ່ານ, ຮັບຂໍ້ມູນກ່ຽວກັບຜູ້ຕິດຕໍ່ໂດຍກົງຈາກພາຍໃນກ່ອງຈົດໝາຍ, ບັນທຶກເນື້"
-"ອໃນອີເມວເປັນບັນທຶກພາຍໃນ"
+"ເຊື່ອມໂຍງ Odoo ເຂົ້າກັບກ່ອງຈົດໝາຍຂອງທ່ານ, ຮັບຂໍ້ມູນກ່ຽວກັບຜູ້ຕິດຕໍ່ໂດຍກົງຈາກພາຍໃນກ່ອງຈົດໝາຍ, "
+"ບັນທຶກເນື້ອໃນອີເມວເປັນບັນທຶກພາຍໃນ"
 
 #. module: mail_plugin
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 msgid "Invalid URL"
 msgstr "URL ບໍ່ຖືກຕ້ອງ"
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"It wants to receive the access code on a page that Odoo doesn't publish:"
+msgstr ""
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -248,6 +262,14 @@ msgid "Odoo for Outlook"
 msgstr "Odoo ສຳລັບ Outlook"
 
 #. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"Only add a URL you trust: that plugin can then access the database as any "
+"user who allows it."
+msgstr ""
+
+#. module: mail_plugin
 #: model_terms:digest.tip,tip_description:mail_plugin.digest_tip_mail_plugin
 msgid "Outlook"
 msgstr "Outlook"
@@ -311,8 +333,13 @@ msgstr "ຜູ້ຕິດຕໍ່ນີ້ບໍ່ມີຢູ່ໃນຖາ
 msgid ""
 "This is your notification address. Search the Contact manually to link this "
 "email to a record."
+msgstr "ນີ້ແມ່ນທີ່ຢູ່ສຳລັບການແຈ້ງເຕືອນຂອງທ່ານ. ຄົ້ນຫາຜູ້ຕິດຕໍ່ດ້ວຍຕົນເອງເພື່ອເຊື່ອມຕໍ່ອີເມວນີ້ໃສ່ຂໍ້ມູນບັນທຶກ."
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid "This mail plugin isn't allowed to connect to this database."
 msgstr ""
-"ນີ້ແມ່ນທີ່ຢູ່ສຳລັບການແຈ້ງເຕືອນຂອງທ່ານ. ຄົ້ນຫາຜູ້ຕິດຕໍ່ດ້ວຍຕົນເອງເພື່ອເຊື່ອມຕໍ່ອີເມວນີ້ໃສ່ຂໍ້ມູນບັນທຶກ."
 
 #. module: mail_plugin
 #: model_terms:digest.tip,tip_description:mail_plugin.digest_tip_mail_plugin

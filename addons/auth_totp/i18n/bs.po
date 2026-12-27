@@ -9,9 +9,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 13:59+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Bosnian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-22 21:21+0000\n"
+"Last-Translator: Zvonimir Galić <zvonimir.galic@viavista.ba>\n"
+"Language-Team: Bosnian <https://translate.odoo.com/projects/odoo-20/"
 "auth_totp/bs/>\n"
 "Language: bs\n"
 "MIME-Version: 1.0\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: auth_totp
 #: model:ir.module.module,description:base.module_auth_totp
@@ -38,23 +38,40 @@ msgid ""
 "where it is enabled. In order to be able to execute RPC scripts, the user\n"
 "can setup API keys to replace their main password.\n"
 msgstr ""
+"\n"
+"Dvofaktorska autentifikacija (TOTP)\n"
+"===================================\n"
+"Omogućava korisnicima da na svom korisničkom računu podese dvofaktorsku "
+"autentifikaciju\n"
+"radi dodatne sigurnosti, pomoću jednokratnih lozinki zasnovanih na vremenu "
+"(TOTP).\n"
+"\n"
+"Nakon uključivanja korisnik mora unijeti 6-cifreni kod koji daje\n"
+"njegova aplikacija za autentifikaciju prije nego što dobije pristup "
+"sistemu.\n"
+"Podržane su sve popularne aplikacije za autentifikaciju.\n"
+"\n"
+"Napomena: dvofaktorska autentifikacija logično onemogućava RPC pristup "
+"lozinkom za korisnike\n"
+"kod kojih je uključena. Da bi mogao pokretati RPC skripte, korisnik\n"
+"može postaviti API ključeve umjesto glavne lozinke.\n"
 
 #. module: auth_totp
 #. odoo-python
 #: code:addons/auth_totp/controllers/home.py:0
 msgid "%(browser)s on %(platform)s"
-msgstr ""
+msgstr "%(browser)s na %(platform)s"
 
 #. module: auth_totp
 #: model:ir.model,name:auth_totp.model_auth_totp_wizard
 msgid "2-Factor Setup Wizard"
-msgstr ""
+msgstr "Čarobnjak za postavljanje dvofaktorske autentifikacije"
 
 #. module: auth_totp
 #. odoo-python
 #: code:addons/auth_totp/wizard/auth_totp_wizard.py:0
 msgid "2-Factor authentication is now enabled."
-msgstr ""
+msgstr "Dvofaktorska autentifikacija je sada omogućena."
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_form
@@ -64,6 +81,10 @@ msgid ""
 "                            Disabled\n"
 "                        </span>"
 msgstr ""
+"<i class=\"oi text-danger\" data-icon=\"close\"/>\n"
+"                        <span class=\"fw-bold ms-1\">\n"
+"                            Onemogućeno\n"
+"                        </span>"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_field
@@ -74,6 +95,10 @@ msgid ""
 "                            Enabled\n"
 "                        </span>"
 msgstr ""
+"<i class=\"oi text-success\" data-icon=\"check\"/>\n"
+"                        <span class=\"fw-bold ms-1 me-2\">\n"
+"                            Omogućeno\n"
+"                        </span>"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_field
@@ -83,22 +108,25 @@ msgid ""
 "                            Recommended for extra security.\n"
 "                        </span>"
 msgstr ""
+"<span class=\"text-muted\">\n"
+"                            Preporučeno radi dodatne sigurnosti.\n"
+"                        </span>"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_wizard
 msgid "Add this key in your Authenticator app"
-msgstr ""
+msgstr "Dodajte ovaj ključ u aplikaciju Authenticator"
 
 #. module: auth_totp
 #: model:ir.model,name:auth_totp.model_auth_totp_device
 msgid "Authentication Device"
-msgstr ""
+msgstr "Uređaj za autentifikaciju"
 
 #. module: auth_totp
 #. odoo-javascript
 #: code:addons/auth_totp/static/src/services/check_identity/check_identity.xml:0
 msgid "Authentication code"
-msgstr ""
+msgstr "Kod za autentifikaciju"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.auth_totp_form
@@ -108,7 +136,7 @@ msgstr "Otkaži"
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_wizard
 msgid "Cannot scan it?"
-msgstr ""
+msgstr "Ne možete ga skenirati?"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.auth_totp_form
@@ -116,11 +144,13 @@ msgid ""
 "Check your Authenticator app for your code.\n"
 "                        <br/>"
 msgstr ""
+"Kod potražite u aplikaciji Authenticator.\n"
+"                        <br/>"
 
 #. module: auth_totp
 #: model:ir.model.fields.selection,name:auth_totp.selection__auth_totp_rate_limit_log__limit_type__code_check
 msgid "Code Checking"
-msgstr ""
+msgstr "Provjera koda"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_rate_limit_log__create_uid
@@ -148,12 +178,12 @@ msgstr "Opis"
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_field
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_form
 msgid "Disable"
-msgstr ""
+msgstr "Onemogući"
 
 #. module: auth_totp
 #: model:ir.actions.server,name:auth_totp.action_disable_totp
 msgid "Disable two-factor authentication"
-msgstr ""
+msgstr "Onemogući dvofaktorsku autentifikaciju"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_device__display_name
@@ -167,38 +197,38 @@ msgstr "Prikazani naziv"
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.auth_totp_form
 msgid "Don't ask again on this device"
-msgstr ""
+msgstr "Ne pitaj više na ovom uređaju"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_field
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_form
 msgid "Enable 2FA"
-msgstr ""
+msgstr "Omogući 2FA"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_wizard
 msgid "Enable Two-Factor Authentication"
-msgstr ""
+msgstr "Omogući dvofaktorsku autentifikaciju"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.auth_totp_form
 msgid "Enter code"
-msgstr ""
+msgstr "Unesite kod"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.auth_totp_form
 msgid "Enter verification code"
-msgstr ""
+msgstr "Unesite kod za provjeru"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_device__expiration_date
 msgid "Expiration Date"
-msgstr ""
+msgstr "Datum isteka"
 
 #. module: auth_totp
 #: model:ir.model,name:auth_totp.model_ir_http
 msgid "HTTP Routing"
-msgstr ""
+msgstr "HTTP usmjeravanje"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_device__id
@@ -213,12 +243,12 @@ msgstr "ID"
 #. odoo-python
 #: code:addons/auth_totp/controllers/home.py:0
 msgid "Invalid authentication code format."
-msgstr ""
+msgstr "Neispravan format koda za autentifikaciju."
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_rate_limit_log__ip
 msgid "Ip"
-msgstr ""
+msgstr "IP"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_rate_limit_log__write_uid
@@ -235,12 +265,12 @@ msgstr "Zadnje ažurirano"
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_rate_limit_log__limit_type
 msgid "Limit Type"
-msgstr ""
+msgstr "Vrsta ograničenja"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.auth_totp_form
 msgid "Log in"
-msgstr ""
+msgstr "Prijavi se"
 
 #. module: auth_totp
 #. odoo-javascript
@@ -249,26 +279,28 @@ msgid ""
 "Open your two-factor authenticator (TOTP) app or browser extension to view "
 "your authentication code."
 msgstr ""
+"Otvorite aplikaciju za dvofaktorsku autentifikaciju (TOTP) ili proširenje "
+"preglednika kako biste vidjeli kod za autentifikaciju."
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_wizard__qrcode
 msgid "Qrcode"
-msgstr ""
+msgstr "QR kod"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_wizard
 msgid "Scan this barcode in your Authenticator app"
-msgstr ""
+msgstr "Skenirajte ovaj barkod u aplikaciji Authenticator"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_device__scope
 msgid "Scope"
-msgstr ""
+msgstr "Opseg"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_wizard__secret
 msgid "Secret"
-msgstr ""
+msgstr "Tajna"
 
 #. module: auth_totp
 #: model:ir.model.fields.selection,name:auth_totp.selection__auth_totp_rate_limit_log__limit_type__send_email
@@ -278,78 +310,78 @@ msgstr "Pošalji e-mail"
 #. module: auth_totp
 #: model:ir.model,name:auth_totp.model_auth_totp_rate_limit_log
 msgid "TOTP rate limit logs"
-msgstr ""
+msgstr "Zapisi ograničenja TOTP-a"
 
 #. module: auth_totp
 #. odoo-python
 #: code:addons/auth_totp/wizard/auth_totp_wizard.py:0
 msgid "The verification code should only contain numbers"
-msgstr ""
+msgstr "Kod za provjeru smije sadržavati samo brojeve"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_res_users__totp_last_counter
 msgid "Totp Last Counter"
-msgstr ""
+msgstr "Posljednji TOTP brojač"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_res_users__totp_secret
 msgid "Totp Secret"
-msgstr ""
+msgstr "TOTP tajna"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_res_users__totp_trusted_device_ids
 msgid "Trusted Devices"
-msgstr ""
+msgstr "Pouzdani uređaji"
 
 #. module: auth_totp
 #: model:ir.module.module,shortdesc:base.module_auth_totp
 msgid "Two-Factor Authentication (TOTP)"
-msgstr ""
+msgstr "Dvofaktorska autentifikacija (TOTP)"
 
 #. module: auth_totp
 #. odoo-python
 #: code:addons/auth_totp/models/res_users.py:0
 msgid "Two-Factor Authentication Activation"
-msgstr ""
+msgstr "Aktivacija dvofaktorske autentifikacije"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_field
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_form
 msgid "Two-factor Authentication"
-msgstr ""
+msgstr "Dvofaktorska autentifikacija"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_res_users__totp_enabled
 msgid "Two-factor authentication"
-msgstr ""
+msgstr "Dvofaktorska autentifikacija"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.res_users_view_search
 msgid "Two-factor authentication Disabled"
-msgstr ""
+msgstr "Dvofaktorska autentifikacija onemogućena"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.res_users_view_search
 msgid "Two-factor authentication Enabled"
-msgstr ""
+msgstr "Dvofaktorska autentifikacija omogućena"
 
 #. module: auth_totp
 #. odoo-python
 #: code:addons/auth_totp/models/res_users.py:0
 msgid "Two-factor authentication already enabled"
-msgstr ""
+msgstr "Dvofaktorska autentifikacija je već omogućena"
 
 #. module: auth_totp
 #. odoo-python
 #: code:addons/auth_totp/models/res_users.py:0
 msgid "Two-factor authentication can only be enabled for yourself"
-msgstr ""
+msgstr "Dvofaktorsku autentifikaciju možete omogućiti samo za sebe"
 
 #. module: auth_totp
 #. odoo-python
 #: code:addons/auth_totp/models/res_users.py:0
 msgid "Two-factor authentication disabled for the following user(s): %s"
-msgstr ""
+msgstr "Dvofaktorska autentifikacija onemogućena za sljedeće korisnike: %s"
 
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_wizard__url
@@ -360,7 +392,7 @@ msgstr "URL"
 #. odoo-javascript
 #: code:addons/auth_totp/static/src/services/check_identity/check_identity.xml:0
 msgid "Use your authenticator app"
-msgstr ""
+msgstr "Koristite aplikaciju za autentifikaciju"
 
 #. module: auth_totp
 #: model:ir.model,name:auth_totp.model_res_users
@@ -373,42 +405,42 @@ msgstr "Korisnik"
 #. module: auth_totp
 #: model:ir.model.fields,field_description:auth_totp.field_auth_totp_wizard__code
 msgid "Verification Code"
-msgstr ""
+msgstr "Kod za provjeru"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_wizard
 msgid "Verification code"
-msgstr ""
+msgstr "Kod za provjeru"
 
 #. module: auth_totp
 #. odoo-python
 #: code:addons/auth_totp/models/res_users.py:0
 #: code:addons/auth_totp/wizard/auth_totp_wizard.py:0
 msgid "Verification failed, please double-check the 6-digit code"
-msgstr ""
+msgstr "Provjera nije uspjela, provjerite još jednom šestocifreni kod"
 
 #. module: auth_totp
 #. odoo-python
 #: code:addons/auth_totp/models/res_users.py:0
 msgid "Verification failed, please use the latest 6-digit code"
-msgstr ""
+msgstr "Provjera nije uspjela, koristite najnoviji šestocifreni kod"
 
 #. module: auth_totp
 #. odoo-javascript
 #: code:addons/auth_totp/static/src/services/check_identity/check_identity.xml:0
 msgid "Verify"
-msgstr ""
+msgstr "Provjeri"
 
 #. module: auth_totp
 #: model_terms:ir.ui.view,arch_db:auth_totp.view_totp_wizard
 msgid "Write the code given by your app"
-msgstr ""
+msgstr "Upišite kod koji daje vaša aplikacija"
 
 #. module: auth_totp
 #. odoo-javascript
 #: code:addons/auth_totp/static/src/services/check_identity/check_identity.xml:0
 msgid "XXXXXX"
-msgstr ""
+msgstr "XXXXXX"
 
 #. module: auth_totp
 #. odoo-python
@@ -417,6 +449,8 @@ msgid ""
 "You reached the limit of authentication mails sent for your account, please "
 "try again later."
 msgstr ""
+"Dostigli ste ograničenje poslanih e-poruka za autentifikaciju za vaš nalog, "
+"pokušajte ponovo kasnije."
 
 #. module: auth_totp
 #. odoo-python
@@ -425,3 +459,5 @@ msgid ""
 "You reached the limit of code verifications for your account, please try "
 "again later."
 msgstr ""
+"Dostigli ste ograničenje provjera koda za vaš nalog, pokušajte ponovo "
+"kasnije."

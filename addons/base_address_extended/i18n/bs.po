@@ -11,9 +11,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~11.5\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-11 17:42+0000\n"
-"PO-Revision-Date: 2026-08-31 16:17+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Bosnian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-22 21:20+0000\n"
+"Last-Translator: Zvonimir Galić <zvonimir.galic@viavista.ba>\n"
+"Language-Team: Bosnian <https://translate.odoo.com/projects/odoo-20/"
 "base_address_extended/bs/>\n"
 "Language: bs\n"
 "MIME-Version: 1.0\n"
@@ -21,7 +21,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: base_address_extended
 #: model:ir.module.module,description:base.module_base_address_extended
@@ -35,16 +35,23 @@ msgid ""
 "\n"
 "It is primarily used for EDIs that might need a special city code.\n"
 msgstr ""
+"\n"
+"Prošireno upravljanje adresama\n"
+"=============================\n"
+"\n"
+"Ovaj modul pruža mogućnost izbora grada sa liste (u određenim zemljama).\n"
+"\n"
+"Primarno se koristi za EDI-je kojima je možda potreban poseban kod grada.\n"
 
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.view_res_country_city_extended_form
 msgid "<span class=\"o_stat_text\">Cities</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Gradovi</span>"
 
 #. module: base_address_extended
 #: model:ir.module.module,summary:base.module_base_address_extended
 msgid "Add extra fields on addresses"
-msgstr ""
+msgstr "Dodajte dodatna polja na adrese"
 
 #. module: base_address_extended
 #: model:ir.model.fields,help:base_address_extended.field_res_country__enforce_cities
@@ -54,11 +61,13 @@ msgid ""
 "Check this box to ensure every address created in that country has a 'City' "
 "chosen in the list of the country's cities."
 msgstr ""
+"Označite ovo da svaka adresa kreirana u toj državi mora imati 'Grad' odabran "
+"s liste gradova te države."
 
 #. module: base_address_extended
 #: model:ir.actions.act_window,name:base_address_extended.action_res_city_tree
 msgid "Cities"
-msgstr ""
+msgstr "Gradovi"
 
 #. module: base_address_extended
 #: model:ir.model,name:base_address_extended.model_res_city
@@ -72,7 +81,7 @@ msgstr "Grad"
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__city_id
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__city_id
 msgid "City ID"
-msgstr ""
+msgstr "ID grada"
 
 #. module: base_address_extended
 #: model:ir.model,name:base_address_extended.model_res_partner
@@ -88,12 +97,12 @@ msgstr "Država"
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__country_code
 msgid "Country Code"
-msgstr ""
+msgstr "Šifra države"
 
 #. module: base_address_extended
 #: model:ir.model,website_form_label:base_address_extended.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Kreiraj kupca"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__create_uid
@@ -120,30 +129,34 @@ msgid ""
 "country separately\n"
 "                to enforce any address of it to have a city in this list."
 msgstr ""
+"Prikažite i upravljajte listom svih gradova koji se mogu dodijeliti\n"
+"                partnerima. Za svaku državu posebno može se uključiti "
+"opcija\n"
+"                da svaka adresa u njoj mora imati grad s ove liste."
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_number2
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_number2
 msgid "Door"
-msgstr ""
+msgstr "Ulaz"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_country__enforce_cities
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__country_enforce_cities
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__country_enforce_cities
 msgid "Enforce Cities"
-msgstr ""
+msgstr "Obavezni gradovi"
 
 #. module: base_address_extended
 #: model:ir.module.module,shortdesc:base.module_base_address_extended
 msgid "Extended Addresses"
-msgstr ""
+msgstr "Proširene adrese"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_number
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_number
 msgid "House"
-msgstr ""
+msgstr "Kućni broj"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__id
@@ -166,23 +179,23 @@ msgstr "Zadnje ažurirano"
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__name
 #: model_terms:ir.ui.view,arch_db:base_address_extended.res_city_view_form
 msgid "Name"
-msgstr "Naziv:"
+msgstr "Naziv"
 
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.view_city_filter
 msgid "Search City"
-msgstr ""
+msgstr "Pretraži grad"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__state_id
 msgid "State"
-msgstr "Rep./Fed."
+msgstr "Rep./Fed"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_name
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_name
 msgid "Street Name"
-msgstr ""
+msgstr "Naziv ulice"
 
 #. module: base_address_extended
 #: model:ir.model.fields,help:base_address_extended.field_res_city__country_code
@@ -190,6 +203,8 @@ msgid ""
 "The ISO country code in two chars. \n"
 "You can use this field for quick search."
 msgstr ""
+"ISO oznaka države u dva slova.\n"
+"Možete koristiti za brzo pretraživanje."
 
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.res_city_view_form
@@ -204,7 +219,7 @@ msgstr "Broj pošte"
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.res_city_view_form
 msgid "e.g. London"
-msgstr ""
+msgstr "npr. Sarajevo"
 
 #~ msgid "Street"
 #~ msgstr "Ulica"

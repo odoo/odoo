@@ -16,8 +16,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:48+0000\n"
-"PO-Revision-Date: 2026-12-06 20:40+0000\n"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
+"PO-Revision-Date: 2026-12-21 07:33+0000\n"
 "Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
 "projects/odoo-20/hr_holidays/zh_Hans/>\n"
@@ -81,25 +81,24 @@ msgid ""
 "request is accepted by setting up a type of meeting in the time type.\n"
 msgstr ""
 "\n"
-"管理休息时间申请和分配\n"
+"管理休假申请和分配\n"
 "========================================\n"
 "\n"
-"此应用可管理贵公司的休息时间安排。员工可通过它申请休息时间，经理随后可审核休"
-"息时间申请并予以批准或拒绝。通过这种方式，您可以掌控公司或部门的整体休息时间"
-"计划。\n"
+"此应用可管理贵公司的休假安排。员工可通过它申请休假，经理随后可审核休假申请并"
+"予以批准或拒绝。通过这种方式，您可以掌控公司或部门的整体休假计划。\n"
 "\n"
-"您可以配置多种休息时间（病假、带薪假……），并使用休息时间分配快速为员工或部门"
-"分配休息时间。员工也可以通过提交新的休息时间分配来申请更多休息天数。如果申请"
-"获得批准，该时间类型的可用总天数将会增加。\n"
+"您可以配置多种休假（病假、带薪假……），并使用休假分配快速为员工或部门分配休"
+"假。员工也可以通过提交新的休假分配来申请更多休息天数。如果申请获得批准，该时"
+"间类型的可用总天数将会增加。\n"
 "\n"
-"您可以通过以下报表以不同方式跟踪休息时间：\n"
+"您可以通过以下报表以不同方式跟踪休假：\n"
 "\n"
-"* 休息时间汇总\n"
-"* 按部门统计休息时间\n"
-"* 休息时间分析\n"
+"* 休假汇总\n"
+"* 按部门统计休假\n"
+"* 休假分析\n"
 "\n"
 "通过在时间类型中设置会议类型，还可以与内部日程（客户关系管理系统模块的“会"
-"议”）同步，从而在休息时间申请获得批准时自动创建会议。\n"
+"议”）同步，从而在休假申请获得批准时自动创建会议。\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -288,7 +287,7 @@ msgstr "%(start_date)s → %(end_date)s (%(duration)s)"
 #. odoo-python
 #: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
 msgid "%(success_count)s time off request(s) created successfully."
-msgstr ""
+msgstr "%(success_count)s 条休假申请已成功创建。"
 
 #. module: hr_holidays
 #. odoo-python
@@ -306,7 +305,7 @@ msgstr "%s"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%s: Time Off"
-msgstr "%s:休息时间"
+msgstr "%s：休假"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.report_holidayssummary
@@ -384,6 +383,22 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div>\n"
+"                    亲爱的 <b><t t-out=\"object.env.context.get('manager')"
+"\"></t></b>，\n"
+"                    <br><br>\n"
+"                    <p>我想申请休假。如有可能，请您批准！</p>\n"
+"                    <ul>\n"
+"                        <li>时间类型：<t t-"
+"out=\"object.work_entry_type_id.name\"></t></li>\n"
+"                        <li><t t-out=\"object.request_date_from\"></t> → <t "
+"t-out=\"object.request_date_to\"></t>（<t t-"
+"out=\"object.duration_display\"></t>）</li>\n"
+"                        <li t-if=\"object.name\">原因：<t t-"
+"out=\"object.name\"></t></li>\n"
+"                    </ul>\n"
+"                </div>\n"
+"            "
 
 #. module: hr_holidays
 #: model:mail.template,body_html:hr_holidays.mail_template_allocation_confirmed
@@ -411,6 +426,28 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div>\n"
+"                    亲爱的 <t t-out=\"object.employee_id.name or "
+"'Employee'\"></t>，<br><br>\n"
+"                    您的休假分配已确认。<br><br>\n"
+"                    详情：<br>\n"
+"                    <ul>\n"
+"                        <li>时间类型：<t t-"
+"out=\"object.work_entry_type_id.name or ''\"></t></li>\n"
+"                        <li>分配：<t t-out=\"object.duration_display or "
+"''\"></t></li>\n"
+"                        <li>生效日期：<t t-out=\"object.date_from or ''\"></"
+"t> <t t-if=\"not object.date_to\">（无到期日）</t><t t-else=\"\"> 至 <t t-"
+"out=\"object.date_to or ''\"></t></t></li>\n"
+"                        <li t-if=\"object.accrual_plan_id\">应计方案：<t t-"
+"out=\"object.accrual_plan_id.name or ''\"></t></li>\n"
+"                    </ul>\n"
+"                    <br>\n"
+"                    如有任何疑问，请联系人力资源负责人。<br><br>\n"
+"                    此致，<br>\n"
+"                    <t t-out=\"object.env.user.name or ''\"></t>\n"
+"                </div>\n"
+"            "
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_view_form
@@ -418,6 +455,8 @@ msgid ""
 "<i class=\"oi mx-2\" data-icon=\"east\" aria-label=\"to\" title=\"To\" "
 "invisible=\"accrual_plan_id or state != 'confirm'\"/>"
 msgstr ""
+"<i class=\"oi mx-2\" data-icon=\"east\" aria-label=\"至\" title=\"至\" "
+"invisible=\"accrual_plan_id or state != 'confirm'\"/>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_generate_multi_wizard_view_form
@@ -425,6 +464,8 @@ msgid ""
 "<i class=\"oi mx-2\" data-icon=\"east\" aria-label=\"to\" title=\"To\" "
 "invisible=\"accrual_plan_id\"/>"
 msgstr ""
+"<i class=\"oi mx-2\" data-icon=\"east\" aria-label=\"至\" title=\"至\" "
+"invisible=\"accrual_plan_id\"/>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_view_form_manager
@@ -432,6 +473,8 @@ msgid ""
 "<i class=\"oi oi-fw mx-2\" data-icon=\"east\" aria-label=\"to\" title=\"To\" "
 "invisible=\"accrual_plan_id\"/>"
 msgstr ""
+"<i class=\"oi oi-fw mx-2\" data-icon=\"east\" aria-label=\"至\" title=\"至\" "
+"invisible=\"accrual_plan_id\"/>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
@@ -439,6 +482,8 @@ msgid ""
 "<i class=\"oi oi-lg align-self-center\" data-icon=\"label\" title=\"Time "
 "Type\" name=\"work_entry_type_id\"/>"
 msgstr ""
+"<i class=\"oi oi-lg align-self-center\" data-icon=\"label\" title=\"时间类型"
+"\" name=\"work_entry_type_id\"/>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
@@ -509,6 +554,7 @@ msgstr ""
 msgid ""
 "<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"to\" title=\"To\"/>"
 msgstr ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"至\" title=\"至\"/>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_kanban
@@ -598,7 +644,7 @@ msgstr "<span class=\"o_stat_text\">日历</span>"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_work_entry_type_view_form
 msgid "<span class=\"o_stat_text\">Time Off</span>"
-msgstr "<span class=\"o_stat_text\">休息时间</span>"
+msgstr "<span class=\"o_stat_text\">休假</span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_employee_form_leave_inherit
@@ -607,6 +653,9 @@ msgid ""
 "                        <span class=\"o_stat_text text-danger-"
 "emphasis\">Time Off</span>"
 msgstr ""
+"<span class=\"o_stat_value text-danger-emphasis\">未定义</span>\n"
+"                        <span class=\"o_stat_text text-danger-emphasis\">休假"
+"</span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form_dashboard
@@ -614,6 +663,8 @@ msgid ""
 "<span class=\"text-danger\" invisible=\"not work_entry_type_support_document "
 "or supported_attachment_ids\">Required</span>"
 msgstr ""
+"<span class=\"text-danger\" invisible=\"not work_entry_type_support_document "
+"or supported_attachment_ids\">必填</span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_work_entry_type_view_form
@@ -814,7 +865,7 @@ msgstr "此时间类型需要提供支持文件。"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "A time off cannot be duplicated."
-msgstr "休息时间是不能重复的。"
+msgstr "休假不能重复。"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -933,7 +984,7 @@ msgstr "累积频率："
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid ""
 "Accrual will stop until next carry-over date if the accrued time reaches"
-msgstr ""
+msgstr "如果应计时间达到此值，应计将停止，直至下一个结转日期"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__message_needaction
@@ -1490,7 +1541,7 @@ msgstr "余额"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/dashboard/time_off_dashboard.xml:0
 msgid "Balance on the"
-msgstr ""
+msgstr "余额截至"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_holidays_summary_employee__holiday_type__both
@@ -1543,7 +1594,7 @@ msgstr "可验证"
 #. module: hr_holidays
 #: model:res.groups,comment:hr_holidays.group_hr_holidays_manager
 msgid "Can manage and configure all holidays and leave requests."
-msgstr ""
+msgstr "可管理并配置所有假期和休假申请。"
 
 #. module: hr_holidays
 #. odoo-python
@@ -1655,7 +1706,7 @@ msgstr "您可稍后再回来，概览所有休假申请"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_form_inherit_hr_holidays
 msgid "Choose a Time Type"
-msgstr ""
+msgstr "选择时间类型"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__maximum_leave
@@ -2155,8 +2206,7 @@ msgid ""
 "Due to a change in global time offs, %s extra day(s) have been taken from "
 "your allocation. Please review this leave if you need it to be changed."
 msgstr ""
-"由于全球休假时间发生变化，从您的分配中多出了 %s 天。如果需要更改，请重新查看"
-"此假期。"
+"由于全局休假日期变更，已从您的额度中扣除 %s 天。如需更改，请重新查看此休假。"
 
 #. module: hr_holidays
 #. odoo-python
@@ -2174,7 +2224,7 @@ msgstr ""
 #: code:addons/hr_holidays/models/resource_calendar_leaves.py:0
 msgid ""
 "Due to a change in global time offs, you have been granted %s day(s) back."
-msgstr "由于全局休假时间的变化，您被授予%s天回来。"
+msgstr "由于全局休假日期变更，已为您返还 %s 天。"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__request_duration
@@ -2318,7 +2368,7 @@ msgstr "排除已拒绝"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/hr_leave_export.js:0
 msgid "External ID"
-msgstr ""
+msgstr "外部 ID"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__employee_requests
@@ -2458,7 +2508,7 @@ msgstr "给予时间"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/view_dialog/allocation_form_view_dialog.xml:0
 msgid "Grant"
-msgstr ""
+msgstr "授予"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__group_days_leave
@@ -2679,13 +2729,6 @@ msgid ""
 msgstr "勾选后，用户可在该类型休假基础上追加提交其他休假申请。"
 
 #. module: hr_holidays
-#: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__allows_negative
-msgid ""
-"If checked, users request can exceed the allocated days and balance can go "
-"in negative."
-msgstr "如果勾选，用户申请的天数可能会超过分配的天数，余额可能会出现负数。"
-
-#. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__active_employee
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__active_employee
 msgid ""
@@ -2862,7 +2905,7 @@ msgstr "最近活动"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_employee__leave_ids
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__leave_id
 msgid "Leave"
-msgstr "离开"
+msgstr "休假"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_res_partner__leave_date_to
@@ -2872,7 +2915,7 @@ msgstr "休假日至"
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_hr_leave_display_name_mixin
 msgid "Leave Display Name Mixin"
-msgstr ""
+msgstr "休假显示名称 Mixin"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_time_rule__leave_compensation_rate
@@ -2979,7 +3022,7 @@ msgstr "Material Symbols 图标，例如 checklist"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__max_leaves
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__max_leaves
 msgid "Max Leaves"
-msgstr "休假總額"
+msgstr "休假总额"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_work_entry_type_view_kanban
@@ -3000,12 +3043,17 @@ msgstr "最大超量"
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__virtual_remaining_leaves
 msgid ""
 "Maximum Time Off Allowed - Time Off Already Taken - Time Off Waiting Approval"
-msgstr "休假總額-已休假-等待批准休假的时间"
+msgstr "休假总额-已休假-等待批准休假的时间"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "Maximum gain for the year :"
 msgstr "年度最大获取："
+
+#. module: hr_holidays
+#: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__allows_negative
+msgid "Maximum negative balance allowed, in the unit of this time-off type."
+msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__first_month__5
@@ -3018,7 +3066,7 @@ msgstr "五月"
 #: model_terms:ir.actions.act_window,help:hr_holidays.hr_leave_action_action_approve_department
 #: model_terms:ir.actions.act_window,help:hr_holidays.hr_leave_action_holiday_allocation_id
 msgid "Meet the time off dashboard."
-msgstr "满足休息时间仪表盘的要求。"
+msgstr "认识休假仪表板。"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__meeting_id
@@ -3533,7 +3581,7 @@ msgstr "只限休假管理职员/经理，才可拒绝分配。"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "Only a Time Off Officer/Manager can validate a leave."
-msgstr "只限休假管理职员/经理，才可拒绝分配。"
+msgstr "只限休假管理职员/经理，才可验证休假。"
 
 #. module: hr_holidays
 #. odoo-python
@@ -3551,7 +3599,7 @@ msgstr "只有管理人员才能修改已取消的假期。"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid "Only a time off Administrator can approve/refuse their own requests."
-msgstr "只限休假管理职员/经理，才可验证分配。"
+msgstr "只限休假管理员，才可批准/拒绝其本人的申请。"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__is_based_on_worked_time
@@ -3564,7 +3612,7 @@ msgstr "仅排除假期类型设置为无薪假期的申请。"
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid ""
 "Oops! %(state)s Time-Off requests can only be deleted by Administrators."
-msgstr "哎呀！“%(state)s” 的休假請求，只限系統管理員才可刪除。"
+msgstr "哎呀！“%(state)s”的休假请求，只限系统管理员才可删除。"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__output_leave_ids
@@ -3688,7 +3736,7 @@ msgstr "申请休假时，公共假期应计入休假时间"
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
-msgstr ""
+msgstr "出版商保修合同"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__rating_ids
@@ -4231,7 +4279,7 @@ msgstr ""
 msgid ""
 "The allocation balance can go negative when the deficit exceeds the "
 "available balance."
-msgstr ""
+msgstr "当缺口超过可用余额时，分配余额可能变为负数。"
 
 #. module: hr_holidays
 #. odoo-python
@@ -4309,7 +4357,7 @@ msgstr "最大超额金额应大于 0。如果要设置 0，请禁用负上限�
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "The plan will be on hold if the balance reaches"
-msgstr ""
+msgstr "如果余额达到此值，该方案将暂停"
 
 #. module: hr_holidays
 #: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_date_check3
@@ -4480,14 +4528,14 @@ msgstr "此休假将拆分为：\n"
 msgid ""
 "This value is given by the sum of all time off requests with a negative "
 "value."
-msgstr "该值由具有负值和所有休假的总和。"
+msgstr "该值为所有负值休假申请之和。"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__max_leaves
 msgid ""
 "This value is given by the sum of all time off requests with a positive "
 "value."
-msgstr "该值由具有正值和所有休假的总和。"
+msgstr "该值为所有正值休假申请之和。"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__week_day__3
@@ -4519,7 +4567,7 @@ msgstr "休假"
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_hr_leave_allocation
 msgid "Time Off Allocation"
-msgstr "休息分配"
+msgstr "休假分配"
 
 #. module: hr_holidays
 #: model:mail.template,name:hr_holidays.mail_template_allocation_confirmed
@@ -4575,7 +4623,7 @@ msgstr "做假计数"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_employee.py:0
 msgid "Time Off Dashboard"
-msgstr "休息时间仪表板"
+msgstr "休假仪表板"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__private_name
@@ -4586,7 +4634,7 @@ msgstr "休假描述"
 #. odoo-python
 #: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
 msgid "Time Off Generated"
-msgstr ""
+msgstr "已生成休假"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__leave_notif_subtype_id
@@ -4617,14 +4665,14 @@ msgstr "按员工的休假汇总 / 报表"
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_dashboard
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
 msgid "Time Off Request"
-msgstr "休假要求"
+msgstr "休假申请"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_department_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_tree
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_work_entry_type_view_form
 msgid "Time Off Requests"
-msgstr "休假要求"
+msgstr "休假申请"
 
 #. module: hr_holidays
 #: model:res.groups,name:hr_holidays.group_hr_holidays_responsible
@@ -4716,7 +4764,7 @@ msgstr "时间规则分配入账日志"
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_hr_time_rule_source_mixin
 msgid "Time Rule Source Mixin"
-msgstr ""
+msgstr "时间规则来源 Mixin"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__time_rule_time_range
@@ -4777,7 +4825,7 @@ msgstr "按员工和休假类型分析休假时间"
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_report_graph
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_report_pivot
 msgid "Time off Summary"
-msgstr "休息时间摘要"
+msgstr "休假汇总"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__leaves_taken
@@ -4795,7 +4843,7 @@ msgstr "%s 的休假申请与额度分配申请已完成清理。"
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_leave_allocation_filter
 msgid "Time off of people you are manager of"
-msgstr "您的休假管理员"
+msgstr "您所管理的员工休假"
 
 #. module: hr_holidays
 #. odoo-python
@@ -5050,7 +5098,7 @@ msgstr "用户休假中，正在闲置"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/core/common/im_status_patch.js:0
 msgid "User is on leave and online"
-msgstr "用户休假中，正在线上"
+msgstr "用户休假中，在线"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5341,6 +5389,8 @@ msgid ""
 "in excess. The output unit may be finer than the condition unit (e.g. hour "
 "output on a day leave trims the source to sub-day)."
 msgstr ""
+"您可定义一个时间类型，用于统计超出条件的时间。输出单位可以比条件单位更细（例"
+"如：以天为单位的休假输出以小时为单位时，会将来源裁剪到不足一天）。"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_form_inherit_hr_holidays
@@ -5349,6 +5399,8 @@ msgid ""
 "missing to fulfill the condition. The output unit may be finer than the "
 "condition unit (e.g. hour output on a day leave trims the source to sub-day)."
 msgstr ""
+"您可定义一个时间类型，用于统计未满足条件所缺少的时间。输出单位可以比条件单位"
+"更细（例如：以天为单位的休假输出以小时为单位时，会将来源裁剪到不足一天）。"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__carryover_options
@@ -5577,7 +5629,7 @@ msgstr "您没有权利对请假申请进行二次审批"
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.action_my_days_off_dashboard_calendar
 msgid "You have no time off yet!"
-msgstr "您目前尚无休息时间！"
+msgstr "您目前还没有休假！"
 
 #. module: hr_holidays
 #: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_accrual_level_added_value_greater_than_zero
@@ -5589,7 +5641,7 @@ msgstr "您必须在应计方案层面给出一个大于0的比率。"
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid ""
 "You must have manager rights to modify/validate a time off that already begun"
-msgstr "您必須擁有管理員權限才能修改/驗證已經開始的休假"
+msgstr "您必须拥有管理员权限才能修改/验证已经开始的休假"
 
 #. module: hr_holidays
 #. odoo-python
@@ -5664,7 +5716,7 @@ msgstr "按员工"
 #. module: hr_holidays
 #: model:ir.ui.menu,name:hr_holidays.menu_hr_holidays_summary_all
 msgid "by Type"
-msgstr "按類型"
+msgstr "按类型"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5729,7 +5781,7 @@ msgstr "例：元旦日"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
 msgid "e.g. Seniority Plan, PTO, RTT, ..."
-msgstr "例：按年资计算、有薪假期、休息日等"
+msgstr "例：年资计划、PTO、RTT 等"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_view_form_manager
@@ -5934,6 +5986,11 @@ msgstr "完成送出"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "年"
+
+#~ msgid ""
+#~ "If checked, users request can exceed the allocated days and balance can "
+#~ "go in negative."
+#~ msgstr "如果勾选，用户申请的天数可能会超过分配的天数，余额可能会出现负数。"
 
 #~ msgid ""
 #~ "You cannot create a time off request for an employee of type company "

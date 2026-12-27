@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:48+0000\n"
-"PO-Revision-Date: 2026-12-10 20:33+0000\n"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
+"PO-Revision-Date: 2026-12-21 19:33+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-20/mail/es_419/>\n"
@@ -2080,6 +2080,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_message_input.js:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu.xml:0
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
 msgid "All"
 msgstr "Todos"
 
@@ -2095,12 +2096,6 @@ msgstr "Todas las actividades"
 #: model:ir.model.fields.selection,name:mail.selection__res_users_settings__channel_notifications__all
 msgid "All Messages"
 msgstr "Todos los mensajes"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/follower_subtype_dialog.xml:0
-msgid "All Notifications"
-msgstr "Todas las notificaciones"
 
 #. module: mail
 #. odoo-javascript
@@ -2240,16 +2235,6 @@ msgstr ""
 #: code:addons/mail/static/src/chatter/web/scheduled_message.js:0
 msgid "Are you sure you want to cancel the scheduled message?"
 msgstr "¿De verdad quieres cancelar el mensaje programado?"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/attachment_list.js:0
-msgid ""
-"Are you sure you want to delete \"%(name)s\"?\n"
-"This action cannot be undone."
-msgstr ""
-"¿De verdad quieres eliminar \"%(name)s\"?\n"
-"Esta acción no se puede deshacer."
 
 #. module: mail
 #. odoo-javascript
@@ -2495,7 +2480,7 @@ msgstr "Enlaces de los archivos adjuntos"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/store_service.js:0
 msgid "Attachment not found"
-msgstr ""
+msgstr "Archivo adjunto no encontrado"
 
 #. module: mail
 #. odoo-javascript
@@ -3011,6 +2996,12 @@ msgstr "Por correos"
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "By order of server priority"
 msgstr "Por order de prioridad del servidor"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_list.js:0
+msgid "Bye-bye, attachment!"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -3581,6 +3572,18 @@ msgstr "El canal debe tener un nombre."
 #: code:addons/mail/static/src/discuss/core/public_web/discuss_command_palette.xml:0
 msgid "Channel name"
 msgstr "Nombre del canal"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
+msgid "Channel types"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
+msgid "Channel types (filters active)"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -4715,7 +4718,7 @@ msgstr "Usuario predeterminado"
 #. module: mail
 #: model:ir.model,name:mail.model_ir_default
 msgid "Default Value"
-msgstr ""
+msgstr "Valor predeterminado"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
@@ -4789,6 +4792,7 @@ msgstr "Retraso:"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_list.js:0
 #: code:addons/mail/static/src/core/common/link_preview_confirm_delete.xml:0
 #: code:addons/mail/static/src/core/common/message_actions.js:0
 #: code:addons/mail/static/src/core/common/message_delete_dialog.xml:0
@@ -4820,12 +4824,6 @@ msgstr "Eliminar actividades"
 #: code:addons/mail/static/src/core/common/attachment_delete_dialog.js:0
 msgid "Delete All"
 msgstr "Eliminar todo"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/attachment_list.js:0
-msgid "Delete Attachment"
-msgstr "Borrar archivo adjunto"
 
 #. module: mail
 #. odoo-javascript
@@ -4950,6 +4948,12 @@ msgid "Determines if the canned_response is currently shared with other users"
 msgstr ""
 "Determina si la canned_response se comparte con otros usuarios en este "
 "momento"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
+msgid "Direct messages"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -6604,6 +6608,8 @@ msgid "Group related channels together to make them easier to find."
 msgstr "Agrupar canales relacionados para que sea más fácil encontrarlos."
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_tree
 msgid "Groups"
 msgstr "Grupos"
@@ -8772,7 +8778,7 @@ msgstr "Marcar como hecho"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
 msgid "Mark as read"
-msgstr ""
+msgstr "Marcar como leído"
 
 #. module: mail
 #. odoo-javascript
@@ -9798,6 +9804,12 @@ msgid "No, go back"
 msgstr "No, regresar"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_list.js:0
+msgid "No, keep it"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity__technical_usage__none
 msgid "Non Technical"
 msgstr "No técnico"
@@ -10262,6 +10274,8 @@ msgstr "Solo los administradores pueden exportar mensajes de correo"
 msgid ""
 "Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
+"Solo los administradores pueden modificar los campos 'model', 'res_id' y "
+"'message_type'."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -10467,7 +10481,7 @@ msgstr "Abrir tarjeta"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
 msgid "Open document"
-msgstr ""
+msgstr "Abrir documento"
 
 #. module: mail
 #. odoo-javascript
@@ -11613,6 +11627,14 @@ msgstr "Solo lectura"
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__notification_status__ready
 msgid "Ready to Send"
 msgstr "Listo para enviar"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_list.js:0
+msgid ""
+"Ready to say goodbye to \"%(name)s\"?\n"
+"It will be gone forever!"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -13141,7 +13163,7 @@ msgstr "Acceso directo"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
 msgid "Show %(count)s more"
-msgstr ""
+msgstr "Mostrar %(count)s más"
 
 #. module: mail
 #. odoo-javascript
@@ -13948,7 +13970,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_member.py:0
 msgid "The call invitation must belong to the member's channel."
-msgstr ""
+msgstr "La invitación a la llamada debe pertenecer al canal del miembro."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
@@ -16318,7 +16340,7 @@ msgstr "No tienes permisos para crear un servidor de correo personal."
 #. odoo-python
 #: code:addons/mail/controllers/attachment.py:0
 msgid "You are not allowed to delete this attachment."
-msgstr ""
+msgstr "No tienes permiso para eliminar este archivo adjunto."
 
 #. module: mail
 #. odoo-python
@@ -16330,7 +16352,7 @@ msgstr "No tiene permitido enviar este mensaje programado"
 #. odoo-python
 #: code:addons/mail/models/ir_default.py:0
 msgid "You are not allowed to set default values on this model."
-msgstr ""
+msgstr "No tienes permiso para definir valores predeterminados en este modelo."
 
 #. module: mail
 #. odoo-javascript
@@ -16481,7 +16503,7 @@ msgstr "No puedes fijar mensajes en un canal de solo lectura."
 #. odoo-python
 #: code:addons/mail/models/mail_thread.py:0
 msgid "You cannot post on this record."
-msgstr ""
+msgstr "No puedes publicar en este registro."
 
 #. module: mail
 #. odoo-python
@@ -17453,6 +17475,19 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 Privado"
+
+#~ msgid "All Notifications"
+#~ msgstr "Todas las notificaciones"
+
+#~ msgid ""
+#~ "Are you sure you want to delete \"%(name)s\"?\n"
+#~ "This action cannot be undone."
+#~ msgstr ""
+#~ "¿De verdad quieres eliminar \"%(name)s\"?\n"
+#~ "Esta acción no se puede deshacer."
+
+#~ msgid "Delete Attachment"
+#~ msgstr "Borrar archivo adjunto"
 
 #~ msgid "id"
 #~ msgstr "ID"

@@ -15,8 +15,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-12-06 21:40+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2026-12-22 12:28+0000\n"
+"Last-Translator: Lodoikhuu <baskhuujacara@gmail.com>\n"
 "Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-20/"
 "base_import/mn/>\n"
 "Language: mn\n"
@@ -50,30 +50,49 @@ msgid ""
 "* In a module, so that administrators and users of Odoo who do not\n"
 "  need or want an online import can avoid it being available to users.\n"
 msgstr ""
+"\n"
+"Odoo-гийн өргөтгөх боломжтой шинэ файл импорт\n"
+"======================================\n"
+"\n"
+"Odoo-гийн файл импортын системийг дахин хэрэгжүүлсэн:\n"
+"\n"
+"* Сервер талд: өмнөх систем логикийн ихэнхийг клиент рүү шахдаг\n"
+"  байсан нь клиентүүдийн хооронд ажлыг давхардуулж, клиентгүйгээр\n"
+"  (шууд RPC эсвэл бусад автоматжуулалт) ашиглахад хүндрэлтэй\n"
+"  болгож, импорт/экспортын системийн мэдлэг 3-аас дээш төсөлд\n"
+"  тархсанаас цуглуулахад төвөгтэй байсан.\n"
+"\n"
+"* Илүү өргөтгөх боломжтой: хэрэглэгч, түншүүд өөрийн ажлын урсгал\n"
+"  эсвэл өгөгдлийн эх үүсвэрт илүү тохирох бусад форматаас\n"
+"  (ж.нь. OpenDocument файл) импортлох өөрийн дэлгэцийг\n"
+"  бүтээх боломжтой.\n"
+"\n"
+"* Модуль хэлбэртэй: онлайн импорт хэрэггүй администратор, хэрэглэгчид\n"
+"  үүнийг хэрэглэгчдэд харагдуулахгүй байх боломжтой.\n"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.js:0
 msgid "%(number)s file(s) selected"
-msgstr ""
+msgstr "%(number)s файл сонгосон"
 
 #. module: base_import
 #. odoo-python
 #: code:addons/base_import/models/base_import.py:0
 msgid "%(property_string)s (%(parent_name)s)"
-msgstr ""
+msgstr "%(property_string)s (%(parent_name)s)"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "%s at multiple rows"
-msgstr ""
+msgstr "%s олон мөрөнд"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "%s records successfully imported"
-msgstr ""
+msgstr "%s бичлэгийг амжилттай импортоллоо"
 
 #. module: base_import
 #. odoo-javascript
@@ -82,6 +101,7 @@ msgid ""
 "A single column was found in the file, this often means the file separator "
 "is incorrect."
 msgstr ""
+"Файлд ганц багана олдлоо. Энэ нь ихэвчлэн файлын тусгаарлагч буруу гэсэн үг."
 
 #. module: base_import
 #. odoo-javascript
@@ -105,7 +125,6 @@ msgstr ""
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Attachments"
 msgstr "Хавсралтууд"
 
@@ -127,12 +146,11 @@ msgstr "Үндсэн импортын харгалзуулалт"
 #. module: base_import
 #: model:ir.module.module,shortdesc:base.module_base_import
 msgid "Base import"
-msgstr ""
+msgstr "Суурь импорт"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "Batch"
 msgstr "Багц"
 
@@ -140,25 +158,25 @@ msgstr "Багц"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch interval"
-msgstr ""
+msgstr "Багц хоорондын зай"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch max size"
-msgstr ""
+msgstr "Багцын дээд хэмжээ"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch size"
-msgstr ""
+msgstr "Багцын хэмжээ"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Click 'Resume' to proceed with the import, resuming at line %s."
-msgstr ""
+msgstr "Импортыг %s-р мөрөөс үргэлжлүүлэхийн тулд 'Үргэлжлүүлэх' дээр дарна уу."
 
 #. module: base_import
 #. odoo-python
@@ -199,7 +217,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Create new values"
-msgstr ""
+msgstr "Шинэ утга үүсгэх"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__create_uid
@@ -222,7 +240,6 @@ msgstr "Өгөгдлийн сангийн дугаар"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Date Format"
 msgstr "Огнооны хэлбэр"
 
@@ -230,19 +247,19 @@ msgstr "Огнооны хэлбэр"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Datetime Format"
-msgstr ""
+msgstr "Огноо, цагийн формат"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Decimals Separator"
-msgstr ""
+msgstr "Бутархайн тусгаарлагч"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Defines how many megabytes can be imported in each batch"
-msgstr ""
+msgstr "Багц бүрд хэдэн мегабайт импортлохыг тодорхойлно"
 
 #. module: base_import
 #. odoo-javascript
@@ -251,18 +268,20 @@ msgid ""
 "Defines the number of records that will be imported in one transaction. "
 "Reduce the batch size in case of heavy imports"
 msgstr ""
+"Нэг транзакцаар импортлох бичлэгийн тоог тодорхойлно. Ачаалал ихтэй импортод "
+"багцын хэмжээг багасгана уу"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Delay applied after each batch to prevent unthrottled calls"
-msgstr ""
+msgstr "Хязгааргүй дуудлагаас сэргийлж багц бүрийн дараа хийх саатал"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Delimiter"
-msgstr ""
+msgstr "Хязгаарлагч"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__display_name
@@ -275,7 +294,6 @@ msgstr "Дэлгэрэнгүй нэр"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Documentation"
 msgstr "Баримтжуулалт"
 
@@ -295,7 +313,6 @@ msgstr "Татаж авах"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Encoding"
 msgstr "Кодчлол"
 
@@ -309,7 +326,7 @@ msgstr "Огноог задлахад алдаа [%(field)s:L%(line)d]: %(error)
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Error at row %(row)s: \"%(error)s\""
-msgstr ""
+msgstr "%(row)s-р мөрөнд алдаа: \"%(error)s\""
 
 #. module: base_import
 #. odoo-python
@@ -317,6 +334,8 @@ msgstr ""
 msgid ""
 "Error while importing records: Text Delimiter should be a single character."
 msgstr ""
+"Бичлэг импортлох үед алдаа гарлаа: Текстийн хязгаарлагч нэг тэмдэгт байх "
+"ёстой."
 
 #. module: base_import
 #. odoo-python
@@ -326,12 +345,15 @@ msgid ""
 "title row has %(title_row_entries)d entries while the first row has %"
 "(first_row_entries)d. You may need to change the separator character."
 msgstr ""
+"Бичлэг импортлох үед алдаа гарлаа: бүх мөр ижил хэмжээтэй байх ёстой, гэтэл "
+"гарчгийн мөр %(title_row_entries)d, эхний мөр %(first_row_entries)d утгатай "
+"байна. Тусгаарлагч тэмдэгтийг өөрчлөх шаардлагатай байж магадгүй."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
 msgid "Estimated time left:"
-msgstr ""
+msgstr "Үлдсэн хугацаа (ойролцоо):"
 
 #. module: base_import
 #. odoo-javascript
@@ -359,7 +381,7 @@ msgstr "Файл"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "File Column"
-msgstr ""
+msgstr "Файлын багана"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__file_name
@@ -380,13 +402,13 @@ msgstr "Файлын хэмжээ хэт том байна (%sбайт)."
 #. module: base_import
 #: model:ir.model.fields,help:base_import.field_base_import_import__file
 msgid "File to check and/or import"
-msgstr ""
+msgstr "Шалгах ба/эсвэл импортлох файл"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
 msgid "Finalizing current batch before interrupting..."
-msgstr ""
+msgstr "Зогсоохын өмнө одоогийн багцыг дуусгаж байна..."
 
 #. module: base_import
 #. odoo-javascript
@@ -398,7 +420,7 @@ msgstr "Та CSV файл ашигласан бол зөв тусгаарлаг�
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Formatting"
-msgstr ""
+msgstr "Форматлалт"
 
 #. module: base_import
 #. odoo-python
@@ -407,6 +429,8 @@ msgid ""
 "Found invalid image data, images should be imported as either URLs or base64-"
 "encoded data."
 msgstr ""
+"Зургийн өгөгдөл буруу байна. Зургийг URL эсвэл base64 кодчилсон өгөгдлөөр "
+"импортлох ёстой."
 
 #. module: base_import
 #. odoo-javascript
@@ -434,12 +458,14 @@ msgid ""
 "If checked, the changes are tracked in the chatter and notifications can be "
 "sent to followers, which could slow down the import"
 msgstr ""
+"Сонговол өөрчлөлтийг чаттерт бүртгэж, дагагчдад мэдэгдэл илгээж болно. Энэ "
+"нь импортыг удаашруулж болзошгүй"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.js:0
 msgid "If checked, the first row of the sheet will not be imported"
-msgstr ""
+msgstr "Сонговол хуудасны эхний мөрийг импортлохгүй"
 
 #. module: base_import
 #. odoo-javascript
@@ -450,6 +476,10 @@ msgid ""
 "                    field corresponding to the column. This makes imports\n"
 "                    simpler especially when the file has many columns."
 msgstr ""
+"Файл баганын нэр\n"
+"                    агуулсан бол Odoo тухайн баганад харгалзах талбарыг\n"
+"                    автоматаар таних боломжтой. Энэ нь ялангуяа олон\n"
+"                    баганатай файлын импортыг хялбар болгоно."
 
 #. module: base_import
 #. odoo-javascript
@@ -463,31 +493,31 @@ msgstr "Импортлох"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Import failed: see errors below"
-msgstr ""
+msgstr "Импорт амжилтгүй: доорх алдааг харна уу"
 
 #. module: base_import
 #. odoo-python
 #: code:addons/base_import/models/base_import.py:0
 msgid "Import file has no content or is corrupt"
-msgstr ""
+msgstr "Импортын файл хоосон эсвэл гэмтсэн байна"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Import preview failed due to: \""
-msgstr ""
+msgstr "Импортыг урьдчилан харж чадсангүй, шалтгаан: \""
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Imported records"
-msgstr ""
+msgstr "Импортолсон бичлэгүүд"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Importing"
-msgstr ""
+msgstr "Импортолж байна"
 
 #. module: base_import
 #. odoo-python
@@ -496,24 +526,26 @@ msgid ""
 "Invalid cell format at row %(row)s, column %(col)s: %(cell_value)s, with "
 "format: %(cell_format)s, as (%(format_type)s) formats are not supported."
 msgstr ""
+"%(row)s-р мөр, %(col)s-р баганын нүдний формат буруу: %(cell_value)s, "
+"формат: %(cell_format)s, учир нь (%(format_type)s) форматыг дэмждэггүй."
 
 #. module: base_import
 #. odoo-python
 #: code:addons/base_import/models/base_import.py:0
 msgid "Invalid cell value at row %(row)s, column %(col)s: %(cell_value)s"
-msgstr ""
+msgstr "%(row)s-р мөр, %(col)s-р баганын нүдний утга буруу: %(cell_value)s"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Lang:"
-msgstr ""
+msgstr "Хэл:"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Language"
-msgstr ""
+msgstr "Хэл"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__write_uid
@@ -531,7 +563,7 @@ msgstr "Сүүлд зассан огноо"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Loading file..."
-msgstr ""
+msgstr "Файл ачаалж байна..."
 
 #. module: base_import
 #. odoo-javascript
@@ -543,7 +575,7 @@ msgstr "Ачаалж байна..."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Mb"
-msgstr ""
+msgstr "Мб"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__res_model
@@ -554,7 +586,7 @@ msgstr "Модел"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
 msgid "Multiple errors occurred"
-msgstr ""
+msgstr "Олон алдаа гарлаа"
 
 #. module: base_import
 #. odoo-javascript
@@ -566,36 +598,35 @@ msgstr "Тусгаарлагчгүй"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "No date detected"
-msgstr ""
+msgstr "Огноо илрээгүй"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "No datetime detected"
-msgstr ""
+msgstr "Огноо, цаг илрээгүй"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.js:0
 msgid "No file selected"
-msgstr ""
+msgstr "Файл сонгоогүй"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
 msgid "No matching records found for the following name"
-msgstr ""
+msgstr "Дараах нэрэнд тохирох бичлэг олдсонгүй"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Odoo Field"
-msgstr ""
+msgstr "Odoo талбар"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Other"
 msgstr "Бусад"
 
@@ -603,19 +634,19 @@ msgstr "Бусад"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Please upload a single file."
-msgstr ""
+msgstr "Нэг файл оруулна уу."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Please upload an Excel (.xls or .xlsx) or .csv file to import."
-msgstr ""
+msgstr "Импортлох Excel (.xls эсвэл .xlsx) эсвэл .csv файл оруулна уу."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Prevent import"
-msgstr ""
+msgstr "Импортыг зогсоох"
 
 #. module: base_import
 #. odoo-javascript
@@ -627,13 +658,13 @@ msgstr "Урьдчилан харах"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
 msgid "Progress bar"
-msgstr ""
+msgstr "Явцын мөр"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "Re-Upload"
-msgstr ""
+msgstr "Дахин оруулах"
 
 #. module: base_import
 #. odoo-javascript
@@ -645,7 +676,7 @@ msgstr "Харицааны талбарууд"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.js:0
 msgid "Required Fields"
-msgstr ""
+msgstr "Шаардлагатай талбарууд"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_mapping__res_model
@@ -662,25 +693,25 @@ msgstr "Үргэлжлүүлэх"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Search a field..."
-msgstr ""
+msgstr "Талбар хайх..."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Search a language..."
-msgstr ""
+msgstr "Хэл хайх..."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
 msgid "See possible values"
-msgstr ""
+msgstr "Боломжит утгуудыг харах"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Selected Sheet:"
-msgstr ""
+msgstr "Сонгосон хуудас:"
 
 #. module: base_import
 #. odoo-javascript
@@ -691,7 +722,6 @@ msgstr "Цэг таслал"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Separator"
 msgstr "Түсгаарлагч"
 
@@ -699,37 +729,37 @@ msgstr "Түсгаарлагч"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Set to: %s"
-msgstr ""
+msgstr "%s болгох"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Set to: False"
-msgstr ""
+msgstr "Худал болгох"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Set to: True"
-msgstr ""
+msgstr "Үнэн болгох"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Set value as empty"
-msgstr ""
+msgstr "Утгыг хоосон болгох"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Sheet:"
-msgstr ""
+msgstr "Хуудас:"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Skip record"
-msgstr ""
+msgstr "Бичлэгийг алгасах"
 
 #. module: base_import
 #. odoo-javascript
@@ -741,19 +771,19 @@ msgstr "Зай"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.js:0
 msgid "Standard Fields"
-msgstr ""
+msgstr "Стандарт талбарууд"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
 msgid "Stop Import"
-msgstr ""
+msgstr "Импортыг зогсоох"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.js:0
 msgid "Suggested Fields"
-msgstr ""
+msgstr "Санал болгож буй талбарууд"
 
 #. module: base_import
 #. odoo-javascript
@@ -780,6 +810,8 @@ msgid ""
 "There was an issue decoding the file using encoding “%s”.\n"
 "This encoding was automatically detected."
 msgstr ""
+"“%s” кодчиллоор файлыг тайлахад асуудал гарлаа.\n"
+"Энэ кодчиллыг автоматаар илрүүлсэн."
 
 #. module: base_import
 #. odoo-python
@@ -788,17 +820,18 @@ msgid ""
 "There was an issue decoding the file using encoding “%s”.\n"
 "This encoding was manually selected."
 msgstr ""
+"“%s” кодчиллоор файлыг тайлахад асуудал гарлаа.\n"
+"Энэ кодчиллыг гараар сонгосон."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "This column will be concatenated in field"
-msgstr ""
+msgstr "Энэ баганыг дараах талбарт залгана"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Thousands Separator"
 msgstr "Мянгатын тусгаарлагч"
 
@@ -806,19 +839,19 @@ msgstr "Мянгатын тусгаарлагч"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "To import multiple values, separate them by a comma."
-msgstr ""
+msgstr "Олон утга импортлохын тулд таслалаар тусгаарлана уу."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "To import, select a field..."
-msgstr ""
+msgstr "Импортлохын тулд талбар сонгоно уу..."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Track changes in chatter"
-msgstr ""
+msgstr "Өөрчлөлтийг чаттерт бүртгэх"
 
 #. module: base_import
 #. odoo-python
@@ -847,7 +880,6 @@ msgstr "Гарчиггүй"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Upload"
 msgstr "Оруулах"
 
@@ -857,7 +889,7 @@ msgstr "Оруулах"
 msgid ""
 "Upload attachments such as images or files that can be mapped with imported "
 "data"
-msgstr ""
+msgstr "Импортолсон өгөгдөлтэй холбох зураг, файл зэрэг хавсралт оруулах"
 
 #. module: base_import
 #. odoo-javascript
@@ -867,6 +899,9 @@ msgid ""
 "system. You can use a custom format in addition to the suggestions provided. "
 "Leave empty to let Odoo guess the format (recommended)"
 msgstr ""
+"24 цагийн системд цагийг HH, 12 цагийн системд 'p'-тэй хамт II гэж бичнэ. "
+"Санал болгосноос гадна өөрийн формат ашиглаж болно. Хоосон үлдээвэл Odoo "
+"форматыг таамаглана (зөвлөмж)"
 
 #. module: base_import
 #. odoo-javascript
@@ -877,12 +912,15 @@ msgid ""
 "in addition to the suggestions provided. Leave empty to let Odoo guess the "
 "format (recommended)"
 msgstr ""
+"Жилийг YYYY, сарыг MM, өдрийг DD гэж бичнэ. Цэг, ташуу зураас, зураас зэрэг "
+"тусгаарлагч оруулна уу. Санал болгосноос гадна өөрийн формат ашиглаж болно. "
+"Хоосон үлдээвэл Odoo форматыг таамаглана (зөвлөмж)"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Use first row as header"
-msgstr ""
+msgstr "Эхний мөрийг толгой болгон ашиглах"
 
 #. module: base_import
 #. odoo-javascript
@@ -891,6 +929,8 @@ msgid ""
 "Use unique key across objects for External ID's, for example \"lead_1\" "
 "instead of \"1\""
 msgstr ""
+"Гадаад ID-д бүх объектын хэмжээнд давхардахгүй түлхүүр ашиглана уу, жишээ нь "
+"\"1\" биш \"lead_1\""
 
 #. module: base_import
 #: model:ir.model,name:base_import.model_res_users
@@ -901,7 +941,7 @@ msgstr "Хэрэглэгч"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.xml:0
 msgid "When a value cannot be matched:"
-msgstr ""
+msgstr "Утга тохироогүй үед:"
 
 #. module: base_import
 #. odoo-python
@@ -910,12 +950,15 @@ msgid ""
 "You can not import file via URL, check with your administrator or support "
 "for the reason."
 msgstr ""
+"Файлыг URL-аар импортлох боломжгүй, шалтгааныг администратор эсвэл "
+"дэмжлэгийн багаас лавлана уу."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "You can test or reload your file before resuming the import."
 msgstr ""
+"Импортыг үргэлжлүүлэхийн өмнө файлаа шалгах эсвэл дахин ачаалах боломжтой."
 
 #. module: base_import
 #. odoo-python
@@ -927,19 +970,19 @@ msgstr "Импортлох дор хаяж нэг талбарыг тохиру�
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
 msgid "at multiple rows"
-msgstr ""
+msgstr "олон мөрөнд"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
 msgid "at row"
-msgstr ""
+msgstr "мөрөнд"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
 msgid "in field"
-msgstr ""
+msgstr "талбарт"
 
 #. module: base_import
 #. odoo-javascript
@@ -950,7 +993,6 @@ msgstr "минут"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "more"
 msgstr "илүү"
 
@@ -958,12 +1000,11 @@ msgstr "илүү"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "or drag a file"
-msgstr ""
+msgstr "эсвэл файл чирж оруулна уу"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "out of"
 msgstr "/"
 
@@ -978,4 +1019,4 @@ msgstr "секунд"
 #. odoo-python
 #: code:addons/base_import/models/base_import.py:0
 msgid "unknown error code %s"
-msgstr ""
+msgstr "үл мэдэгдэх алдааны код %s"

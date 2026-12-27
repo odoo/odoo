@@ -17,8 +17,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:48+0000\n"
-"PO-Revision-Date: 2026-12-07 00:42+0000\n"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
+"PO-Revision-Date: 2026-12-23 09:33+0000\n"
 "Last-Translator: \"Nurul Aini Akrima Sabila (nuaas)\" <nuaas@odoo.com>\n"
 "Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-20/"
 "point_of_sale/id/>\n"
@@ -60,7 +60,7 @@ msgstr "% Diskon"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_orderline_receipt_information
 msgid "% discount off on"
-msgstr "diskon % pada"
+msgstr "% diskon pada"
 
 #. module: point_of_sale
 #. odoo-python
@@ -326,6 +326,36 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
+"                    <t t-set=\"client_name\" t-"
+"value=\"object.partner_id.name\"/>\n"
+"                    <t t-set=\"store_name\" t-"
+"value=\"object.config_id.name\"/>\n"
+"                    <t t-set=\"tz\" t-"
+"value=\"object.company_id.partner_id.tz\"/>\n"
+"                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
+"user.lang\"/>\n"
+"                    <div>\n"
+"                        <t t-if=\"client_name\">Halo, <t t-"
+"out=\"client_name\">Nama klien</t>.</t>\n"
+"                        <t t-else=\"\">Halo,</t>\n"
+"                    </div>\n"
+"                    <br/>\n"
+"                    <div>Terima kasih sudah berbelanja di <t t-"
+"out=\"store_name\">Nama toko</t>!</div>\n"
+"                    <div>Terlampir bukti pembelian pada <span><t t-"
+"out=\"format_datetime(dt=object.date_order, tz=tz, dt_format=&quot;EEEE d "
+"MMMM&quot;,                          lang_code=lg) or ''\">tanggal</t> <t t-"
+"out=\"format_time(time=object.date_order, tz=tz, "
+"time_format='short',                          lang_code=lg)\">waktu</t>.</"
+"span>\n"
+"                    </div>\n"
+"                    <br/>\n"
+"                    <div>Salam hangat,</div>\n"
+"                    <br/>\n"
+"                    <t t-out=\"store_name\">Nama toko</t>\n"
+"                </div>\n"
+"            "
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui
@@ -492,7 +522,7 @@ msgstr "<span>Berlangsung</span>"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_kanban
 msgid "<span>Opening</span>"
-msgstr "<span>Opening</span>"
+msgstr "<span>Pembukaan</span>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_category_kanban
@@ -590,7 +620,7 @@ msgstr "? Mengeklik \"Konfirmasi\" akan memvalidasi pembayaran."
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "A customer is required on the order to create an invoice."
-msgstr ""
+msgstr "Pelanggan wajib diisi pada order untuk membuat faktur."
 
 #. module: point_of_sale
 #. odoo-python
@@ -603,6 +633,7 @@ msgstr "Pelanggan diwajibkan menggunakan metode pembayaran %s."
 #: code:addons/point_of_sale/models/pos_payment.py:0
 msgid "A customer must be set on the order to pay with a customer account."
 msgstr ""
+"Pelanggan harus ditetapkan pada order untuk membayar dengan akun pelanggan."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__uuid
@@ -961,7 +992,7 @@ msgstr "Tambahkan tip"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.xml:0
 msgid "Add an opening note..."
-msgstr "Tambahkan catatan opening..."
+msgstr "Tambahkan catatan awal..."
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.action_pos_bill
@@ -1272,6 +1303,9 @@ msgid ""
 "orders will be available in the next session.\n"
 "Reload this page to continue."
 msgstr ""
+"Terjadi kesalahan saat menutup sesi. Jangan khawatir, order yang belum "
+"disinkronkan akan tersedia di sesi berikutnya.\n"
+"Muat ulang halaman ini untuk melanjutkan."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2035,7 +2069,7 @@ msgstr "Kas Masuk"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Cash In / Out"
-msgstr "Tunai Masuk / Keluar"
+msgstr "Kas Masuk / Keluar"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2064,7 +2098,7 @@ msgstr "Pergerakan Kas 1"
 #. odoo-python
 #: code:addons/point_of_sale/models/report_sale_details.py:0
 msgid "Cash Opening"
-msgstr "Kas Awal"
+msgstr "Modal Kas Awal"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2104,7 +2138,7 @@ msgstr "Kontrol kas - closing"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.js:0
 msgid "Cash control - opening"
-msgstr "Kontrol kas - opening"
+msgstr "Kontrol kas - pembukaan"
 
 #. module: point_of_sale
 #. odoo-python
@@ -2523,6 +2557,12 @@ msgstr "Menutup Kasir"
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "Closing Session"
 msgstr "Menutup Sesi"
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_session.py:0
+msgid "Closing control message: %s"
+msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -6653,7 +6693,7 @@ msgstr "Dibuka oleh"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Opening"
-msgstr "Opening"
+msgstr "Pembukaan"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__opening_balance
@@ -6666,7 +6706,7 @@ msgstr "Saldo Awal"
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_session__state__opening_control
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_kanban
 msgid "Opening Control"
-msgstr "Kontrol Pembukaan"
+msgstr "Pembukaan Sesi Kasir"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__start_at
@@ -6682,26 +6722,26 @@ msgstr "Tanggal Pembukaan:"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__opening_notes
 msgid "Opening Notes"
-msgstr "Catatan Opening"
+msgstr "Catatan Awal"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.xml:0
 msgid "Opening cash"
-msgstr "Kas opening"
+msgstr "Modal kas awal"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Opening control message: "
-msgstr "Pesan kontrol pembuka: "
+msgstr "Pesan pembukaan sesi kasir: "
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.xml:0
 msgid "Opening note"
-msgstr "Catatan opening"
+msgstr "Catatan awal"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8750,7 +8790,7 @@ msgstr "Entri Pengembalian Dana"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 msgid "Register"
-msgstr "Daftar"
+msgstr "Kasir"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__move_ids
@@ -9067,7 +9107,7 @@ msgstr "Sampel Catatan Closing"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "Sample Opening Note"
-msgstr "Sampel Catatan Opening"
+msgstr "Sampel Catatan Awal"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9145,7 +9185,7 @@ msgstr "Cari Pelanggan..."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 msgid "Search Orders..."
-msgstr "Cari Pesanan..."
+msgstr "Cari Order..."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11888,8 +11928,8 @@ msgid ""
 "You can only cancel a session that is in opening control state and has no "
 "orders."
 msgstr ""
-"Anda hanya dapat membatalkan sesi yang dalam status kontrol opening dan yang "
-"tidak memiliki pesanan."
+"Anda hanya dapat membatalkan sesi yang berada dalam status pembukaan sesi "
+"kasir dan yang tidak memiliki pesanan."
 
 #. module: point_of_sale
 #. odoo-python
@@ -12125,8 +12165,8 @@ msgid ""
 "You do not have permission to open a POS session. Please try opening a "
 "session with a different user"
 msgstr ""
-"Anda tidak memiliki izin untuk membuka sesi POS. Silakan coba membuka sesi "
-"dengan user yang berbeda."
+"Anda tidak memiliki izin untuk membuka sesi POS. Coba buka sesi dengan user "
+"lain"
 
 #. module: point_of_sale
 #. odoo-python
@@ -12296,7 +12336,7 @@ msgstr "dengan Email"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/orderline/orderline.xml:0
 msgid "discount off on"
-msgstr "diskon tidak diaktifkan"
+msgstr "diskon pada"
 
 #. module: point_of_sale
 #. odoo-javascript

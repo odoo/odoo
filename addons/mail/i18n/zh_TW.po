@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
 "PO-Revision-Date: 2026-12-07 01:19+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -1933,6 +1933,7 @@ msgstr "別名 %(alias_names)s 已被用作彈回地址或全收地址。請選�
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_message_input.js:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu.xml:0
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
 msgid "All"
 msgstr "所有"
 
@@ -1948,12 +1949,6 @@ msgstr "所有活動"
 #: model:ir.model.fields.selection,name:mail.selection__res_users_settings__channel_notifications__all
 msgid "All Messages"
 msgstr "所有訊息"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/follower_subtype_dialog.xml:0
-msgid "All Notifications"
-msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -2090,14 +2085,6 @@ msgstr "已封存，因為 %(user_name)s（#%(user_id)s）刪除了客戶頁面�
 #: code:addons/mail/static/src/chatter/web/scheduled_message.js:0
 msgid "Are you sure you want to cancel the scheduled message?"
 msgstr "確定要取消已排程的預定訊息？"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/attachment_list.js:0
-msgid ""
-"Are you sure you want to delete \"%(name)s\"?\n"
-"This action cannot be undone."
-msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -2835,6 +2822,12 @@ msgstr ""
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_list.js:0
+msgid "Bye-bye, attachment!"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/composer.js:0
 msgid "CMD"
 msgstr ""
@@ -3381,6 +3374,18 @@ msgstr "頻道必須有名稱。"
 #: code:addons/mail/static/src/discuss/core/public_web/discuss_command_palette.xml:0
 msgid "Channel name"
 msgstr "頻道名稱"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
+msgid "Channel types"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
+msgid "Channel types (filters active)"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -4560,6 +4565,7 @@ msgstr ""
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_list.js:0
 #: code:addons/mail/static/src/core/common/link_preview_confirm_delete.xml:0
 #: code:addons/mail/static/src/core/common/message_actions.js:0
 #: code:addons/mail/static/src/core/common/message_delete_dialog.xml:0
@@ -4590,12 +4596,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/attachment_delete_dialog.js:0
 msgid "Delete All"
-msgstr ""
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/attachment_list.js:0
-msgid "Delete Attachment"
 msgstr ""
 
 #. module: mail
@@ -4716,6 +4716,12 @@ msgstr "決定目前使用者是否可編輯預設回應"
 #: model:ir.model.fields,field_description:mail.field_mail_canned_response__is_shared
 msgid "Determines if the canned_response is currently shared with other users"
 msgstr "決定 canned_response 目前是否與其他使用者共用"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
+msgid "Direct messages"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -6323,6 +6329,8 @@ msgid "Group related channels together to make them easier to find."
 msgstr ""
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_tree
 msgid "Groups"
 msgstr "群組"
@@ -9417,6 +9425,12 @@ msgid "No, go back"
 msgstr ""
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_list.js:0
+msgid "No, keep it"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity__technical_usage__none
 msgid "Non Technical"
 msgstr ""
@@ -11156,6 +11170,14 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__notification_status__ready
 msgid "Ready to Send"
 msgstr "準備好發送"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_list.js:0
+msgid ""
+"Ready to say goodbye to \"%(name)s\"?\n"
+"It will be gone forever!"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript

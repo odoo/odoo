@@ -30,10 +30,10 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 17:48+0000\n"
-"PO-Revision-Date: 2026-12-07 01:21+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-20/mrp/mn/"
-">\n"
+"PO-Revision-Date: 2026-12-22 07:33+0000\n"
+"Last-Translator: Lodoikhuu <baskhuujacara@gmail.com>\n"
+"Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-20/mrp/"
+"mn/>\n"
 "Language: mn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -97,12 +97,12 @@ msgstr "# Ашиглагдсан орц"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split__num_splits
 msgid "# Splits"
-msgstr ""
+msgstr "Хуваасан тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__workorder_ready_count
 msgid "# To Do Work Orders"
-msgstr ""
+msgstr "Хийх ажлын захиалгын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__workorder_count
@@ -119,7 +119,7 @@ msgstr "# Орц нь хаана ашиглагдсан"
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "%(display_name)s"
-msgstr ""
+msgstr "%(display_name)s"
 
 #. module: mrp
 #. odoo-python
@@ -167,13 +167,13 @@ msgstr "%(qty)s %(measure)s Задлах %(order)s"
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 msgid "%(qty)s Ready To Produce"
-msgstr ""
+msgstr "%(qty)s үйлдвэрлэхэд бэлэн"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 msgid "%(qty)s To %(route)s"
-msgstr ""
+msgstr "%(route)s хийх: %(qty)s"
 
 #. module: mrp
 #. odoo-python
@@ -191,7 +191,7 @@ msgstr "%s Дэд үйлвэрлэлүүд"
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "%s Days"
-msgstr ""
+msgstr "%s хоног"
 
 #. module: mrp
 #. odoo-python
@@ -212,7 +212,7 @@ msgstr "'Үйлдвэрлэлийн товчоо - %s' % object.display_name"
 #. module: mrp
 #: model:ir.actions.report,print_report_name:mrp.action_report_mrp_packages
 msgid "'Packages - %s' % (object.name)"
-msgstr ""
+msgstr "'Баглаа - %s' % (object.name)"
 
 #. module: mrp
 #: model:ir.actions.report,print_report_name:mrp.action_report_production_order
@@ -229,19 +229,19 @@ msgstr "'Ажлын захиалга - %s' % object.name"
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
 msgid "(in"
-msgstr ""
+msgstr "("
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "+ %d days"
-msgstr ""
+msgstr "+ %d хоног"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "+ %s days"
-msgstr ""
+msgstr "+ %s хоног"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
@@ -261,7 +261,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "0 Days"
-msgstr ""
+msgstr "0 хоног"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_stock_warehouse__manufacture_steps
@@ -284,7 +284,7 @@ msgstr "18″ x 2½″ Дөрвөлжин хөл"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid "8 GB RAM"
-msgstr ""
+msgstr "8 GB RAM"
 
 #. module: mrp
 #. odoo-javascript
@@ -298,6 +298,8 @@ msgid ""
 "<i class=\"oi me-1 my-auto\" data-icon=\"schedule\" title=\"planned date "
 "start\"/>"
 msgstr ""
+"<i class=\"oi me-1 my-auto\" data-icon=\"schedule\" title=\"төлөвлөсөн эхлэх "
+"огноо\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.workcenter_line_kanban
@@ -305,6 +307,8 @@ msgid ""
 "<i class=\"oi me-1\" data-icon=\"hourglass_bottom\" title=\"time remaining\"/"
 ">"
 msgstr ""
+"<i class=\"oi me-1\" data-icon=\"hourglass_bottom\" title=\"үлдсэн "
+"хугацаа\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -312,6 +316,8 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"build\" role=\"img\" title=\"Child "
 "MO's\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"build\" role=\"img\" title=\"Дэд "
+"үйлдвэрлэлийн захиалга\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -319,6 +325,8 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"calendar_today\" role=\"img\" "
 "title=\"Deadline\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"calendar_today\" role=\"img\" "
+"title=\"Эцсийн хугацаа\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -326,6 +334,8 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"hourglass_bottom\" role=\"img\" "
 "title=\"Remaining Time\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"hourglass_bottom\" role=\"img\" "
+"title=\"Үлдсэн хугацаа\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -333,6 +343,8 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"package_2\" role=\"img\" "
 "title=\"Components Availability\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"package_2\" role=\"img\" "
+"title=\"Бүрдэл хэсгийн бэлэн байдал\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
@@ -369,6 +381,17 @@ msgid ""
 "                                        <span class=\"o_annotation "
 "o_annotation_5 o_annotation_start position-absolute\">Select Operator</span>"
 msgstr ""
+"<span class=\"o_annotation o_annotation_1 o_annotation_end position-"
+"absolute\">Цаг бүртгэл</span>\n"
+"                                        <span class=\"o_annotation "
+"o_annotation_2 o_annotation_end position-absolute\">Чанарын хяналт</span>\n"
+"                                        <span class=\"o_annotation "
+"o_annotation_3 o_annotation_start position-absolute\">Санал хүсэлт</span>\n"
+"                                        <span class=\"o_annotation "
+"o_annotation_4 o_annotation_start position-absolute\">Материал бүртгэх</span>"
+"\n"
+"                                        <span class=\"o_annotation "
+"o_annotation_5 o_annotation_start position-absolute\">Оператор сонгох</span>"
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
@@ -384,21 +407,31 @@ msgid ""
 "                    <span class=\"o_annotation o_annotation_5 "
 "o_annotation_start position-absolute\">Select Operator</span>"
 msgstr ""
+"<span class=\"o_annotation o_annotation_1 o_annotation_end position-"
+"absolute\">Цаг бүртгэл</span>\n"
+"                    <span class=\"o_annotation o_annotation_2 "
+"o_annotation_end position-absolute\">Чанарын хяналт</span>\n"
+"                    <span class=\"o_annotation o_annotation_3 "
+"o_annotation_start position-absolute\">Санал хүсэлт</span>\n"
+"                    <span class=\"o_annotation o_annotation_4 "
+"o_annotation_start position-absolute\">Материал бүртгэх</span>\n"
+"                    <span class=\"o_annotation o_annotation_5 "
+"o_annotation_start position-absolute\">Оператор сонгох</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span class=\"o_stat_text order-2\">Components</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text order-2\">Бүрдэл хэсгүүд</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span class=\"o_stat_text order-2\">Sub Assemblies</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text order-2\">Дэд угсралт</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span class=\"o_stat_text\">Add Operation</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Ажиллагаа нэмэх</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -418,7 +451,7 @@ msgstr "<span class=\"o_stat_text\">Дэд Үйлдвэрийн захиалга
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span class=\"o_stat_text\">Copy Existing Operations</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Байгаа ажиллагааг хуулах</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -444,7 +477,7 @@ msgstr "<span class=\"o_stat_text\">Үйлдвэрлэл</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Moves</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Хөдөлгөөн</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -469,7 +502,7 @@ msgstr "<span class=\"o_stat_text\">Товчоо</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Packages</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Савлагаа</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -485,7 +518,7 @@ msgstr "<span class=\"o_stat_text\">Барааны хөдөлгөөн</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "<span class=\"o_stat_text\">Productions</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Үйлдвэрлэл</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -495,7 +528,7 @@ msgstr "<span class=\"o_stat_text\">Гологдол</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Serial Numbers</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Серийн дугаар</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -520,22 +553,27 @@ msgid ""
 "the quantities of components to consume for this manufacturing order.\n"
 "                    </span>"
 msgstr ""
+"<span class=\"text-muted\">\n"
+"                        Үйлдвэрлэх тоо хэмжээг өөрчлөхөд энэ үйлдвэрлэлийн "
+"захиалгад зарцуулах бүрдэл хэсгийн тоо хэмжээ мөн өөрчлөгдөнө.\n"
+"                    </span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
 msgid "<span invisible=\"time_mode == 'manual'\"> / last </span>"
-msgstr ""
+msgstr "<span invisible=\"time_mode == 'manual'\"> / сүүлийн </span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
 msgid "<span invisible=\"time_mode == 'manual'\">work orders</span>"
-msgstr ""
+msgstr "<span invisible=\"time_mode == 'manual'\">ажлын захиалга</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid ""
 "<span name=\"to_produce\" class=\"fw-bold text-nowrap\">To Produce</span>"
 msgstr ""
+"<span name=\"to_produce\" class=\"fw-bold text-nowrap\">Үйлдвэрлэх</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -544,6 +582,9 @@ msgid ""
 "                                    Serial Numbers\n"
 "                                </span>"
 msgstr ""
+"<span>\n"
+"                                    Серийн дугаар\n"
+"                                </span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
@@ -559,7 +600,7 @@ msgstr ""
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid "<span>/</span>"
-msgstr ""
+msgstr "<span>/</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
@@ -599,12 +640,12 @@ msgstr "<span>АЖЛЫН ЗАХИАЛГУУД</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span>days</span>"
-msgstr ""
+msgstr "<span>өдөр</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Actual Duration</strong>"
-msgstr ""
+msgstr "<strong>Бодит хугацаа</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -619,7 +660,7 @@ msgstr "<strong>Тайлбар:</strong><br/>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Duration</strong>"
-msgstr ""
+msgstr "<strong>Үргэлжлэх хугацаа</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_workcenter_productivity_loss_kanban
@@ -654,12 +695,12 @@ msgstr "<strong>Бүтээгдэхүүн:</strong><br/>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Production Date:</strong><br/>"
-msgstr ""
+msgstr "<strong>Үйлдвэрлэсэн огноо:</strong><br/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Quantity Produced:</strong><br/>"
-msgstr ""
+msgstr "<strong>Үйлдвэрлэсэн тоо хэмжээ:</strong><br/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
@@ -686,7 +727,7 @@ msgstr "<strong>Эх сурвалж:</strong><br/>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Start/Stop</strong>"
-msgstr ""
+msgstr "<strong>Эхлүүлэх/Зогсоох</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
@@ -696,7 +737,7 @@ msgstr "<strong>Нэгжийн Зардал</strong>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Work Center</strong>"
-msgstr ""
+msgstr "<strong>Дамжлага</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
@@ -726,7 +767,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.model,name:mrp.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Хандалтын бүлгүүд"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_rule__action
@@ -754,7 +795,7 @@ msgstr "Идэвхтэй"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__active_workcenter_ids
 msgid "Active Workcenter"
-msgstr ""
+msgstr "Идэвхтэй дамжлага"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__activity_ids
@@ -778,7 +819,7 @@ msgstr "Ажилбарын тайлбар"
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__activity_plans_ids
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "Ажилбарын төлөвлөгөө"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__activity_state
@@ -804,13 +845,13 @@ msgstr "Хэрэгжсэн"
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_routing_workcenter__cost_mode__actual
 msgid "Actual time"
-msgstr ""
+msgstr "Бодит хугацаа"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/views/mrp_workorder_kanban/mrp_workorder_kanban_header.js:0
 msgid "Add Work Orders to planning"
-msgstr ""
+msgstr "Ажлын захиалгыг төлөвлөгөөнд нэмэх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_block_wizard_form
@@ -838,7 +879,7 @@ msgstr ""
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Add component"
-msgstr ""
+msgstr "Бүрдэл хэсэг нэмэх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -854,7 +895,7 @@ msgstr "Дамжлагын төвд пайз нэмэх"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__note
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__note
 msgid "Additional Notes"
-msgstr ""
+msgstr "Нэмэлт тэмдэглэл"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__note
@@ -863,6 +904,8 @@ msgid ""
 "Additional notes for the manufacturing order. Notes added here will also be "
 "displayed in the Shop Floor."
 msgstr ""
+"Үйлдвэрлэлийн захиалгын нэмэлт тэмдэглэл. Энд нэмсэн тэмдэглэл Үйлдвэрийн "
+"талбайд мөн харагдана."
 
 #. module: mrp
 #: model:res.groups,name:mrp.group_mrp_manager
@@ -901,6 +944,7 @@ msgid ""
 "All automatically generated manufacturing orders for this product will be of "
 "this size."
 msgstr ""
+"Энэ барааны автоматаар үүссэн бүх үйлдвэрлэлийн захиалга энэ хэмжээтэй байна."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_bom_line_bom_qty_zero
@@ -950,7 +994,7 @@ msgstr "Уг бүрэлдэхүүнээс хамаарсан шинэ цувра
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__allowed_uom_ids
 #: model:ir.model.fields,field_description:mrp.field_product_uom__allowed_uom_ids
 msgid "Allowed Uom"
-msgstr ""
+msgstr "Зөвшөөрөгдсөн хэмжих нэгж"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__reserve_visible
@@ -1014,6 +1058,8 @@ msgid ""
 "Are you sure you want to cancel these manufacturing orders?\n"
 "This action cannot be undone."
 msgstr ""
+"Эдгээр үйлдвэрлэлийн захиалгыг цуцлахдаа итгэлтэй байна уу?\n"
+"Энэ үйлдлийг буцаах боломжгүй."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -1021,6 +1067,8 @@ msgid ""
 "Are you sure you want to cancel this manufacturing order?\n"
 "This action cannot be undone."
 msgstr ""
+"Энэ үйлдвэрлэлийн захиалгыг цуцлахдаа итгэлтэй байна уу?\n"
+"Энэ үйлдлийг буцаах боломжгүй."
 
 #. module: mrp
 #. odoo-python
@@ -1030,6 +1078,9 @@ msgid ""
 "been used for this product, the change of unit of measure can not be done.If "
 "you want to change it, please archive the product and create a new one."
 msgstr ""
+"Энэ бараанд %(uom)s-ээс өөр хэмжих нэгж (жишээ нь: %(problem_uom)s) аль "
+"хэдийн ашиглагдсан тул хэмжих нэгжийг өөрчлөх боломжгүй.Өөрчлөхийг хүсвэл "
+"барааг архивлаад шинээр үүсгэнэ үү."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -1044,7 +1095,7 @@ msgstr "Серийн дугаар оноох"
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_serials
 msgid "Assign serial numbers to production order"
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалгад серийн дугаар оноох"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_attachment_count
@@ -1071,7 +1122,7 @@ msgstr "Шинж чанарын утгууд"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__auto_confirm_production
 msgid "Auto Confirm Production"
-msgstr ""
+msgstr "Үйлдвэрлэлийг автоматаар батлах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__auto_print_mrp_reception_report
@@ -1146,7 +1197,7 @@ msgstr "Бэлэн"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__available_packaging_ids
 msgid "Available Packaging"
-msgstr ""
+msgstr "Боломжит савлагаа"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__produce_delay
@@ -1270,7 +1321,7 @@ msgstr "Багцын хэмжээ"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__batch_size
 msgid "Batch Size Value"
-msgstr ""
+msgstr "Багцын хэмжээний утга"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__search_date_category__before
@@ -1450,12 +1501,12 @@ msgstr "Эрэг"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_replenishment_info__bom_ids
 msgid "Bom"
-msgstr ""
+msgstr "Орц"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse_orderpoint__bom_id_placeholder
 msgid "Bom Id Placeholder"
-msgstr ""
+msgstr "Орцын ID орлуулагч текст"
 
 #. module: mrp
 #. odoo-javascript
@@ -1527,22 +1578,22 @@ msgstr "Цуцлах"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Cancel Manufacturing Order"
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалгыг цуцлах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
 msgid "Cancel Manufacturing Orders"
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалгуудыг цуцлах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
 msgid "Cancel these Orders"
-msgstr ""
+msgstr "Эдгээр захиалгыг цуцлах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Cancel this Order"
-msgstr ""
+msgstr "Энэ захиалгыг цуцлах"
 
 #. module: mrp
 #. odoo-javascript
@@ -1569,7 +1620,7 @@ msgstr "Хүчин чадал"
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_capacity_positive_capacity
 msgid "Capacity should be a non-negative number."
-msgstr ""
+msgstr "Хүчин чадал сөрөг биш тоо байх ёстой."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__qty_reported_from_previous_wo
@@ -1623,12 +1674,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/mrp_bom_popover.xml:0
 msgid "Check BoM Overview"
-msgstr ""
+msgstr "Орц найрлагын тоймыг харах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_group__child_ids
 msgid "Child Manufacturing Orders"
-msgstr ""
+msgstr "Дэд үйлдвэрлэлийн захиалгууд"
 
 #. module: mrp
 #. odoo-python
@@ -1662,12 +1713,12 @@ msgstr "Цэвэрлэх"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Clears the selected lot/serial number"
-msgstr ""
+msgstr "Сонгосон серийн дугаарыг арилгана"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
 msgid "Close Production"
-msgstr ""
+msgstr "Үйлдвэрлэлийг хаах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__code
@@ -1688,7 +1739,7 @@ msgstr "Өнгөний индекс"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__columns
 msgid "Columns"
-msgstr ""
+msgstr "Баганууд"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_res_company
@@ -1708,7 +1759,7 @@ msgstr "Компани"
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_open_bom_lines
 msgid "Compare BoMs"
-msgstr ""
+msgstr "Орц харьцуулах"
 
 #. module: mrp
 #. odoo-javascript
@@ -1727,7 +1778,7 @@ msgstr "Бүрдэл хэсэг"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__component_count
 msgid "Component Count"
-msgstr ""
+msgstr "Бүрдэл хэсгийн тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__components_availability
@@ -1777,7 +1828,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_routing_workcenter__time_mode__auto
 msgid "Computed"
-msgstr ""
+msgstr "Тооцоолсон"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__time_computed_on
@@ -1817,11 +1868,12 @@ msgstr "Баталсан"
 msgid ""
 "Conflict: this work order overlaps with another one on the same work center"
 msgstr ""
+"Зөрчил: энэ ажлын захиалга нэг дамжлага дээрх өөр захиалгатай давхцаж байна"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
 msgid "Conflicts"
-msgstr ""
+msgstr "Зөрчилтэй"
 
 #. module: mrp
 #. odoo-javascript
@@ -1852,7 +1904,7 @@ msgstr "Ажиллагаанд хангагдсан"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid "Consumed/To Consume"
-msgstr ""
+msgstr "Зарцуулсан/Зарцуулах"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_consumption_warning
@@ -1863,12 +1915,12 @@ msgstr "Зарцуулалтын анхааруулга"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__continuous
 msgid "Continuous Production"
-msgstr ""
+msgstr "Тасралтгүй үйлдвэрлэл"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__custom_quantity
 msgid "Copies"
-msgstr ""
+msgstr "Хувь"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_bom_tree_view
@@ -1896,7 +1948,7 @@ msgstr "Бүтээгдэхүүний өртгийн задаргаа"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__cost_mode
 msgid "Cost Mode"
-msgstr ""
+msgstr "Өртгийн горим"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_byproduct__cost_share
@@ -1907,7 +1959,7 @@ msgstr "Өртөг хуваарилах (%)"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__cost_mode
 msgid "Cost based on"
-msgstr ""
+msgstr "Өртгийн суурь"
 
 #. module: mrp
 #. odoo-javascript
@@ -1947,17 +1999,17 @@ msgstr "Холбоотой нөхөн баримтын тоо"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__backorder_count
 msgid "Count of linked backorders"
-msgstr ""
+msgstr "Холбоотой нөхөн баримтын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__serial_numbers_count
 msgid "Count of serial numbers"
-msgstr ""
+msgstr "Серийн дугаарын тоо"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
 msgid "Create Backorder"
-msgstr ""
+msgstr "Нөхөн баримт үүсгэх"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__use_create_components_lots
@@ -1992,6 +2044,9 @@ msgid ""
 "Create and confirm Manufacturing Orders this many days in advance, to have "
 "enough time to replenish components or manufacture semi-finished products."
 msgstr ""
+"Бүрдэл хэсгийг нөхөн дүүргэх эсвэл хагас боловсруулсан бүтээгдэхүүн "
+"үйлдвэрлэх хугацаатай байхын тулд үйлдвэрлэлийн захиалгыг ийм хоногийн өмнө "
+"үүсгэж батална."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -2064,12 +2119,12 @@ msgstr "Үүсгэсэн огноо"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Creates a new lot number"
-msgstr ""
+msgstr "Шинэ цувралын дугаар үүсгэнэ"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Creates new serial numbers"
-msgstr ""
+msgstr "Шинэ серийн дугаар үүсгэнэ"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__currency_id
@@ -2111,12 +2166,12 @@ msgstr "Тусгай тайлбар"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__allow_operation_dependencies
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__allow_operation_dependencies
 msgid "Custom Operation Dependencies"
-msgstr ""
+msgstr "Ажиллагааны тусгай хамаарал"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__time_cycle
 msgid "Cycles"
-msgstr ""
+msgstr "Мөчлөгүүд"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.oee_search_view
@@ -2133,7 +2188,7 @@ msgstr "Огноон ангилал"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Date at which you finished production."
-msgstr ""
+msgstr "Үйлдвэрлэлийг дуусгасан огноо."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -2143,6 +2198,10 @@ msgid ""
 "deadline.                                           Orange if the scheduled "
 "date is in the past."
 msgstr ""
+"Эхлэхээр төлөвлөсөн огноо.                                           "
+"Төлөвлөсөн дуусах огноо үйлдвэрлэлийн захиалгын эцсийн хугацаанаас хойш "
+"таамаглагдсан бол улаан.                                           "
+"Төлөвлөсөн огноо өнгөрсөн бол улбар шар."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
@@ -2183,13 +2242,13 @@ msgstr "Орц нийлүүлэхэд шаардагдах хоног"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__days_to_prepare_mo
 msgid "Days to prepare"
-msgstr ""
+msgstr "Бэлтгэх хоног"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/mrp_bom_popover.xml:0
 msgid "Days to prepare estimation for"
-msgstr ""
+msgstr "Бэлтгэх хоногийн тооцоо:"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__date_deadline
@@ -2200,12 +2259,12 @@ msgstr "Эцсийн хугацаа"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Deadline by Week"
-msgstr ""
+msgstr "Эцсийн хугацаа долоо хоногоор"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__decoration_dates
 msgid "Decoration Dates"
-msgstr ""
+msgstr "Өнгө ялгах огноо"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
@@ -2219,6 +2278,9 @@ msgid ""
 "If you are in the computed duration mode, enter an estimate since there "
 "aren't any work orders yet."
 msgstr ""
+"Ажиллагааны үндсэн хугацаа. Суурь нэгж нь минут.\n"
+"Тооцоолсон хугацааны горимд байгаа бол ажлын захиалга хараахан байхгүй тул "
+"ойролцоо хугацаа оруулна уу."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.product_template_action
@@ -2235,21 +2297,23 @@ msgid ""
 "Define the working schedule of the resource. Assign a flexible calendar for "
 "fully flexible working hours."
 msgstr ""
+"Нөөцийн ажлын хуваарийг тодорхойлно. Бүрэн уян хатан ажлын цагт уян хатан "
+"хуанли оноо."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__delay_alert_date
 msgid "Delay Alert Date"
-msgstr ""
+msgstr "Хоцрогдлын сэрэмжлүүлгийн огноо"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Delayed Productions"
-msgstr ""
+msgstr "Хоцорсон үйлдвэрлэл"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
 msgid "Delegate part of the production process to subcontractors"
-msgstr ""
+msgstr "Үйлдвэрлэлийн үйл явцын зарим хэсгийг туслан гүйцэтгэгчид шилжүүлэх"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__delivery_count
@@ -2259,7 +2323,7 @@ msgstr "Хүргэлтийн захиалгууд"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Demand"
-msgstr ""
+msgstr "Хэрэгцээ"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__note
@@ -2281,7 +2345,7 @@ msgstr "Хүрэх байрлал"
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_detailed_operations
 msgid "Detailed Operations"
-msgstr ""
+msgstr "Ажиллагааны дэлгэрэнгүй"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -2297,6 +2361,10 @@ msgid ""
 "- Based on Theoretical time: the cost will be calculated based on estimated "
 "time and costs."
 msgstr ""
+"Odoo ажиллагааны өртгийг хэрхэн тооцохыг тодорхойлно:\n"
+"- Бодит хугацаанд суурилсан: бүртгэсэн хугацаа болон ажилтны бодит зардалд "
+"үндэслэн тооцно.\n"
+"- Онолын хугацаанд суурилсан: таамагласан хугацаа, зардалд үндэслэн тооцно."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__unbuild_id
@@ -2314,7 +2382,7 @@ msgstr "Үл хэрэгсэх"
 #: code:addons/mrp/static/src/components/bom_overview_display_filter/mrp_bom_overview_display_filter.xml:0
 #: code:addons/mrp/static/src/components/wo_list_view_dropdown/wo_list_view_dropdown.js:0
 msgid "Display"
-msgstr ""
+msgstr "Харагдац"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_change_production_qty__display_name
@@ -2377,17 +2445,17 @@ msgstr "Дэлгэрэнгүй нэр"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_lot_ids
 msgid "Display the serial number shortcut on the moves"
-msgstr ""
+msgstr "Хөдөлгөөн дээр серийн дугаарын товчлолыг харуулах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Displays the consumed Lot/Serial Numbers."
-msgstr ""
+msgstr "Зарцуулсан цувралын/серийн дугаарыг харуулна."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Displays the produced Lot/Serial Numbers."
-msgstr ""
+msgstr "Үйлдвэрлэсэн цувралын/серийн дугаарыг харуулна."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
@@ -2436,7 +2504,7 @@ msgstr "Шургуулганы хар хавтас"
 #. module: mrp
 #: model_terms:product.template,description:mrp.product_product_drawer_drawer_product_template
 msgid "Drawer on casters for great usability."
-msgstr ""
+msgstr "Хэрэглэхэд тун хялбар, дугуйтай шургуулга."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_productivity__duration
@@ -2472,21 +2540,23 @@ msgid ""
 "Each operation can have multiple steps (scan products, view instructions) or "
 "even quality checks."
 msgstr ""
+"Ажиллагаа бүр олон алхамтай (бараа уншуулах, заавар харах), чанарын "
+"шалгалттай ч байж болно."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Edit Serial Numbers"
-msgstr ""
+msgstr "Серийн дугаар засах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Edit generated serial numbers"
-msgstr ""
+msgstr "Үүсгэсэн серийн дугаарыг засах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse_orderpoint__effective_bom_id
 msgid "Effective Bill of Materials"
-msgstr ""
+msgstr "Хүчин төгөлдөр орц"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_productivity__loss_type
@@ -2504,6 +2574,7 @@ msgid ""
 "Either the Bill of Materials set directly or the one computed to be used by "
 "this replenishment"
 msgstr ""
+"Шууд тохируулсан орц эсвэл энэ нөхөн дүүргэлтэд ашиглахаар тооцоолсон орц"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__date_finished
@@ -2520,25 +2591,25 @@ msgstr "Дуусах огноо"
 #. module: mrp
 #: model:mrp.workcenter.productivity.loss,name:mrp.block_reason1
 msgid "Equipment Failure"
-msgstr ""
+msgstr "Тоног төхөөрөмжийн эвдрэл"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_workorder__cost_mode__estimated
 msgid "Estimated"
-msgstr ""
+msgstr "Таамагласан"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 msgid "Estimated %(date)s %(workcenter_name)s"
-msgstr ""
+msgstr "Таамагласан %(date)s %(workcenter_name)s"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 #: code:addons/mrp/report/mrp_report_mo_overview.py:0
 msgid "Estimated %s"
-msgstr ""
+msgstr "Таамагласан %s"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
@@ -2554,7 +2625,7 @@ msgstr "Саатал:"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Exp %s"
-msgstr ""
+msgstr "Дуус %s"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__components_availability_state__expected
@@ -2584,19 +2655,19 @@ msgstr "Таамагласан Үргэлжлэх хугацаа"
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "Exploded BoM Lines"
-msgstr ""
+msgstr "Задалсан орцын мөрүүд"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__extra_html
 msgid "Extra Content"
-msgstr ""
+msgstr "Нэмэлт агуулга"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_list
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_pivot
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_search
 msgid "Final Product"
-msgstr ""
+msgstr "Эцсийн бүтээгдэхүүн"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__move_finished_ids
@@ -2621,7 +2692,7 @@ msgstr "Бэлэн бүтээгдэхүүний шошго (ZPL)"
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_finished_product_label_layout
 msgid "Finished Product Label Layout"
-msgstr ""
+msgstr "Бэлэн бүтээгдэхүүний шошгоны загвар"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__move_finished_ids
@@ -2698,6 +2769,14 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
+"Таамагласан тоо хэмжээ (Гарт байгаа тоо - Гарах + Ирэх - Хасах тоо гэж "
+"тооцоолно)\n"
+"Нэг агуулахын байрлалын хүрээнд энэ байрлал эсвэл түүний дэд байрлалуудад "
+"хадгалагдсан барааг багтаана.\n"
+"Нэг агуулахын хүрээнд энэ агуулахын нөөцийн байрлал эсвэл түүний дэд "
+"байрлалуудад хадгалагдсан барааг багтаана.\n"
+"Бусад тохиолдолд 'дотоод' төрлийн аливаа нөөцийн байрлалд хадгалагдсан "
+"барааг багтаана."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
@@ -2712,12 +2791,12 @@ msgstr "Таамагласан хүндрэл"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__forecasted_location_id
 msgid "Forecasted Location"
-msgstr ""
+msgstr "Таамаглалын байрлал"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__print_format
 msgid "Format"
-msgstr ""
+msgstr "Формат"
 
 #. module: mrp
 #. odoo-javascript
@@ -2767,7 +2846,7 @@ msgstr "Үүсгэх"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Generate Lot Number"
-msgstr ""
+msgstr "Цувралын дугаар үүсгэх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -2812,7 +2891,7 @@ msgstr "Харуулах үед эрэмбийн дарааллыг өгдөг."
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Hardware"
-msgstr ""
+msgstr "Техник хангамж"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__is_produced
@@ -2842,12 +2921,12 @@ msgstr "Маршрутын мөртэй эсэх"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__has_conflicts
 msgid "Has conflicts"
-msgstr ""
+msgstr "Зөрчилтэй эсэх"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__has_planning_issues
 msgid "Has planning issues"
-msgstr ""
+msgstr "Төлөвлөлтийн асуудалтай эсэх"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__costs_hour
@@ -2949,6 +3028,8 @@ msgid ""
 "If active, registering production on a work order will automatically unblock "
 "the next work order if it is blocked."
 msgstr ""
+"Идэвхжүүлбэл ажлын захиалга дээр үйлдвэрлэл бүртгэхэд түгжигдсэн дараагийн "
+"ажлын захиалгын түгжээ автоматаар тайлагдана."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__message_needaction
@@ -3103,7 +3184,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__product_default_code
 msgid "Internal Reference"
-msgstr ""
+msgstr "Дотоод сурвалж"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_moves
@@ -3113,7 +3194,7 @@ msgstr "Бараа материалын Хөдөлгөөн"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_route
 msgid "Inventory Route"
-msgstr ""
+msgstr "Агуулахын дамжлага"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__move_line_ids
@@ -3125,7 +3206,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__invisible
 msgid "Invisible"
-msgstr ""
+msgstr "Үл харагдах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__is_delayed
@@ -3135,7 +3216,7 @@ msgstr "Саатсан эсэх"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__is_due_today
 msgid "Is Due Today"
-msgstr ""
+msgstr "Өнөөдөр дуусах ёстой эсэх"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_is_follower
@@ -3161,7 +3242,7 @@ msgstr "Түгжигдсэн"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__is_planned
 msgid "Is Planned"
-msgstr ""
+msgstr "Төлөвлөсөн эсэх"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_productivity_loss__manual
@@ -3199,12 +3280,12 @@ msgstr "Үйлдлүүд нь төлөвлөгдсөн байна"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__json_popover
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__json_popover
 msgid "JSON data for the popover widget"
-msgstr ""
+msgstr "Popover виджетийн JSON өгөгдөл"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "John Doe"
-msgstr ""
+msgstr "Бат Болд"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__kanban_dashboard_graph
@@ -3221,27 +3302,27 @@ msgstr "Бүрдэл"
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_print_labels
 msgid "Labels"
-msgstr ""
+msgstr "Шошгууд"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
 msgid "Laptop"
-msgstr ""
+msgstr "Зөөврийн компьютер"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "Laptop Model X"
-msgstr ""
+msgstr "Зөөврийн компьютер, загвар X"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
 msgid "Laptop model X"
-msgstr ""
+msgstr "Зөөврийн компьютер, загвар X"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "Laptop with 16GB RAM"
-msgstr ""
+msgstr "16GB RAM-тай зөөврийн компьютер"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_change_production_qty__write_uid
@@ -3304,7 +3385,7 @@ msgstr "Сүүлд зассан огноо"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__last_working_user_id
 msgid "Last user that worked on this work order."
-msgstr ""
+msgstr "Энэ ажлын захиалга дээр хамгийн сүүлд ажилласан хэрэглэгч."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__components_availability_state__late
@@ -3324,12 +3405,12 @@ msgstr "Хоцорсон ажилбар"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Late Availability"
-msgstr ""
+msgstr "Бэлэн байдал нь хоцорсон"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Late MO or Late delivery of components"
-msgstr ""
+msgstr "Хоцорсон үйлдвэрлэл эсвэл бүрдэл хэсгийн хоцорсон хүргэлт"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__components_availability
@@ -3337,11 +3418,13 @@ msgid ""
 "Latest component availability status for this MO. If green, then the MO's "
 "readiness status is ready, as per BOM configuration."
 msgstr ""
+"Энэ үйлдвэрлэлийн захиалгын бүрдэл хэсгийн бэлэн байдлын сүүлийн төлөв. "
+"Ногоон бол орцын тохиргооны дагуу үйлдвэрлэхэд бэлэн гэсэн үг."
 
 #. module: mrp
 #: model_terms:product.template,description:mrp.product_product_wood_ply_product_template
 msgid "Layers that are stick together to assemble wood panels."
-msgstr ""
+msgstr "Модон хавтан угсрахад хооронд нь наадаг давхаргууд."
 
 #. module: mrp
 #. odoo-javascript
@@ -3360,17 +3443,17 @@ msgstr "Чөлөө"
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_consumption_warning_line
 msgid "Line of issue consumption"
-msgstr ""
+msgstr "Зарцуулалтын асуудлын мөр"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_product_uom
 msgid "Link between products and their UoMs"
-msgstr ""
+msgstr "Бараа ба хэмжих нэгжийн холбоос"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "List view of detailed operations"
-msgstr ""
+msgstr "Ажиллагааны дэлгэрэнгүй жагсаалт харагдац"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warn_insufficient_qty_unbuild__location_id
@@ -3380,7 +3463,7 @@ msgstr "Байрлал"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__forecasted_location_id
 msgid "Location used in the computation of the forecast."
-msgstr ""
+msgstr "Таамаглал тооцоолоход ашиглах байрлал."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_unbuild__location_id
@@ -3420,12 +3503,12 @@ msgstr "Алдагдлын Шалтгаан"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Lot/SN Label"
-msgstr ""
+msgstr "Цувралын/серийн дугаарын шошго"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__done_mrp_lot_label_to_print
 msgid "Lot/SN Label to Print"
-msgstr ""
+msgstr "Хэвлэх цувралын/серийн дугаарын шошго"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
@@ -3458,32 +3541,32 @@ msgstr "Серийн дугаарууд"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__mrp_production_backorder_id
 msgid "MO Backorder"
-msgstr ""
+msgstr "Үйлдвэрлэлийн нөхөн баримт"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
 msgid "MO Cost"
-msgstr ""
+msgstr "Үйлдвэрлэлийн өртөг"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
 msgid "MO Costs"
-msgstr ""
+msgstr "Үйлдвэрлэлийн өртөг"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "MO Generated by %s"
-msgstr ""
+msgstr "%s-с үүссэн үйлдвэрлэлийн захиалга"
 
 #. module: mrp
 #: model:ir.actions.client,name:mrp.action_report_mo_overview
 #: model:ir.actions.report,name:mrp.action_report_mrp_mo_overview
 msgid "MO Overview"
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалгын тойм"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_report_mrp_report_mo_overview
@@ -3493,28 +3576,28 @@ msgstr "Үйлдвэрийн захиалгын товчоо тайлан"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "MO Pending"
-msgstr ""
+msgstr "Хүлээгдэж буй үйлдвэрлэл"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__reservation_state
 msgid "MO Readiness"
-msgstr ""
+msgstr "Үйлдвэрлэлийн бэлэн байдал"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "MO Ready"
-msgstr ""
+msgstr "Бэлэн үйлдвэрлэл"
 
 #. module: mrp
 #: model:mail.message.subtype,name:mrp.mt_mo_state
 msgid "MO State"
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалгын төлөв"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/mrp_boolean_icon_field.js:0
 msgid "MRP Boolean Icon"
-msgstr ""
+msgstr "MRP boolean дүрс"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__group_mrp_routings
@@ -3524,7 +3607,7 @@ msgstr "Үйлдвэрлэл ажлын захиалгууд"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "MRP-001"
-msgstr ""
+msgstr "MRP-001"
 
 #. module: mrp
 #: model:res.groups,name:mrp.group_mrp_routings
@@ -3535,7 +3618,7 @@ msgstr "Ажлын Захиалгын Ажиллагааг Удирдах"
 #: model:res.groups,comment:mrp.group_mrp_manager
 msgid ""
 "Manage the manufacturing processes and generate reports on those processes."
-msgstr ""
+msgstr "Үйлдвэрлэлийн үйл явцыг удирдаж, тэдгээрийн тайланг гаргах."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__time_cycle_manual
@@ -3564,7 +3647,7 @@ msgstr "Үйлдвэрлэх(алхам 1)"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__manufacture_mto_pull_id
 msgid "Manufacture MTO Rule"
-msgstr ""
+msgstr "Үйлдвэрлэх MTO дүрэм"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__manufacture_pull_id
@@ -3617,7 +3700,7 @@ msgstr "Үйлдвэрлэл"
 #. odoo-javascript
 #: code:addons/mrp/static/src/mrp_forecasted/forecasted_buttons.xml:0
 msgid "Manufacturing Forecast"
-msgstr ""
+msgstr "Үйлдвэрлэлийн таамаг"
 
 #. module: mrp
 #. odoo-python
@@ -3670,7 +3753,7 @@ msgstr "Үйлдвэрлэлийн захиалгууд"
 #. module: mrp
 #: model:ir.module.module,summary:base.module_mrp
 msgid "Manufacturing Orders & BOMs"
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалга & орц"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
@@ -3697,6 +3780,11 @@ msgid ""
 "                In the Shop Floor application, you can choose the work "
 "centers you want to manage at your work station."
 msgstr ""
+"Үйлдвэрлэлийн ажиллагаа дамжлага дээр хийгдэнэ. Дамжлага нь ажилчид\n"
+"                болон/эсвэл машиныг төлөөлж болно. Өртөг тооцох, хуваарь "
+"гаргах, хүчин чадал төлөвлөх зэрэгт ашиглана.\n"
+"                Үйлдвэрийн талбай аппликейшнд ажлын байрандаа удирдах "
+"дамжлагаа сонгож болно."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_workcenter_kanban_action
@@ -3708,6 +3796,12 @@ msgid ""
 "centers you want to manage at your work station.\n"
 "                They can be defined via the configuration menu."
 msgstr ""
+"Үйлдвэрлэлийн ажиллагаа дамжлага дээр хийгдэнэ. Дамжлага нь ажилчид\n"
+"                болон/эсвэл машиныг төлөөлж болно. Өртөг тооцох, хуваарь "
+"гаргах, хүчин чадал төлөвлөх зэрэгт ашиглана.\n"
+"                Үйлдвэрийн талбай аппликейшнд ажлын байрандаа удирдах "
+"дамжлагаа сонгож болно.\n"
+"                Дамжлагыг тохиргооны цэснээс тодорхойлно."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__reservation_state
@@ -3735,7 +3829,7 @@ msgstr "Үйлдвэрлэл"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
 msgid "Marc Demo"
-msgstr ""
+msgstr "Marc Demo"
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_mark_as_done_workorders
@@ -3760,12 +3854,12 @@ msgstr "Түүхий эдийн нөөц хүрэлцээ"
 #: model:ir.model.fields,help:mrp.field_mrp_unbuild__activity_type_icon
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols дүрс, ж.нь. checklist"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split__max_batch_size
 msgid "Max Batch Size"
-msgstr ""
+msgstr "Багцын дээд хэмжээ"
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_production_order_merge
@@ -3812,20 +3906,20 @@ msgstr "Бусад"
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/mrp_bom_popover.xml:0
 msgid "Missing route info for components."
-msgstr ""
+msgstr "Бүрдэл хэсгийн маршрутын мэдээлэл дутуу байна."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__move_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__move_ids
 msgid "Move"
-msgstr ""
+msgstr "Хөдөлгөөн"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_move.py:0
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__move_byproduct_ids
 msgid "Move Byproduct"
-msgstr ""
+msgstr "Дайвар бүтээгдэхүүний хөдөлгөөн"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__move_line_ids
@@ -3835,23 +3929,23 @@ msgstr "Хөтлөх Хөдөлгөөн"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__mrp_consumption_warning_line_ids
 msgid "Mrp Consumption Warning Line"
-msgstr ""
+msgstr "Үйлдвэрлэлийн зарцуулалтын анхааруулгын мөр"
 
 #. module: mrp
 #: model:ir.actions.client,name:mrp.action_mrp_display
 msgid "Mrp Display"
-msgstr ""
+msgstr "Үйлдвэрлэлийн дэлгэц"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__mrp_production_ids
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__mrp_production_ids
 msgid "Mrp Production"
-msgstr ""
+msgstr "Үйлдвэрлэл"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__mrp_production_count
 msgid "Mrp Production Count"
-msgstr ""
+msgstr "Үйлдвэрлэлийн тоо"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_unbuild_search_view
@@ -3870,7 +3964,7 @@ msgstr "Миний ажилбарын эцсийн огноо"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "My MOs"
-msgstr ""
+msgstr "Миний үйлдвэрлэлийн захиалга"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_group__name
@@ -3880,7 +3974,7 @@ msgstr "Нэр"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__never_product_template_attribute_value_ids
 msgid "Never attribute values"
-msgstr ""
+msgstr "Хэзээ ч үүсгэхгүй шинж чанарын утгууд"
 
 #. module: mrp
 #. odoo-python
@@ -3893,7 +3987,7 @@ msgstr "Шинэ"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "New BoM from %(mo_name)s"
-msgstr ""
+msgstr "%(mo_name)s-с шинэ орц"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
@@ -3936,19 +4030,19 @@ msgstr "Дараагийн ажилбарын төрөл"
 #. module: mrp
 #: model:res.groups.privilege,placeholder:mrp.res_groups_privilege_manufacturing
 msgid "No"
-msgstr ""
+msgstr "Үгүй"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "No BoM Found"
-msgstr ""
+msgstr "Орц олдсонгүй"
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "No Operations Yet !"
-msgstr ""
+msgstr "Ажиллагаа хараахан алга !"
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_bom_form_action
@@ -3960,7 +4054,7 @@ msgstr "Одоогоор ямар нэг орцын бүртгэл алга. Ш�
 #: code:addons/mrp/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
 msgid "No data available."
-msgstr ""
+msgstr "Мэдээлэл алга."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.action_mrp_routing_time
@@ -3971,7 +4065,7 @@ msgstr "Одоогоор мэдээлэл алга!"
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_production_action
 msgid "No manufacturing order found. Let's create one."
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалга олдсонгүй. Шинээр үүсгэцгээе."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.product_template_action
@@ -3981,7 +4075,7 @@ msgstr "Барааны бүртгэл алга. Шинийг үүсгээрэй!
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_workcenter_productivity_report_blocked
 msgid "No productivity loss for this equipment"
-msgstr ""
+msgstr "Энэ тоног төхөөрөмжид бүтээмжийн алдагдал алга"
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_unbuild
@@ -3992,7 +4086,7 @@ msgstr "Буцаан задлалтын захиалга олдсонгүй"
 #. odoo-python
 #: code:addons/mrp/wizard/mrp_production_serial_numbers.py:0
 msgid "No valid serial numbers provided."
-msgstr ""
+msgstr "Зөв серийн дугаар оруулаагүй байна."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.action_mrp_workorder_production
@@ -4031,18 +4125,18 @@ msgstr "Нөөцгүй"
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/mrp_bom_popover.xml:0
 msgid "Not Available:"
-msgstr ""
+msgstr "Боломжгүй:"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_mo_overview.py:0
 msgid "Not Ready"
-msgstr ""
+msgstr "Бэлэн биш"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Note that another version of this BOM is available."
-msgstr ""
+msgstr "Энэ орцын өөр хувилбар байгааг анхаарна уу."
 
 #. module: mrp
 #. odoo-python
@@ -4080,27 +4174,27 @@ msgstr "Үйлдлийн тоо"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_in_progress
 msgid "Number of Manufacturing Orders In Progress"
-msgstr ""
+msgstr "Явагдаж буй үйлдвэрлэлийн захиалгын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_late
 msgid "Number of Manufacturing Orders Late"
-msgstr ""
+msgstr "Хоцорсон үйлдвэрлэлийн захиалгын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_to_close
 msgid "Number of Manufacturing Orders To Close"
-msgstr ""
+msgstr "Хаах үйлдвэрлэлийн захиалгын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_waiting
 msgid "Number of Manufacturing Orders Waiting"
-msgstr ""
+msgstr "Хүлээгдэж буй үйлдвэрлэлийн захиалгын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_todo
 msgid "Number of Manufacturing Orders to Process"
-msgstr ""
+msgstr "Боловсруулах үйлдвэрлэлийн захиалгын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_serials__lot_quantity
@@ -4115,12 +4209,12 @@ msgstr "Буцаан задлалтын баримтын тоо"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_all_child_count
 msgid "Number of all generated MO"
-msgstr ""
+msgstr "Үүсгэсэн бүх үйлдвэрлэлийн захиалгын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_all_child_done_count
 msgid "Number of done all generated MO"
-msgstr ""
+msgstr "Үүсгэснээс дууссан үйлдвэрлэлийн захиалгын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_has_error_counter
@@ -4135,7 +4229,7 @@ msgstr "Алдааны тоо"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_child_count
 msgid "Number of generated MO"
-msgstr ""
+msgstr "Үүсгэсэн үйлдвэрлэлийн захиалгын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__message_needaction_counter
@@ -4163,11 +4257,13 @@ msgid ""
 "Number of pieces that can be produced in parallel for this product or for "
 "all, depending on the unit."
 msgstr ""
+"Нэгжээс хамааран энэ бараанд эсвэл бүх бараанд зэрэг үйлдвэрлэх боломжтой "
+"ширхгийн тоо."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_source_count
 msgid "Number of source MO"
-msgstr ""
+msgstr "Эх үйлдвэрлэлийн захиалгын тоо"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
@@ -4258,6 +4354,75 @@ msgid ""
 "manufacturing operations.\n"
 "\n"
 msgstr ""
+"Odoo Үйлдвэрлэлийн нөөцийн төлөвлөлт\n"
+"------------------------------------\n"
+"\n"
+"Odoo <a href=\"https://www.odoo.com/app/manufacturing\">Нээлттэй эхийн MRP</"
+"a>\n"
+"аппликейшнаар орцоо удирдаж, үйлдвэрлэлийн захиалга төлөвлөж, ажлын захиалга "
+"хянаарай.\n"
+"\n"
+"Угсралт, үйлдвэрлэлийн бүх ажиллагаагаа Odoo-оор удирдаарай. Үйлдвэрлэлийн\n"
+"болон ажлын захиалгын хуваарийг автоматаар гаргана. Санал болгосон "
+"төлөвлөгөөг\n"
+"ухаалаг канбан, гант харагдацаар хянана. Нарийвчилсан шинжилгээгээр нөөцийн\n"
+"хүчин чадал, агуулахын байрлалын саад бэрхшээлийг илрүүлнэ.\n"
+"\n"
+"Үйлдвэрлэлийн захиалгыг үр дүнтэй хуваарилах\n"
+"-----------------------------------------\n"
+"\n"
+"Татан авалтын дүрэм, таамагласан тоо хэмжээ, хамааралт хэрэгцээнд (өөр эд "
+"анги\n"
+"зарцуулж буйгаас үүдэлтэй эд ангийн хэрэгцээ) үндэслэн үйлдвэрлэлийн болон "
+"ажлын\n"
+"захиалгын хуваарь автоматаар гарна.\n"
+"\n"
+"Уян хатан үндсэн өгөгдөл тодорхойлох\n"
+"---------------------------\n"
+"\n"
+"Олон түвшний орц, нэмэлт маршрут, хувилбарын өөрчлөлт, хийсвэр орц үүсгэх\n"
+"уян хатан боломжтой. Орцыг иж бүрдэл эсвэл үйлдвэрлэлийн захиалгад ашиглаж\n"
+"болно.\n"
+"\n"
+"Бүх ажиллагаанд уян хатан байдал\n"
+"---------------------------------\n"
+"\n"
+"Санал болгосон бүх ажиллагааг явцын аль ч түвшинд гараар засна. Odoo-той "
+"бол\n"
+"та хатуу системд баригдахгүй.\n"
+"\n"
+"Ажлын захиалгын хуваарь\n"
+"--------------------\n"
+"\n"
+"Нөөцийн хүчин чадлыг шалгаж, саад бэрхшээлийг арилгана. Маршрут тодорхойлж,\n"
+"нөөцийнхөө ажлын цаг, хүчин чадлыг төлөвлөнө. Нөөцийн хэрэгцээ, саад\n"
+"бэрхшээлийг хурдан тодорхойлж, үйлдвэрлэл хүргэлтийн хуваарьтайгаа нийцэх\n"
+"нөхцөлийг хангана.\n"
+"\n"
+"\n"
+"Бүтээмжтэй хэрэглэгчийн интерфейс\n"
+"---------------------------\n"
+"\n"
+"Үйлдвэрлэлийн болон ажлын захиалгыг хүссэнээрээ зохион байгуулна. Дараагийн\n"
+"захиалгуудыг жагсаалтаас боловсруулж, хуанлиас хянаж, санал болгосон "
+"хуваарийг\n"
+"гант харагдацаас засна.\n"
+"\n"
+"\n"
+"Агуулах & үйлдвэрлэлийн шинжилгээ\n"
+"-----------------------------------\n"
+"\n"
+"Хувиргах үйл явц урагшлах тусам үйлдвэрлэлийн үйл ажиллагааны түвшнээс\n"
+"хамаарах нөөцийн үнэ цэнийн өөрчлөлтийг хянана.\n"
+"\n"
+"Үйл ажиллагаатай бүрэн уялдсан\n"
+"--------------------------------\n"
+"\n"
+"Борлуулалт, худалдан авалтын аппликейшнтэй бүрэн уялдсанаар үйлдвэрлэлийн\n"
+"нөөцийн төлөвлөлт нарийн болно. Санхүүгийн уялдаа нь бодит цагийн үнэлгээ,\n"
+"үйлдвэрлэлийн ажиллагааны зардал, орлогын илүү дэлгэрэнгүй тайлан гаргах\n"
+"боломж олгоно.\n"
+"\n"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
@@ -4288,12 +4453,15 @@ msgstr "Гарт байгаа"
 msgid ""
 "Only manufacturing orders in either a draft or confirmed state can be merged"
 msgstr ""
+"Зөвхөн ноорог эсвэл баталсан төлөвтэй үйлдвэрлэлийн захиалгыг нэгтгэх "
+"боломжтой"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Only manufacturing orders with a Bill of Materials can be %s."
 msgstr ""
+"Зөвхөн орцтой үйлдвэрлэлийн захиалгад дараах үйлдлийг хийх боломжтой: %s."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
@@ -4324,7 +4492,7 @@ msgstr "Ажиллагааны төрөл"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
 msgid "Operation..."
-msgstr ""
+msgstr "Ажиллагаа..."
 
 #. module: mrp
 #. odoo-javascript
@@ -4354,32 +4522,32 @@ msgstr "Үйл ажиллагаа"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__operation_count
 msgid "Operations Count"
-msgstr ""
+msgstr "Ажиллагааны тоо"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "Operations Done"
-msgstr ""
+msgstr "Ажиллагаа дууссан"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "Operations Planned"
-msgstr ""
+msgstr "Ажиллагаа төлөвлөгдсөн"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_filter
 msgid "Operations Search Filters"
-msgstr ""
+msgstr "Ажиллагаа хайх шүүлтүүр"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_routing_workcenter__needed_by_operation_ids
 msgid "Operations that cannot start before this operation is completed."
-msgstr ""
+msgstr "Энэ ажиллагаа дуусахаас өмнө эхлэх боломжгүй ажиллагаанууд."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_routing_workcenter__blocked_by_operation_ids
 msgid "Operations that need to be completed before this operation can start."
-msgstr ""
+msgstr "Энэ ажиллагаа эхлэхээс өмнө дуусах шаардлагатай ажиллагаанууд."
 
 #. module: mrp
 #. odoo-python
@@ -4405,12 +4573,12 @@ msgstr "Үйлдвэрлэлийн Эх Тоо хэмжээ"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__is_outdated_bom
 msgid "Outdated BoM"
-msgstr ""
+msgstr "Хуучирсан орц"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__oee_target
 msgid "Overall Effective Efficiency Target in percentage"
-msgstr ""
+msgstr "Ашигт ажиллагааны нийт үр ашгийн зорилт, хувиар"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.mrp_workcenter_productivity_report
@@ -4428,32 +4596,32 @@ msgstr "Төхөөрөмжийн Нийт Ашиглалт, сүүлийн са�
 #: model_terms:ir.actions.act_window,help:mrp.mrp_workcenter_productivity_report
 #: model_terms:ir.actions.act_window,help:mrp.mrp_workcenter_productivity_report_oee
 msgid "Overall Equipment Effectiveness: no working or blocked time"
-msgstr ""
+msgstr "Тоног төхөөрөмжийн нийт үр ашиг: ажилласан болон хоригдсон хугацаа алга"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_package
 msgid "Package"
-msgstr ""
+msgstr "Савлагаа"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Package Content"
-msgstr ""
+msgstr "Савлагааны агуулга"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__package_history_ids
 msgid "Package History"
-msgstr ""
+msgstr "Савлагааны түүх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Package Label"
-msgstr ""
+msgstr "Савлагааны шошго"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "Package barcode"
-msgstr ""
+msgstr "Савлагааны зураасан код"
 
 #. module: mrp
 #. odoo-python
@@ -4461,17 +4629,17 @@ msgstr ""
 #: model:ir.actions.report,name:mrp.action_report_mrp_packages
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Packages"
-msgstr ""
+msgstr "Савлагаа"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__packages_count
 msgid "Packages Count"
-msgstr ""
+msgstr "Савлагааны тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__packaging_id
 msgid "Packaging"
-msgstr ""
+msgstr "Савлагаа"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__bom_id
@@ -4481,12 +4649,12 @@ msgstr "Эцэг Орц"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_group__parent_ids
 msgid "Parent Manufacturing Orders"
-msgstr ""
+msgstr "Толгой үйлдвэрлэлийн захиалгууд"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__parent_product_tmpl_id
 msgid "Parent Product Template"
-msgstr ""
+msgstr "Эцэг барааны загвар"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__mrp_consumption_warning_id
@@ -4520,44 +4688,44 @@ msgstr "Сүүлийн сарын гүйцэтгэл"
 #. odoo-python
 #: code:addons/mrp/models/stock_warehouse.py:0
 msgid "Pick Components"
-msgstr ""
+msgstr "Бүрдэл хэсэг бэлтгэх"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_warehouse.py:0
 msgid "Pick components and then manufacture"
-msgstr ""
+msgstr "Бүрдэл хэсгийг бэлтгээд үйлдвэрлэх"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__stock_warehouse__manufacture_steps__pbm
 msgid "Pick components then manufacture (2 steps)"
-msgstr ""
+msgstr "Бүрдэл хэсгийг бэлтгээд үйлдвэрлэх (2 алхам)"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_warehouse.py:0
 msgid "Pick components, manufacture and then store products (3 steps)"
-msgstr ""
+msgstr "Бүрдэл хэсгийг бэлтгэж, үйлдвэрлээд, бүтээгдэхүүнийг хадгалах (3 алхам)"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__stock_warehouse__manufacture_steps__pbm_sam
 msgid "Pick components, manufacture, then store products (3 steps)"
-msgstr ""
+msgstr "Бүрдэл хэсгийг бэлтгэж, үйлдвэрлээд, бүтээгдэхүүнийг хадгалах (3 алхам)"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_mto_pull_id
 msgid "Picking Before Manufacturing MTO Rule"
-msgstr ""
+msgstr "Үйлдвэрлэлийн өмнөх бэлтгэлтийн MTO дүрэм"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_type_id
 msgid "Picking Before Manufacturing Operation Type"
-msgstr ""
+msgstr "Үйлдвэрлэлийн өмнөх бэлтгэлтийн ажиллагааны төрөл"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_route_id
 msgid "Picking Before Manufacturing Route"
-msgstr ""
+msgstr "Үйлдвэрлэлийн өмнөх бэлтгэлтийн маршрут"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_picking_type
@@ -4567,12 +4735,12 @@ msgstr "Баримтын төрөл"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__picking_ids
 msgid "Picking associated to this manufacturing order"
-msgstr ""
+msgstr "Энэ үйлдвэрлэлийн захиалгатай холбоотой бэлтгэлт"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_loc_id
 msgid "Picking before Manufacturing Location"
-msgstr ""
+msgstr "Үйлдвэрлэлийн өмнөх бэлтгэлтийн байрлал"
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_plan_workorders
@@ -4586,7 +4754,7 @@ msgstr "Төлөвлөх"
 #. odoo-javascript
 #: code:addons/mrp/static/src/views/mrp_workorder_kanban/mrp_workorder_kanban_controller.xml:0
 msgid "Plan MO"
-msgstr ""
+msgstr "Үйлдвэрлэлийг төлөвлөх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
@@ -4597,17 +4765,18 @@ msgstr "Захиалга Төлөвлөх"
 #. odoo-javascript
 #: code:addons/mrp/static/src/views/mrp_workorder_kanban/mrp_workorder_kanban_header.xml:0
 msgid "Plan Work Order"
-msgstr ""
+msgstr "Ажлын захиалгыг төлөвлөх"
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_plan_at_date
 msgid "Plan at Date"
-msgstr ""
+msgstr "Огноонд төлөвлөх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
 msgid "Plan manufacturing or purchase orders based on forecasts"
 msgstr ""
+"Таамаглалд үндэслэн үйлдвэрлэлийн эсвэл худалдан авалтын захиалга төлөвлөх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
@@ -4619,7 +4788,7 @@ msgstr "Төлөвлөсөн"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__date_start
 msgid "Planned Date"
-msgstr ""
+msgstr "Төлөвлөсөн Огноо"
 
 #. module: mrp
 #. odoo-javascript
@@ -4628,6 +4797,8 @@ msgid ""
 "Planned cost before the MO is done. Once the MO is done its actual cost "
 "based on consumption."
 msgstr ""
+"Үйлдвэрлэл дуусахаас өмнөх төлөвлөсөн өртөг. Үйлдвэрлэл дууссаны дараа "
+"зарцуулалтад үндэслэсэн бодит өртөг."
 
 #. module: mrp
 #: model:ir.ui.menu,name:mrp.mrp_planning_menu_root
@@ -4639,18 +4810,20 @@ msgstr "Төлөвлөлт"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
 msgid "Planning Issues"
-msgstr ""
+msgstr "Төлөвлөлтийн асуудлууд"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/workorder_planning_status.xml:0
 msgid "Planning issue: this work order is scheduled before a dependency"
 msgstr ""
+"Төлөвлөлтийн асуудал: энэ ажлын захиалга хамааралтай ажлынхаа өмнө "
+"төлөвлөгдсөн байна"
 
 #. module: mrp
 #: model:product.template,name:mrp.product_product_plastic_laminate_product_template
 msgid "Plastic Laminate"
-msgstr ""
+msgstr "Хуванцар ламинат"
 
 #. module: mrp
 #. odoo-python
@@ -4662,7 +4835,7 @@ msgstr "Тэгээс их тоо оруулна уу."
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Please set the first Serial Number or a default sequence"
-msgstr ""
+msgstr "Эхний серийн дугаар эсвэл үндсэн дугаарлалтыг тохируулна уу"
 
 #. module: mrp
 #. odoo-python
@@ -4672,28 +4845,31 @@ msgid ""
 "It will allow us to retrieve the lots/serial numbers of the correct "
 "components and/or byproducts."
 msgstr ""
+"Үйлдвэрлэлийн захиалга сонгоно уу.\n"
+"Ингэснээр зөв бүрдэл хэсэг болон/эсвэл дайвар бүтээгдэхүүний цувралын/серийн "
+"дугаарыг авах боломжтой болно."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Please specify a quantity greater than 0."
-msgstr ""
+msgstr "0-ээс их тоо хэмжээ оруулна уу."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Please specify the produced serial numbers."
-msgstr ""
+msgstr "Үйлдвэрлэсэн серийн дугаарыг оруулна уу."
 
 #. module: mrp
 #: model:product.template,name:mrp.product_product_wood_ply_product_template
 msgid "Ply Layer"
-msgstr ""
+msgstr "Фанерын давхарга"
 
 #. module: mrp
 #: model:product.template,name:mrp.product_product_ply_veneer_product_template
 msgid "Ply Veneer"
-msgstr ""
+msgstr "Фанерын өнгөлгөө"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__possible_product_template_attribute_value_ids
@@ -4701,13 +4877,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__possible_bom_product_template_attribute_value_ids
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__possible_bom_product_template_attribute_value_ids
 msgid "Possible Product Template Attribute Value"
-msgstr ""
+msgstr "Барааны загварын боломжит шинж чанарын утга"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_warehouse.py:0
 msgid "Post-Production"
-msgstr ""
+msgstr "Үйлдвэрлэлийн дараах"
 
 #. module: mrp
 #. odoo-python
@@ -4718,22 +4894,22 @@ msgstr "Урьдчилсан үйлдвэрлэл"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_serials_form
 msgid "Prepare MO"
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалга бэлтгэх"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__previous_date_start
 msgid "Previous Date Start"
-msgstr ""
+msgstr "Өмнөх эхлэх огноо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__pricelist_id
 msgid "Pricelist"
-msgstr ""
+msgstr "Үнийн хүснэгт"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__primary
 msgid "Primary"
-msgstr ""
+msgstr "Үндсэн"
 
 #. module: mrp
 #. odoo-javascript
@@ -4745,37 +4921,37 @@ msgstr "Хэвлэх"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__print_packaging
 msgid "Print Packaging"
-msgstr ""
+msgstr "Савлагаа хэвлэх"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__with_price
 msgid "Print With Price"
-msgstr ""
+msgstr "Үнэтэй хэвлэх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Print label as:"
-msgstr ""
+msgstr "Шошгыг дараах байдлаар хэвлэх:"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_finished_product_label_layout__print_packaging
 msgid "Print labels with each delivery order line's packaging."
-msgstr ""
+msgstr "Хүргэлтийн захиалгын мөр бүрийн савлагаатай шошго хэвлэх."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Print on \"Put in Pack\""
-msgstr ""
+msgstr "\"Савлах\" үед хэвлэх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Print when \"Create new Lot/SN\""
-msgstr ""
+msgstr "\"Шинэ цувралын/серийн дугаар үүсгэх\" үед хэвлэх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Print when done"
-msgstr ""
+msgstr "Дууссан үед хэвлэх"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__priority
@@ -4786,22 +4962,22 @@ msgstr "Урьтамж"
 #. module: mrp
 #: model:mrp.workcenter.productivity.loss,name:mrp.block_reason5
 msgid "Process Defect"
-msgstr ""
+msgstr "Үйл явцын гологдол"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
 msgid "Process manufacturing orders from the barcode application"
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалгыг зураасан кодын аппликейшнаас боловсруулах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
 msgid "Process operations at specific work centers"
-msgstr ""
+msgstr "Ажиллагааг тодорхой дамжлага дээр хийх"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__produce_line_ids
 msgid "Processed Disassembly Lines"
-msgstr ""
+msgstr "Боловсруулсан задлах захиалгын мөрүүд"
 
 #. module: mrp
 #: model:ir.ui.menu,name:mrp.menu_procurement_compute_mrp
@@ -4821,7 +4997,7 @@ msgstr "Үлдэгдэл бүтээгдэхүүн үйлдвэрлэх"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
 msgid "Produce residual products (A + B -> C + D)"
-msgstr ""
+msgstr "Дагалдах бүтээгдэхүүн үйлдвэрлэх (A + B -> C + D)"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -4833,17 +5009,17 @@ msgstr "Үйлдвэрлэсэн"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Produced Quantity"
-msgstr ""
+msgstr "Үйлдвэрлэсэн тоо хэмжээ"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_serials__serial_numbers
 msgid "Produced Serial Numbers"
-msgstr ""
+msgstr "Үйлдвэрлэсэн серийн дугаарууд"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_byproduct__operation_id
 msgid "Produced in Operation"
-msgstr ""
+msgstr "Үйлдвэрлэсэн ажиллагаа"
 
 #. module: mrp
 #. odoo-javascript
@@ -4873,29 +5049,29 @@ msgstr "Бараа"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid "Product Barcode"
-msgstr ""
+msgstr "Барааны зураасан код"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__capacity_ids
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
 msgid "Product Capacities"
-msgstr ""
+msgstr "Барааны хүчин чадал"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 msgid "Product Documents"
-msgstr ""
+msgstr "Барааны баримтууд"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__product_virtual_available
 msgid "Product Forecasted Quantity"
-msgstr ""
+msgstr "Барааны таамагласан тоо хэмжээ"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__mrp_product_label_to_print
 msgid "Product Label to Print"
-msgstr ""
+msgstr "Хэвлэх барааны шошго"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
@@ -4915,12 +5091,12 @@ msgstr "Барааны хөдөлгөөн (Дэлгэрэнгүй)"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__product_name
 msgid "Product Name"
-msgstr ""
+msgstr "Барааны нэр"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__product_qty_available
 msgid "Product On Hand Quantity"
-msgstr ""
+msgstr "Барааны гарт байгаа тоо хэмжээ"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_product_replenish
@@ -4930,7 +5106,7 @@ msgstr "Бараа нөхөн дүүргэлт"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_replenish_mixin
 msgid "Product Replenish Mixin"
-msgstr ""
+msgstr "Бараа нөхөн дүүргэлтийн Mixin"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__product_tmpl_id
@@ -4941,12 +5117,12 @@ msgstr "Барааны загвар"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__product_tmpl_ids
 msgid "Product Tmpl"
-msgstr ""
+msgstr "Барааны загвар"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__product_uom_ids
 msgid "Product Uom"
-msgstr ""
+msgstr "Барааны хэмжих нэгж"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_product_product
@@ -4958,12 +5134,12 @@ msgstr "Барааны хувилбар"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Product to build..."
-msgstr ""
+msgstr "Үйлдвэрлэх бараа..."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_capacity_workcenter_product_product_uom_unique
 msgid "Product/Unit capacity should be unique for each workcenter."
-msgstr ""
+msgstr "Бараа/нэгжийн хүчин чадал дамжлага бүрт давхардахгүй байх ёстой."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_serials__production_id
@@ -4975,7 +5151,7 @@ msgstr "Үйлдвэрлэл"
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__production_capacity
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split__production_capacity
 msgid "Production Capacity"
-msgstr ""
+msgstr "Үйлдвэрлэлийн хүчин чадал"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__production_date
@@ -4986,14 +5162,14 @@ msgstr "Үйлдвэрлэлийн Огноо"
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "Production End Date"
-msgstr ""
+msgstr "Үйлдвэрлэл дуусах огноо"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_group
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__production_group_id
 #: model:ir.model.fields,field_description:mrp.field_stock_picking__production_group_id
 msgid "Production Group"
-msgstr ""
+msgstr "Үйлдвэрлэлийн бүлэг"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -5026,7 +5202,7 @@ msgstr "Эцсийн бүтээгдэхүүний Үйлвэрлэлийн За�
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "Production Start Date"
-msgstr ""
+msgstr "Үйлдвэрлэл эхлэх огноо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__production_state
@@ -5060,7 +5236,7 @@ msgstr "Үйлдвэрлэлүүд"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split_multi__production_ids
 msgid "Productions To Split"
-msgstr ""
+msgstr "Хуваах үйлдвэрлэлүүд"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_workcenter_productivity_loss_type__loss_type__productive
@@ -5108,7 +5284,7 @@ msgstr "Цуцлалт болон салбарлалтыг уламжлах"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__properties
 msgid "Properties"
-msgstr ""
+msgstr "Шинж чанар"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__module_quality_control
@@ -5124,7 +5300,7 @@ msgstr "Чанарын Алдагдал"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__module_quality_control_worksheet
 msgid "Quality Worksheet"
-msgstr ""
+msgstr "Чанарын ажлын хуудас"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_quant
@@ -5175,7 +5351,7 @@ msgstr "Үйлдэрлэж буй тоо хэмжээ"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__qty_ready
 msgid "Quantity Ready"
-msgstr ""
+msgstr "Бэлэн тоо хэмжээ"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__qty_remaining
@@ -5203,22 +5379,25 @@ msgid ""
 "active on the bill of materials, recording quantities will unblock the next "
 "operation."
 msgstr ""
+"Энэ ажлын захиалгад аль хэдийн боловсруулсан тоо хэмжээ. Орцод тасралтгүй "
+"үйлдвэрлэл идэвхтэй бол тоо хэмжээ бүртгэхэд дараагийн ажиллагааны түгжээ "
+"тайлагдана."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__production_capacity
 #: model:ir.model.fields,help:mrp.field_mrp_production_split__production_capacity
 msgid "Quantity that can be produced with the current stock of components"
-msgstr ""
+msgstr "Бүрдэл хэсгийн одоогийн нөөцөөр үйлдвэрлэх боломжтой тоо хэмжээ"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__move_quantity
 msgid "Quantity to print"
-msgstr ""
+msgstr "Хэвлэх тоо"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
 msgid "RAM"
-msgstr ""
+msgstr "RAM"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__rating_ids
@@ -5267,12 +5446,12 @@ msgstr "Хүлээн авах баримтууд"
 #. module: mrp
 #: model:mrp.workcenter.productivity.loss,name:mrp.block_reason4
 msgid "Reduced Speed"
-msgstr ""
+msgstr "Бууруулсан хурд"
 
 #. module: mrp
 #: model:mrp.workcenter.productivity.loss,name:mrp.block_reason6
 msgid "Reduced Yield"
-msgstr ""
+msgstr "Бууруулсан гарц"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__code
@@ -5285,7 +5464,7 @@ msgstr "Холбогдол"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_reference
 msgid "Reference between stock documents"
-msgstr ""
+msgstr "Агуулахын баримтуудын хоорондын холбоос"
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_production_name_uniq
@@ -5311,7 +5490,7 @@ msgstr "Өмнөх түүх"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_editable_view
 msgid "Remaining"
-msgstr ""
+msgstr "Үлдэгдэл"
 
 #. module: mrp
 #. odoo-javascript
@@ -5322,18 +5501,18 @@ msgstr "Үлдсэн хоног"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.workcenter_line_kanban
 msgid "Remaining Time"
-msgstr ""
+msgstr "Үлдсэн хугацаа"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__remaining_time
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__remaining_time
 msgid "Remaining Working Time"
-msgstr ""
+msgstr "Үлдсэн ажлын хугацаа"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__cycle_number
 msgid "Repetitions"
-msgstr ""
+msgstr "Давталт"
 
 #. module: mrp
 #. odoo-javascript
@@ -5351,7 +5530,7 @@ msgstr "Захиалгын дагуу нөөц бүрдүүлэх (MTO)"
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
 msgid "Replenishments"
-msgstr ""
+msgstr "Нөхөн дүүргэлтүүд"
 
 #. module: mrp
 #: model:ir.ui.menu,name:mrp.menu_mrp_reporting
@@ -5363,12 +5542,12 @@ msgstr "Тайлан"
 #: model:ir.actions.server,name:mrp.mrp_production_action_reserve
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
 msgid "Reserve"
-msgstr ""
+msgstr "Нөөцлөх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Reset to Draft"
-msgstr ""
+msgstr "Ноорог болгох"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__resource_id
@@ -5393,7 +5572,7 @@ msgstr "Эд хариуцагч"
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 msgid "Resupply lead time."
-msgstr ""
+msgstr "Нөхөн дүүргэх хугацаа."
 
 #. module: mrp
 #. odoo-javascript
@@ -5417,7 +5596,7 @@ msgstr "Маршрутлалтын Дамжлага"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__rows
 msgid "Rows"
-msgstr ""
+msgstr "Мөрүүд"
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
@@ -5426,6 +5605,8 @@ msgid ""
 "Run your Shop Floor with work orders for each operation defined on your bill "
 "of material."
 msgstr ""
+"Орцод тодорхойлсон ажиллагаа бүрийн ажлын захиалгаар Үйлдвэрийн талбайгаа "
+"ажиллуулна."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_has_sms_error
@@ -5440,7 +5621,7 @@ msgstr "SMS илгээлтийн алдаа"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__barcode
 msgid "Scan to select the workcenter in shopfloor."
-msgstr ""
+msgstr "Үйлдвэрийн талбайд дамжлага сонгохын тулд уншуулна."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split_line__date
@@ -5468,7 +5649,7 @@ msgstr "Хаягдлын хөдөлгөөн"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Scrap Products"
-msgstr ""
+msgstr "Бараа хаягдал болгох"
 
 #. module: mrp
 #. odoo-python
@@ -5479,7 +5660,7 @@ msgstr "Хаягдлууд"
 #. module: mrp
 #: model:product.template,name:mrp.product_product_computer_desk_screw_product_template
 msgid "Screw"
-msgstr ""
+msgstr "Шураг"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_unbuild_search_view
@@ -5494,7 +5675,7 @@ msgstr "Орц Хайх"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_search
 msgid "Search BoM Line"
-msgstr ""
+msgstr "Орцын мөр хайх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
@@ -5514,13 +5695,13 @@ msgstr "MRP дамжлага хайх"
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__secondary
 msgid "Secondary"
-msgstr ""
+msgstr "Хоёрдугаар"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_routing.py:0
 msgid "Select Operations to Copy"
-msgstr ""
+msgstr "Хуулах ажиллагааг сонгоно уу"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__allow_operation_dependencies
@@ -5529,6 +5710,8 @@ msgid ""
 "Select to customise operation dependencies. When checked, operations will be "
 "in parallel by default."
 msgstr ""
+"Ажиллагааны хамаарлыг өөрчлөх бол сонгоно. Сонгосон үед ажиллагаанууд "
+"үндсэндээ зэрэг хийгдэнэ."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__sequence
@@ -5553,12 +5736,12 @@ msgstr "Цуврал дугаарлалт"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Serial number(s) for product %(product_name)s already produced"
-msgstr ""
+msgstr "%(product_name)s барааны серийн дугаар аль хэдийн үйлдвэрлэгдсэн байна"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_change_production_qty_wizard
 msgid "Set Quantity"
-msgstr ""
+msgstr "Тоо хэмжээ тохируулах"
 
 #. module: mrp
 #. odoo-python
@@ -5567,16 +5750,18 @@ msgid ""
 "Set a quantity that is smaller than the initial demand to split the "
 "manufacturing order."
 msgstr ""
+"Үйлдвэрлэлийн захиалгыг хуваахын тулд анхны хэрэгцээнээс бага тоо хэмжээ "
+"оруулна уу."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_replenishment_tree_view
 msgid "Set as Bill of Materials"
-msgstr ""
+msgstr "Орц болгож тохируулах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Set to In Progress"
-msgstr ""
+msgstr "Явагдаж буй болгох"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_configuration
@@ -5588,12 +5773,12 @@ msgstr "Тохиргоо"
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__time_start
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_capacity__time_start
 msgid "Setup Time"
-msgstr ""
+msgstr "Тохируулгын хугацаа"
 
 #. module: mrp
 #: model:mrp.workcenter.productivity.loss,name:mrp.block_reason2
 msgid "Setup and Adjustments"
-msgstr ""
+msgstr "Тохируулга ба залруулга"
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
@@ -5620,17 +5805,17 @@ msgstr "Орц харах"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_replenishment_info__show_bom_tab
 msgid "Show Bom Tab"
-msgstr ""
+msgstr "Орцын таб харуулах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__show_copy_operations_button
 msgid "Show Copy Operations Button"
-msgstr ""
+msgstr "Ажиллагаа хуулах товчийг харуулах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Show Details"
-msgstr ""
+msgstr "Дэлгэрэнгүйг харуулах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_final_lots
@@ -5640,7 +5825,7 @@ msgstr "Дууссан сери дугаарыг харуулах"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_generate_bom
 msgid "Show Generate BOM"
-msgstr ""
+msgstr "Орц үүсгэхийг харуулах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_lock
@@ -5650,28 +5835,28 @@ msgstr "Түгжих/тайлах товчлууруудыг харуулах"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__show_set_bom_button
 msgid "Show Set Bom Button"
-msgstr ""
+msgstr "Орц тохируулах товчийг харуулах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__show_time_total
 msgid "Show Total Duration?"
-msgstr ""
+msgstr "Нийт үргэлжлэх хугацааг харуулах уу?"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_unbuild_search_view
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Show all records whose next activity date is past"
-msgstr ""
+msgstr "Дараагийн ажилбарын огноо өнгөрсөн бүх бичлэгийг харуулах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__show_backorder_lines
 msgid "Show backorder lines"
-msgstr ""
+msgstr "Нөхөн баримтын мөрийг харуулах"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__leave_id
 msgid "Slot into workcenter calendar once planned"
-msgstr ""
+msgstr "Төлөвлөсний дараа дамжлагын хуанлид оруулах цаг"
 
 #. module: mrp
 #: model_terms:product.template,description:mrp.product_product_computer_desk_head_product_template
@@ -5681,7 +5866,7 @@ msgstr "Цул мод гэдэг нь эдэлгээтэй байгалийн м
 #. module: mrp
 #: model_terms:product.template,description:mrp.product_product_computer_desk_product_template
 msgid "Solid wood table."
-msgstr ""
+msgstr "Цул модон ширээ."
 
 #. module: mrp
 #. odoo-python
@@ -5690,6 +5875,8 @@ msgid ""
 "Some product have invalid variants.\n"
 "\t%(error_message)s"
 msgstr ""
+"Зарим барааны хувилбар буруу байна.\n"
+"\t%(error_message)s"
 
 #. module: mrp
 #. odoo-python
@@ -5700,6 +5887,10 @@ msgid ""
 "\n"
 "It’d be a shame to waste all that progress, right?"
 msgstr ""
+"Зарим ажлын захиалга аль хэдийн дууссан тул энэ үйлдвэрлэлийн захиалгын "
+"төлөвлөлтийг цуцлах боломжгүй.\n"
+"\n"
+"Хийсэн бүх ажил дэмий хоосон болбол харамсалтай биз дээ?"
 
 #. module: mrp
 #. odoo-python
@@ -5710,6 +5901,10 @@ msgid ""
 "\n"
 "It’d be a shame to waste all that progress, right?"
 msgstr ""
+"Зарим ажлын захиалга аль хэдийн эхэлсэн тул энэ үйлдвэрлэлийн захиалгын "
+"төлөвлөлтийг цуцлах боломжгүй.\n"
+"\n"
+"Хийсэн бүх ажил дэмий хоосон болбол харамсалтай биз дээ?"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__origin
@@ -5724,7 +5919,7 @@ msgstr "Гарах байрлал"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__capacity_ids
 msgid "Specific number of pieces that can be produced in parallel per product."
-msgstr ""
+msgstr "Бараа тус бүрээр зэрэг үйлдвэрлэх боломжтой ширхгийн тодорхой тоо."
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_production_order_split
@@ -5735,40 +5930,40 @@ msgstr "Хуваах"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split__production_detailed_vals_ids
 msgid "Split Details"
-msgstr ""
+msgstr "Хуваалтын дэлгэрэнгүй"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split_line__mrp_production_split_id
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_split_form
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_split_multi_form
 msgid "Split Production"
-msgstr ""
+msgstr "Үйлдвэрлэл хуваах"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_split_line
 msgid "Split Production Detail"
-msgstr ""
+msgstr "Үйлдвэрлэлийн хуваалтын дэлгэрэнгүй"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split__production_split_multi_id
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_split_multi_form
 msgid "Split Productions"
-msgstr ""
+msgstr "Үйлдвэрлэлүүдийг хуваах"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_split
 msgid "Split production"
-msgstr ""
+msgstr "Үйлдвэрлэл хуваах"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_split_multi
 msgid "Split productions"
-msgstr ""
+msgstr "Үйлдвэрлэлүүдийг хуваах"
 
 #. module: mrp
 #: model_terms:product.template,description:mrp.product_product_computer_desk_screw_product_template
 msgid "Stainless steel screw"
-msgstr ""
+msgstr "Зэвэрдэггүй ган шураг"
 
 #. module: mrp
 #: model_terms:product.template,description:mrp.product_product_computer_desk_bolt_product_template
@@ -5798,7 +5993,7 @@ msgstr "Эхлэх огноо"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_editable_view
 msgid "Start date"
-msgstr ""
+msgstr "Эхлэх огноо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__state
@@ -5838,22 +6033,22 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__sam_type_id
 msgid "Stock After Manufacturing Operation Type"
-msgstr ""
+msgstr "Үйлдвэрлэлийн дараах хадгалалтын ажиллагааны төрөл"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__sam_rule_id
 msgid "Stock After Manufacturing Rule"
-msgstr ""
+msgstr "Үйлдвэрлэлийн дараах хадгалалтын дүрэм"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_allocation_report
 msgid "Stock Allocation Report"
-msgstr ""
+msgstr "Нөөцийн хуваарилалтын тайлан"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__production_availability
 msgid "Stock Availability"
-msgstr ""
+msgstr "Боломжит нөөц"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_move
@@ -5873,7 +6068,7 @@ msgstr "Барааны хөдөлгөөнүүд"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_package_history
 msgid "Stock Package History"
-msgstr ""
+msgstr "Агуулахын савлагааны түүх"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_forecasted_product_product
@@ -5888,12 +6083,12 @@ msgstr "Агуулахын дүрэм"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__sam_loc_id
 msgid "Stock after Manufacturing Location"
-msgstr ""
+msgstr "Үйлдвэрлэлийн дараах хадгалалтын байрлал"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_replenishment_info
 msgid "Stock delivery time information"
-msgstr ""
+msgstr "Агуулахын хүргэлтийн хугацааны мэдээлэл"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_report_stock_report_stock_rule
@@ -5904,7 +6099,7 @@ msgstr "Агуулахын дүрмийн тайлан"
 #. odoo-python
 #: code:addons/mrp/models/stock_warehouse.py:0
 msgid "Store Finished Product"
-msgstr ""
+msgstr "Бэлэн бүтээгдэхүүнийг хадгалах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__child_bom_id
@@ -5914,12 +6109,12 @@ msgstr "Дэд Орц"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__subassembly_count
 msgid "Subassembly Count"
-msgstr ""
+msgstr "Дэд угсралтын тоо"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__module_mrp_subcontracting
 msgid "Subcontracting"
-msgstr ""
+msgstr "Туслан гүйцэтгэл"
 
 #. module: mrp
 #: model:product.template,name:mrp.product_product_computer_desk_product_template
@@ -5929,7 +6124,7 @@ msgstr "Хүснэгт"
 #. module: mrp
 #: model:product.template,name:mrp.product_product_table_kit_product_template
 msgid "Table Kit"
-msgstr ""
+msgstr "Ширээний иж бүрдэл"
 
 #. module: mrp
 #: model:product.template,name:mrp.product_product_computer_desk_leg_product_template
@@ -5939,12 +6134,12 @@ msgstr "Ширээний Хөл"
 #. module: mrp
 #: model:product.template,name:mrp.product_product_computer_desk_head_product_template
 msgid "Table Top"
-msgstr ""
+msgstr "Ширээний тавцан"
 
 #. module: mrp
 #: model_terms:product.template,description:mrp.product_product_table_kit_product_template
 msgid "Table kit"
-msgstr ""
+msgstr "Ширээний иж бүрдэл"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__tag_ids
@@ -5967,7 +6162,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__has_routing_lines
 msgid "Technical field for workcenter views"
-msgstr ""
+msgstr "Дамжлагын харагдацын техникийн талбар"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom_line__tracking
@@ -5978,11 +6173,13 @@ msgid ""
 "Technical field holding the tracking method. False on a storable product "
 "means it's tracked by quantity only."
 msgstr ""
+"Мөшгих аргыг хадгалах техникийн талбар. Нөөцлөх бараанд False бол зөвхөн тоо "
+"хэмжээгээр мөшгинө гэсэн үг."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__reserve_visible
 msgid "Technical field to check when we can reserve quantities"
-msgstr ""
+msgstr "Тоо хэмжээг хэзээ нөөцлөх боломжтойг шалгах техникийн талбар"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__unreserve_visible
@@ -5995,23 +6192,24 @@ msgid ""
 "Technical field used to control the visibility of the 'Copy Existing "
 "Operations' button."
 msgstr ""
+"'Байгаа ажиллагааг хуулах' товчны харагдах байдлыг хянах техникийн талбар."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "Template for Bills of Materials"
-msgstr ""
+msgstr "Орцын загвар"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__is_outdated_bom
 msgid "The BoM has been updated since creation of the MO"
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалга үүссэнээс хойш орц шинэчлэгдсэн"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_workcenter.py:0
 msgid "The Workorder (%s) cannot be started twice!"
-msgstr ""
+msgstr "Ажлын захиалгыг (%s) хоёр удаа эхлүүлэх боломжгүй!"
 
 #. module: mrp
 #. odoo-python
@@ -6020,23 +6218,25 @@ msgid ""
 "The attribute value %(attribute)s set on product %(product)s does not match "
 "the BoM product %(bom_product)s."
 msgstr ""
+"%(product)s бараанд тохируулсан %(attribute)s шинж чанарын утга орцын %"
+"(bom_product)s бараатай тохирохгүй байна."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The backorder %s has been created."
-msgstr ""
+msgstr "%s нөхөн баримт үүслээ."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_barcode_company_uniq
 msgid "The barcode for a workcenter must be unique per company."
-msgstr ""
+msgstr "Дамжлагын зураасан код компани бүрт давхардахгүй байх ёстой."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "The batch size must be positive!"
-msgstr ""
+msgstr "Багцын хэмжээ эерэг байх ёстой!"
 
 #. module: mrp
 #. odoo-python
@@ -6045,36 +6245,38 @@ msgid ""
 "The current configuration is incorrect because it would create a cycle "
 "between these products: %s."
 msgstr ""
+"Одоогийн тохиргоо дараах бараануудын хооронд эргэлдсэн хамаарал үүсгэх тул "
+"буруу байна: %s."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__search_date_category__day_2
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "The day after tomorrow"
-msgstr ""
+msgstr "Нөгөөдөр"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The end date cannot be set in the future."
-msgstr ""
+msgstr "Дуусах огноог ирээдүйд тохируулах боломжгүй."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_orderpoint.py:0
 msgid "The following replenishment order has been generated"
-msgstr ""
+msgstr "Дараах нөхөн дүүргэлтийн захиалга үүслээ"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The manufacturing order has been planned."
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалга төлөвлөгдлөө."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The manufacturing order has been unplanned."
-msgstr ""
+msgstr "Үйлдвэрлэлийн захиалгын төлөвлөлт цуцлагдлаа."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom_line__operation_id
@@ -6091,6 +6293,9 @@ msgid ""
 "(divided between the quantity produced).The total of all by-products' cost "
 "share must be less than or equal to 100."
 msgstr ""
+"Энэ дайвар бүтээгдэхүүний мөрд ногдох үйлдвэрлэлийн эцсийн өртгийн хувь "
+"(үйлдвэрлэсэн тоо хэмжээнд хуваагдана). Бүх дайвар бүтээгдэхүүний өртгийн "
+"хувийн нийлбэр 100-аас бага эсвэл тэнцүү байх ёстой."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_stock_move__cost_share
@@ -6098,6 +6303,9 @@ msgid ""
 "The percentage of the final production cost for this by-product. The total "
 "of all by-products' cost share must be smaller or equal to 100."
 msgstr ""
+"Энэ дайвар бүтээгдэхүүнд ногдох үйлдвэрлэлийн эцсийн өртгийн хувь. Бүх "
+"дайвар бүтээгдэхүүний өртгийн хувийн нийлбэр 100-аас бага эсвэл тэнцүү байх "
+"ёстой."
 
 #. module: mrp
 #. odoo-python
@@ -6117,6 +6325,9 @@ msgid ""
 "lead to undesirable behaviours. You should rather archive the product and "
 "create a new one with a new bill of materials."
 msgstr ""
+"Бараа дор хаяж нэг удаа ашиглагдсан тул бүтцийг нь засвал хүсээгүй үр "
+"дагавар гарч болзошгүй. Барааг архивлаад шинэ орцтой шинэ бараа үүсгэх нь "
+"зүйтэй."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__qty_reported_from_previous_wo
@@ -6130,12 +6341,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/models/mrp_workorder.py:0
 msgid "The quantity produced must be positive."
-msgstr ""
+msgstr "Үйлдвэрлэсэн тоо хэмжээ эерэг байх ёстой."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__qty_to_produce
 msgid "The quantity to produce in this workorder in the backorders chain."
 msgstr ""
+"Нөхөн баримтын гинжин хэлхээнд энэ ажлын захиалгаар үйлдвэрлэх тоо хэмжээ."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_bom_qty_positive
@@ -6151,12 +6363,12 @@ msgstr "Буцаан задлах тоо хэмжээ тэгээс их байх
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__remaining_time
 msgid "The remaining time to finish this production in hours."
-msgstr ""
+msgstr "Энэ үйлдвэрлэлийг дуусгахад үлдсэн хугацаа, цагаар."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__remaining_time
 msgid "The remaining time to finish this work order."
-msgstr ""
+msgstr "Энэ ажлын захиалгыг дуусгахад үлдсэн хугацаа."
 
 #. module: mrp
 #. odoo-python
@@ -6165,6 +6377,8 @@ msgid ""
 "The serial number %(number)s used for byproduct %(product_name)s has already "
 "been produced"
 msgstr ""
+"%(product_name)s дайвар бүтээгдэхүүнд ашигласан %(number)s серийн дугаар аль "
+"хэдийн үйлдвэрлэгдсэн байна"
 
 #. module: mrp
 #. odoo-python
@@ -6173,17 +6387,20 @@ msgid ""
 "The serial number %(number)s used for component %(component)s has already "
 "been consumed"
 msgstr ""
+"%(component)s бүрдэл хэсэгт ашигласан %(number)s серийн дугаар аль хэдийн "
+"зарцуулагдсан байна"
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_tag_tag_name_unique
 msgid "The tag name must be unique."
-msgstr ""
+msgstr "Пайзын нэр давхардахгүй байх ёстой."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "The total cost share for a BoM's by-products cannot exceed 100."
 msgstr ""
+"Орцын дайвар бүтээгдэхүүний өртгийн хувийн нийлбэр 100-аас хэтэрч болохгүй."
 
 #. module: mrp
 #. odoo-python
@@ -6192,34 +6409,36 @@ msgid ""
 "The total cost share for a manufacturing order's by-products cannot exceed "
 "100."
 msgstr ""
+"Үйлдвэрлэлийн захиалгын дайвар бүтээгдэхүүний өртгийн хувийн нийлбэр 100-аас "
+"хэтэрч болохгүй."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_split_form
 msgid "The total should be equal to the quantity to produce."
-msgstr ""
+msgstr "Нийт дүн үйлдвэрлэх тоо хэмжээтэй тэнцүү байх ёстой."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_routing_workcenter__cost_mode__estimated
 msgid "Theoretical time"
-msgstr ""
+msgstr "Онолын хугацаа"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid ""
 "There are no components to consume. Are you still sure you want to continue?"
-msgstr ""
+msgstr "Зарцуулах бүрдэл хэсэг алга. Үргэлжлүүлэхдээ итгэлтэй байна уу?"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 msgid "There is no defined calendar on workcenter %s."
-msgstr ""
+msgstr "%s дамжлага дээр хуанли тодорхойлоогүй байна."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/wizard/mrp_production_serial_numbers.py:0
 msgid "There is no serial numbers to apply."
-msgstr ""
+msgstr "Хэрэгжүүлэх серийн дугаар алга."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.action_mrp_unbuild_moves
@@ -6231,6 +6450,8 @@ msgstr "Барааны ямар нэг хөдөлгөөн одоогоор ал�
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "This MO cannot be planned because it has no Work Orders to Plan."
 msgstr ""
+"Төлөвлөх ажлын захиалга байхгүй тул энэ үйлдвэрлэлийн захиалгыг төлөвлөх "
+"боломжгүй."
 
 #. module: mrp
 #. odoo-python
@@ -6254,12 +6475,16 @@ msgid ""
 "the efficiency factor is 200%, however the expected duration will be 30 "
 "minutes."
 msgstr ""
+"Энэ талбарыг тухайн дамжлага дээрх ажлын захиалгын таамагласан хугацааг "
+"тооцоолоход ашиглана. Жишээ нь, ажлын захиалга нэг цаг үргэлжилдэг бөгөөд үр "
+"ашгийн коэффициент 100% бол таамагласан хугацаа нэг цаг байна. Үр ашгийн "
+"коэффициент 200% бол таамагласан хугацаа 30 минут байна."
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_line/mrp_bom_overview_line.xml:0
 msgid "This is a BoM of type Kit!"
-msgstr ""
+msgstr "Энэ бол Иж бүрдэл төрлийн орц!"
 
 #. module: mrp
 #. odoo-javascript
@@ -6268,6 +6493,8 @@ msgid ""
 "This is the cost based on the BoM of the product. It is computed by summing "
 "the costs of the components and operations needed to build the product."
 msgstr ""
+"Барааны орцод суурилсан өртөг. Барааг үйлдвэрлэхэд шаардлагатай бүрдэл "
+"хэсэг, ажиллагааны өртгийг нэмж тооцоолно."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.action_mrp_unbuild_moves
@@ -6277,24 +6504,28 @@ msgid ""
 "                You can filter on the product to see all the past movements "
 "for the product."
 msgstr ""
+"Энэ цэс нь тодорхой барааны агуулахын ажиллагааг бүрэн мөшгих боломж "
+"олгоно.\n"
+"                Барааны өмнөх бүх хөдөлгөөнийг харахын тулд бараагаар шүүж "
+"болно."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "This production has been merge in %s"
-msgstr ""
+msgstr "Энэ үйлдвэрлэл %s-д нэгтгэгдсэн"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_workorder.py:0
 msgid "This production order has been closed."
-msgstr ""
+msgstr "Энэ үйлдвэрлэлийн захиалга хаагдсан."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "This production order has been created from Replenishment Report."
-msgstr ""
+msgstr "Энэ үйлдвэрлэлийн захиалга Нөхөн дүүргэлтийн тайлангаас үүссэн."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__product_qty
@@ -6303,6 +6534,8 @@ msgid ""
 "If the BOM contains operations, make sure the work center capacity is "
 "accurate."
 msgstr ""
+"Энэ барааг үйлдвэрлэх боломжтой хамгийн бага тоо хэмжээ байна. Орц ажиллагаа "
+"агуулж байвал дамжлагын хүчин чадал зөв эсэхийг шалгана уу."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
@@ -6310,11 +6543,14 @@ msgid ""
 "This work order is planned at the same time as other work orders in this "
 "work center"
 msgstr ""
+"Энэ ажлын захиалга тухайн дамжлагын бусад ажлын захиалгатай нэг цагт "
+"төлөвлөгдсөн байна"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "This work order is planned before its blocked by work order(s)"
 msgstr ""
+"Энэ ажлын захиалга түүнийг түгжсэн ажлын захиалгын өмнө төлөвлөгдсөн байна"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__time_ids
@@ -6334,7 +6570,7 @@ msgstr "Хугацааны Хөтөлгөө"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Time Spent"
-msgstr ""
+msgstr "Зарцуулсан цаг"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
@@ -6376,7 +6612,7 @@ msgstr "Дуусах"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__to_backorder
 msgid "To Backorder"
-msgstr ""
+msgstr "Нөхөн баримт үүсгэх"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__state__to_close
@@ -6409,19 +6645,19 @@ msgstr "Эхлүүлэх"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
 msgid "To Manufacture"
-msgstr ""
+msgstr "Үйлдвэрлэх"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_mo_overview.py:0
 msgid "To Order"
-msgstr ""
+msgstr "Захиалах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
 msgid "To Plan"
-msgstr ""
+msgstr "Төлөвлөх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -6433,7 +6669,7 @@ msgstr "Үйлдвэрлэх"
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 msgid "To Replenish"
-msgstr ""
+msgstr "Нөхөн дүүргэх шаардлагатай"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__search_date_category__today
@@ -6463,28 +6699,28 @@ msgstr "Модон хавтангийн дээд давхарга."
 #: code:addons/mrp/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
 msgid "Total Cost"
-msgstr ""
+msgstr "Нийт Өртөг"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
 msgid "Total Cost of Components"
-msgstr ""
+msgstr "Бүрдэл хэсгийн нийт өртөг"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
 msgid "Total Cost of Operations"
-msgstr ""
+msgstr "Ажиллагааны нийт өртөг"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
 msgid "Total Cost of Production"
-msgstr ""
+msgstr "Үйлдвэрлэлийн нийт өртөг"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__time_total
@@ -6507,7 +6743,7 @@ msgstr "Нийт хүлээгдэж буй захиалгууд"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_view_backorders
 msgid "Total Produced"
-msgstr ""
+msgstr "Нийт үйлдвэрлэсэн"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
@@ -6524,13 +6760,13 @@ msgstr "Нийт тоо хэмжээ"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_view_backorders
 msgid "Total Remaining"
-msgstr ""
+msgstr "Нийт үлдсэн"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/mrp_production_kanban/mrp_production_kanban_header.js:0
 msgid "Total Remaining Time"
-msgstr ""
+msgstr "Нийт үлдсэн хугацаа"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__workorder_progress_count
@@ -6540,34 +6776,36 @@ msgstr "Нийт Ажиллаж байгаа Захиалгууд"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_view_backorders
 msgid "Total To Produce"
-msgstr ""
+msgstr "Нийт үйлдвэрлэх"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
 msgid "Total expected duration"
-msgstr ""
+msgstr "Нийт таамагласан хугацаа"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__duration_expected
 msgid "Total expected duration (in minutes)"
-msgstr ""
+msgstr "Нийт таамагласан хугацаа (минутаар)"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__cost
 msgid "Total real cost of the work order based on duration and hourly cost."
 msgstr ""
+"Үргэлжилсэн хугацаа, цагийн өртөгт суурилсан ажлын захиалгын нийт бодит "
+"өртөг."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
 msgid "Total real duration"
-msgstr ""
+msgstr "Нийт бодит хугацаа"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__duration
 msgid "Total real duration (in minutes)"
-msgstr ""
+msgstr "Нийт бодит хугацаа (минутаар)"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -6586,7 +6824,7 @@ msgstr "Мөшгөлтийн Тайлан"
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__has_tracking
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__product_tracking
 msgid "Tracking Method"
-msgstr ""
+msgstr "Мөшгих арга"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_picking
@@ -6601,12 +6839,12 @@ msgstr "Гүйлгээ"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__barcode_format
 msgid "Type"
-msgstr ""
+msgstr "Төрөл"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__code
 msgid "Type of Operation"
-msgstr ""
+msgstr "Ажиллагааны төрөл"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__activity_exception_decoration
@@ -6620,7 +6858,7 @@ msgstr "Бичлэг дээрх асуудал бүхий ажилбарын т�
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Unable to split with more than the quantity to produce."
-msgstr ""
+msgstr "Үйлдвэрлэх тоо хэмжээнээс олноор хуваах боломжгүй."
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_production_order_unbuild
@@ -6658,6 +6896,8 @@ msgid ""
 "Uncheck this option if you want to create a draft production order on "
 "replenishment, instead of a confirmed one."
 msgstr ""
+"Нөхөн дүүргэх үед баталсан биш, ноорог үйлдвэрлэлийн захиалга үүсгэх бол энэ "
+"сонголтыг арилгана уу."
 
 #. module: mrp
 #. odoo-javascript
@@ -6754,7 +6994,7 @@ msgstr "Орц шинэчлэх"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_consumption_warning_form
 msgid "Update Quantities & Validate"
-msgstr ""
+msgstr "Тоо хэмжээг шинэчилж батлах"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__priority__1
@@ -6780,12 +7020,12 @@ msgstr "Ашигласан"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__production_group_id
 msgid "Used for Productions"
-msgstr ""
+msgstr "Үйлдвэрлэлд ашигласан"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.mrp_bom_line_action_used_in_boms
 msgid "Used in BoM"
-msgstr ""
+msgstr "Ашиглагдсан орц"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_productivity__user_id
@@ -6823,7 +7063,7 @@ msgstr "Зөвшөөрөх"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__validate_button_style
 msgid "Validate Button Style"
-msgstr ""
+msgstr "Батлах товчны загвар"
 
 #. module: mrp
 #. odoo-javascript
@@ -6839,18 +7079,18 @@ msgstr "Нийлүүлэгч ABC"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "View Planning"
-msgstr ""
+msgstr "Төлөвлөгөө харах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
 msgid "Visible to all"
-msgstr ""
+msgstr "Бүгдэд харагдана"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move_line__visual_lot_name
 msgid "Visual Pre-generated Lot"
-msgstr ""
+msgstr "Урьдчилан үүсгэсэн цувралын харагдац"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__reservation_state__confirmed
@@ -6872,7 +7112,7 @@ msgstr "Агуулах"
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_control_panel/mrp_bom_overview_control_panel.xml:0
 msgid "Warehouse:"
-msgstr ""
+msgstr "Агуулах:"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_warn_insufficient_qty_unbuild
@@ -6905,6 +7145,11 @@ msgid ""
 "BoM search. That allows to define stock rules which trigger different "
 "manufacturing orders with different BoMs."
 msgstr ""
+"Татан авалт нь ажиллагааны төрөл тохируулсан ‘үйлдвэрлэх’ маршруттай бол "
+"тухайн ажиллагааны төрлийн орцыг ашиглан үйлдвэрлэлийн захиалга үүсгэхийг "
+"оролдоно. Үгүй бол орц хайхад ажиллагааны төрлийг харгалзахгүй. Ингэснээр "
+"өөр өөр орцтой өөр өөр үйлдвэрлэлийн захиалга үүсгэх нөөцийн дүрэм "
+"тодорхойлох боломжтой."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_bom__ready_to_produce__asap
@@ -6947,6 +7192,8 @@ msgid ""
 "Wizard for warning about mismatching expected vs actual component "
 "consumption quantities for MOs"
 msgstr ""
+"Үйлдвэрлэлийн захиалгын бүрдэл хэсгийн тооцоолсон болон бодит зарцуулалтын "
+"зөрүүг анхааруулах туслах"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_split_multi
@@ -6987,7 +7234,7 @@ msgstr "Дамжлага"
 #. odoo-python
 #: code:addons/mrp/models/mrp_workcenter.py:0
 msgid "Work Center Blocked: %s"
-msgstr ""
+msgstr "Дамжлага түгжигдсэн: %s"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_workcenter_capacity
@@ -7014,7 +7261,7 @@ msgstr "Дамжлагын Нэр"
 #. odoo-python
 #: code:addons/mrp/models/mrp_workcenter.py:0
 msgid "Work Center Unblocked"
-msgstr ""
+msgstr "Дамжлагын түгжээ тайлагдсан"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_routing_workcenter
@@ -7085,7 +7332,7 @@ msgstr "Ажлын Захиалгууд"
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.mrp_workorder_report
 msgid "Work Orders Analysis"
-msgstr ""
+msgstr "Ажлын захиалгын шинжилгээ"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.mrp_workorder_workcenter_report
@@ -7199,17 +7446,17 @@ msgstr "Ажлын захиалга"
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_workcenter_productivity_loss_type
 msgid "Workorder Productivity Loss Type"
-msgstr ""
+msgstr "Ажлын захиалгын бүтээмжийн алдагдлын төрөл"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__wo_properties_definition
 msgid "Workorder Properties"
-msgstr ""
+msgstr "Ажлын захиалгын шинж чанар"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Workorder Title..."
-msgstr ""
+msgstr "Ажлын захиалгын гарчиг..."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__search_date_category__yesterday
@@ -7287,13 +7534,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot cancel a manufacturing order that is already done."
-msgstr ""
+msgstr "Дууссан үйлдвэрлэлийн захиалгыг цуцлах боломжгүй."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_workorder.py:0
 msgid "You cannot change the workcenter of a work order that is done."
-msgstr ""
+msgstr "Дууссан ажлын захиалгын дамжлагыг өөрчлөх боломжгүй."
 
 #. module: mrp
 #. odoo-python
@@ -7312,7 +7559,7 @@ msgstr "Циклэн хамаарал үүсгэх боломжгүй."
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot delete a manufacturing order that is already done."
-msgstr ""
+msgstr "Дууссан үйлдвэрлэлийн захиалгыг устгах боломжгүй."
 
 #. module: mrp
 #. odoo-python
@@ -7348,18 +7595,20 @@ msgid ""
 "You cannot set a scrap location as the destination location for a "
 "manufacturing type operation."
 msgstr ""
+"Үйлдвэрлэлийн төрлийн ажиллагааны хүрэх байрлалд хаягдлын байрлал тохируулах "
+"боломжгүй."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot set more than 1 lot"
-msgstr ""
+msgstr "1-ээс олон цуврал тохируулах боломжгүй"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot set more than 1 lot per product"
-msgstr ""
+msgstr "Бараа бүрд 1-ээс олон цуврал тохируулах боломжгүй"
 
 #. module: mrp
 #. odoo-python
@@ -7392,6 +7641,9 @@ msgid ""
 "the bill of materials.\n"
 "                        Please confirm it has been done on purpose."
 msgstr ""
+"Та дараах барааг тооцоолсноос өөр тоо хэмжээгээр зарцуулсан\n"
+"                        болон/эсвэл орцод ороогүй бараа зарцуулсан байна.\n"
+"                        Үүнийг зориуд хийсэн эсэхээ баталгаажуулна уу."
 
 #. module: mrp
 #. odoo-python
@@ -7438,7 +7690,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_backorder
 msgid "You produced less than the initial demand"
-msgstr ""
+msgstr "Та анхны хэрэгцээнээс бага үйлдвэрлэсэн байна"
 
 #. module: mrp
 #. odoo-python
@@ -7459,32 +7711,32 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__zpl_preview
 msgid "ZPL Preview"
-msgstr ""
+msgstr "ZPL урьдчилан харах"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__zpl_template
 msgid "ZPL Template"
-msgstr ""
+msgstr "ZPL загвар"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
 msgid "^FO14,67^BY2^BCN,74,N^FH^FD"
-msgstr ""
+msgstr "^FO14,67^BY2^BCN,74,N^FH^FD"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
 msgid "^FO14,90^A0N,22^FB378,1,0,C^FDNo barcode available^FS"
-msgstr ""
+msgstr "^FO14,90^A0N,22^FB378,1,0,C^FDNo barcode available^FS"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
 msgid "^FO222,159^A0N,21,16^FB170,1,0,R^FH^FD"
-msgstr ""
+msgstr "^FO222,159^A0N,21,16^FB170,1,0,R^FH^FD"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
 msgid "^FS"
-msgstr ""
+msgstr "^FS"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
@@ -7492,6 +7744,8 @@ msgid ""
 "^FS\n"
 "^FO14,159^A0N,21,16^FB170,1,0,L^FH^FD"
 msgstr ""
+"^FS\n"
+"^FO14,159^A0N,21,16^FB170,1,0,L^FH^FD"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
@@ -7499,6 +7753,8 @@ msgid ""
 "^FS\n"
 "^FO250,23^A0N,23,18^FB142,1,0,R^FH^FD"
 msgstr ""
+"^FS\n"
+"^FO250,23^A0N,23,18^FB142,1,0,R^FH^FD"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
@@ -7507,6 +7763,9 @@ msgid ""
 "^LL203\n"
 "^FO14,23^A0N,23^FB235,1,0,L^FH^FD"
 msgstr ""
+"^PW406\n"
+"^LL203\n"
+"^FO14,23^A0N,23^FB235,1,0,L^FH^FD"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
@@ -7516,7 +7775,7 @@ msgstr "цуцлагдсан"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_serials_form
 msgid "copy paste a list and/or use Generate"
-msgstr ""
+msgstr "жагсаалт хуулж буулгах ба/эсвэл Үүсгэх товчийг ашиглах"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
@@ -7553,7 +7812,7 @@ msgstr "Үйлдвэрлэлийн захиалга"
 #. odoo-python
 #: code:addons/mrp/report/stock_allocation_report.py:0
 msgid "manufacturing orders"
-msgstr ""
+msgstr "үйлдвэрлэлийн захиалгууд"
 
 #. module: mrp
 #. odoo-python
@@ -7579,7 +7838,7 @@ msgstr "дамжлагын төв бүрээр"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "product_qty"
-msgstr ""
+msgstr "product_qty"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.production_message

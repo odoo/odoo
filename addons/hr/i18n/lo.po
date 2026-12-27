@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:48+0000\n"
-"PO-Revision-Date: 2026-12-07 00:08+0000\n"
+"POT-Creation-Date: 2026-12-25 17:36+0000\n"
+"PO-Revision-Date: 2026-12-24 04:33+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-20/hr/lo/>\n"
 "Language: lo\n"
@@ -1401,6 +1401,12 @@ msgid "City"
 msgstr "ເມືອງ"
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/reminder/reminder_popover.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__coach_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__coach_id
 msgid "Coach"
@@ -1911,6 +1917,9 @@ msgid ""
 "today or earlier, the departure is applied on confirmation; otherwise it is "
 "scheduled for that date."
 msgstr ""
+"ວັນທີທີ່ພະນັກງານ (ແລະ ຜູ້ໃຊ້ຂອງເຂົາເຈົ້າ, ຖ້າບໍ່ມີພະນັກງານອື່ນທີ່ຍັງເຄື່ອນໄຫວຢູ່) ຈະຖືກເກັບມ້ຽນ, "
+"ໂດຍຄ່າເລີ່ມຕົ້ນແມ່ນມື້ຖັດໄປຫຼັງຈາກການອອກວຽກ. ຖ້າເປັນມື້ນີ້ ຫຼື ກ່ອນໜ້ານີ້, "
+"ການອອກວຽກຈະຖືກນຳໃຊ້ເມື່ອຢືນຢັນ; ຖ້າບໍ່ດັ່ງນັ້ນ ຈະຖືກກຳນົດໄວ້ສຳລັບວັນທີດັ່ງກ່າວ."
 
 #. module: hr
 #. odoo-javascript
@@ -2630,13 +2639,13 @@ msgstr "ສິ້ນສຸດການຮ່ວມງານ"
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "End of Collaboration cancelled"
-msgstr ""
+msgstr "ການສິ້ນສຸດການຮ່ວມງານຖືກຍົກເລີກ"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "End of Collaboration planned"
-msgstr ""
+msgstr "ການສິ້ນສຸດການຮ່ວມງານຖືກວາງແຜນໄວ້"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__trial_date_end
@@ -5883,6 +5892,12 @@ msgid "Today Location Name"
 msgstr "ຊື່ສະຖານທີ່ມື້ນີ້"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_tree
+msgid "Today's Work Location"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "Total"
@@ -6358,7 +6373,6 @@ msgstr "ອີເມວບ່ອນເຮັດວຽກ"
 #: model:ir.model.fields,field_description:hr.field_resource_resource__work_location_id
 #: model_terms:ir.ui.view,arch_db:hr.hr_work_location_form_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_work_location_tree_view
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_tree
 msgid "Work Location"
 msgstr "ສະຖານທີ່ເຮັດວຽກ"
 
@@ -6449,11 +6463,6 @@ msgstr "ເບີໂທລະສັບບ່ອນເຮັດວຽກທີ່
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__work_phone_sanitized
 msgid "Work Phone Sanitized"
 msgstr "ເບີໂທລະສັບບ່ອນເຮັດວຽກທີ່ປັບຮູບແບບມາດຕະຖານແລ້ວ"
-
-#. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
-msgid "Work location"
-msgstr "ສະຖານທີ່ເຮັດວຽກ"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__resource_calendar_id
@@ -6591,7 +6600,7 @@ msgstr "ທ່ານບໍ່ມີສິດໃນການໂຫຼດຂໍ້
 #. odoo-python
 #: code:addons/hr/wizard/hr_bank_account_allocation_wizard_line.py:0
 msgid "You do not have the rights to trust or un-trust accounts."
-msgstr ""
+msgstr "ທ່ານບໍ່ມີສິດໃນການກຳນົດຄວາມເຊື່ອຖື ຫຼື ຍົກເລີກຄວາມເຊື່ອຖືບັນຊີ."
 
 #. module: hr
 #: model_terms:hr.job,description:hr.job_trainee
@@ -6807,6 +6816,9 @@ msgstr "ບ່ອນເຮັດວຽກ"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__work_permit_name
 msgid "work_permit_name"
 msgstr "work_permit_name"
+
+#~ msgid "Work location"
+#~ msgstr "ສະຖານທີ່ເຮັດວຽກ"
 
 #~ msgid "bachelor"
 #~ msgstr "ປະລິນຍາຕີ"

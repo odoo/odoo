@@ -11,16 +11,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:38+0000\n"
-"PO-Revision-Date: 2026-08-31 20:45+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-s19-4/"
-"pos_hr/mn/>\n"
+"PO-Revision-Date: 2026-12-22 07:33+0000\n"
+"Last-Translator: Lodoikhuu <baskhuujacara@gmail.com>\n"
+"Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-20/pos_hr/"
+"mn/>\n"
 "Language: mn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_hr
 #: model:ir.module.module,description:base.module_pos_hr
@@ -31,11 +31,16 @@ msgid ""
 "The actual till still requires one user but an unlimited number of employees "
 "can log on to that till and process sales.\n"
 msgstr ""
+"\n"
+"Энэ модуль нь ажилтнуудад (хэрэглэгч биш) зураасан код, PIN дугаар эсвэл "
+"хоёуланг нь ашиглан Борлуулалтын цэгийн аппликейшнд нэвтрэх боломж олгоно.\n"
+"Кассын хувьд нэг хэрэглэгч шаардлагатай хэвээр боловч тухайн касст "
+"хязгааргүй тооны ажилтан нэвтэрч борлуулалт хийх боломжтой.\n"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_manager_employee_ids
 msgid " Full access, including reporting, cash management, and session close."
-msgstr ""
+msgstr " Тайлан, бэлэн мөнгөний удирдлага, сэшн хаалт зэрэг бүрэн эрхтэй."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_cashier_employee_ids
@@ -43,31 +48,33 @@ msgid ""
 " Full register access. Can process sales, discounts, refunds, and close out "
 "payments."
 msgstr ""
+" Кассын бүрэн эрхтэй. Борлуулалт, хөнгөлөлт, буцаалт хийж, төлбөрийг хаах "
+"боломжтой."
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.single_employee_sales_report
 msgid "Abigal Peterson"
-msgstr ""
+msgstr "Abigal Peterson"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_daily_sales_reports_wizard__add_report_per_employee
 msgid "Add a report per each employee"
-msgstr ""
+msgstr "Ажилтан тус бүрээр тайлан нэмэх"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__logged_employee_ids
 msgid "All employees who have logged into the current session"
-msgstr ""
+msgstr "Одоогийн сэшнд нэвтэрсэн бүх ажилтан"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_session__logged_employee_ids
 msgid "All employees who have logged into this session"
-msgstr ""
+msgstr "Энэ сэшнд нэвтэрсэн бүх ажилтан"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_account_bank_statement_line
 msgid "Bank Transaction"
-msgstr ""
+msgstr "Банкны гүйлгээ"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__restrictive_employee_ids
@@ -76,18 +83,24 @@ msgid ""
 "Can process sales and close payments, but not apply discounts, refunds, or "
 "cancel orders."
 msgstr ""
+"Борлуулалт хийж, төлбөр хаах боломжтой. Харин хөнгөлөлт, буцаалт хийх, "
+"захиалга цуцлах боломжгүй."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__supervised_employee_ids
 msgid ""
 "Can process sales, but a higher level must approve before payment is closed"
 msgstr ""
+"Борлуулалт хийх боломжтой, гэхдээ төлбөр хаахын өмнө дээд түвшний ажилтан "
+"зөвшөөрөх ёстой"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_supervised_employee_ids
 msgid ""
 "Can process sales, but a higher level must approve before payment is closed."
 msgstr ""
+"Борлуулалт хийх боломжтой, гэхдээ төлбөр хаахын өмнө дээд түвшний ажилтан "
+"зөвшөөрөх ёстой."
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.view_pos_daily_sales_reports_wizard
@@ -95,12 +108,14 @@ msgid ""
 "Cannot generate report per employee: only one employee logged in during this "
 "session."
 msgstr ""
+"Ажилтан тус бүрээр тайлан гаргах боломжгүй: энэ сэшнд зөвхөн нэг ажилтан "
+"нэвтэрсэн байна."
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Cash in/out"
-msgstr ""
+msgstr "Мөнгө оруулах/гаргах"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_order__employee_id
@@ -116,12 +131,12 @@ msgstr "Кассчин"
 #. odoo-python
 #: code:addons/pos_hr/models/pos_order.py:0
 msgid "Cashier %s"
-msgstr ""
+msgstr "Кассчин %s"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_order__cashier
 msgid "Cashier name"
-msgstr ""
+msgstr "Кассчны нэр"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_res_config_settings
@@ -131,7 +146,7 @@ msgstr "Тохиргооны тохируулга"
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_res_partner
 msgid "Contact"
-msgstr ""
+msgstr "Харилцах хаяг"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -142,7 +157,7 @@ msgstr "Тоолсон"
 #. module: pos_hr
 #: model:ir.model,website_form_label:pos_hr.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Захиалагч үүсгэх"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -185,52 +200,52 @@ msgstr "Ажилтан"
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.single_employee_sales_report
 msgid "Employee Sales Report"
-msgstr ""
+msgstr "Ажилтны борлуулалтын тайлан"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.single_employee_sales_report
 msgid "Employee:"
-msgstr ""
+msgstr "Ажилтан:"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.view_pos_session_form_inherit_pos_hr
 msgid "Employees"
-msgstr ""
+msgstr "Ажилтнууд"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__cashier_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_cashier_employee_ids
 msgid "Employees with cashier level access"
-msgstr ""
+msgstr "Кассчны түвшний эрхтэй ажилтнууд"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__manager_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_manager_employee_ids
 msgid "Employees with manager level access"
-msgstr ""
+msgstr "Менежерийн түвшний эрхтэй ажилтнууд"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__restrictive_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_restrictive_employee_ids
 msgid "Employees with restrictive level access"
-msgstr ""
+msgstr "Хязгаарлагдмал түвшний эрхтэй ажилтнууд"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__supervised_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_supervised_employee_ids
 msgid "Employees with supervised level access"
-msgstr ""
+msgstr "Хяналттай түвшний эрхтэй ажилтнууд"
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/screens/login_screen/login_screen.xml:0
 msgid "Enter your PIN"
-msgstr ""
+msgstr "PIN кодоо оруулна уу"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__manager_employee_ids
 msgid "Full access, including reporting, cash management, and session close."
-msgstr ""
+msgstr "Тайлан, бэлэн мөнгөний удирдлага, сэшн хаалт зэрэг бүрэн эрхтэй."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__cashier_employee_ids
@@ -238,6 +253,8 @@ msgid ""
 "Full register access. Can process sales, discounts, refunds, and close out "
 "payments."
 msgstr ""
+"Кассын бүрэн эрхтэй. Борлуулалт, хөнгөлөлт, буцаалт хийж, төлбөрийг хаах "
+"боломжтой."
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_account_bank_statement_line__id
@@ -259,7 +276,7 @@ msgstr "ID"
 #. module: pos_hr
 #: model:ir.module.module,summary:base.module_pos_hr
 msgid "Link module between Point of Sale and HR"
-msgstr ""
+msgstr "Борлуулалтын цэг болон Хүний нөөцийг холбох модуль"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -272,25 +289,25 @@ msgstr "Түгжих"
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__logged_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_pos_session__logged_employee_ids
 msgid "Logged In Cashiers"
-msgstr ""
+msgstr "Нэвтэрсэн кассчид"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Manager"
-msgstr ""
+msgstr "Менежер"
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/components/popups/cashier_selection_popup/cashier_selection_popup.xml:0
 msgid "More..."
-msgstr ""
+msgstr "Бусад..."
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/services/pos_store.js:0
 msgid "No Cashiers"
-msgstr ""
+msgstr "Кассчин алга"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -299,6 +316,8 @@ msgid ""
 "Only the cashier linked to the logged-in user (%s) can proceed to the "
 "Backend."
 msgstr ""
+"Зөвхөн нэвтэрсэн хэрэглэгчтэй (%s) холбогдсон кассчин удирдлагын хэсэг рүү "
+"орох боломжтой."
 
 #. module: pos_hr
 #. odoo-javascript
@@ -310,13 +329,13 @@ msgstr "Сэшн нээх"
 #. odoo-python
 #: code:addons/pos_hr/models/pos_session.py:0
 msgid "Opened register"
-msgstr ""
+msgstr "Кассыг нээсэн"
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Opening"
-msgstr ""
+msgstr "Нээлт"
 
 #. module: pos_hr
 #. odoo-python
@@ -329,12 +348,12 @@ msgstr "Бусад"
 #: code:addons/pos_hr/static/src/app/plugins/access_right_plugin.js:0
 #: code:addons/pos_hr/static/src/app/services/pos_store.js:0
 msgid "PIN not found"
-msgstr ""
+msgstr "PIN олдсонгүй"
 
 #. module: pos_hr
 #: model:ir.module.module,shortdesc:base.module_pos_hr
 msgid "POS - HR"
-msgstr ""
+msgstr "ПОС - Хүний нөөц"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -361,12 +380,12 @@ msgstr "Борлуулалтын цэгийн өдрийн тайлан"
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_order
 msgid "Point of Sale Order"
-msgstr ""
+msgstr "ПОС захиалга"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_order_receipt
 msgid "Point of Sale Order Receipt Generator"
-msgstr ""
+msgstr "ПОС захиалгын баримт үүсгэгч"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_report_pos_order
@@ -376,7 +395,7 @@ msgstr "ПОС захиалгын тайлан"
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_payment
 msgid "Point of Sale Payment"
-msgstr ""
+msgstr "Борлуулалтын цэгийн төлбөр"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_session
@@ -392,58 +411,58 @@ msgstr "Барааны хувилбар"
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Restrictive"
-msgstr ""
+msgstr "Хязгаарлагдмал"
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/components/popups/cashier_selection_popup/cashier_selection_popup.xml:0
 msgid "Select Cashier"
-msgstr ""
+msgstr "Кассчин сонгох"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Select Employee(s)"
-msgstr ""
+msgstr "Ажилтан сонгох"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_report_pos_hr_single_employee_sales_report
 msgid "Session sales details for a single employee"
-msgstr ""
+msgstr "Нэг ажилтны сэшний борлуулалтын дэлгэрэнгүй"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Supervised"
-msgstr ""
+msgstr "Хяналттай"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_session__employee_id
 msgid "The employee who currently uses the cash register"
-msgstr ""
+msgstr "Касс дээр одоо ажиллаж буй ажилтан"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_account_bank_statement_line__employee_id
 msgid "The employee who made the cash move."
-msgstr ""
+msgstr "Мөнгөний хөдөлгөөн хийсэн ажилтан."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_order__employee_id
 #: model:ir.model.fields,help:pos_hr.field_pos_payment__employee_id
 msgid "The employee who uses the cash register."
-msgstr ""
+msgstr "Касс дээр ажилладаг ажилтан."
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/services/pos_store.js:0
 msgid "There is no cashier available."
-msgstr ""
+msgstr "Боломжит кассчин алга."
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/screens/login_screen/login_screen.xml:0
 msgid "Unlock Register"
-msgstr ""
+msgstr "Кассын түгжээг тайлах"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -461,6 +480,10 @@ msgid ""
 "Employee: %(employee)s\n"
 "PoS Config(s): %(config_list)s"
 msgstr ""
+"Идэвхтэй ПОС сэшнд ашиглагдаж болзошгүй ажилтныг устгах боломжгүй. Эхлээд "
+"сэшнүүдийг хаана уу:\n"
+"Ажилтан: %(employee)s\n"
+"ПОС тохиргоо: %(config_list)s"
 
 #~ msgid "Bank Statement Line"
 #~ msgstr "Касс, харилцахын хуулганы мөр"

@@ -12,9 +12,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~11.5\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-11 17:42+0000\n"
-"PO-Revision-Date: 2026-08-31 20:12+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Bosnian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-22 21:21+0000\n"
+"Last-Translator: Zvonimir Galić <zvonimir.galic@viavista.ba>\n"
+"Language-Team: Bosnian <https://translate.odoo.com/projects/odoo-20/"
 "base_import_module/bs/>\n"
 "Language: bs\n"
 "MIME-Version: 1.0\n"
@@ -22,7 +22,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: base_import_module
 #: model:ir.module.module,description:base.module_base_import_module
@@ -35,6 +35,13 @@ msgid ""
 "files and static assests)\n"
 "for customization purpose.\n"
 msgstr ""
+"\n"
+"Uvezite prilagođeni modul podataka\n"
+"============================\n"
+"\n"
+"Ovaj modul omogućava ovlaštenim korisnicima da uvezu prilagođeni modul "
+"podataka (.xml datoteke i statička sredstva)\n"
+"u svrhu prilagođavanja.\n"
 
 #. module: base_import_module
 #. odoo-python
@@ -46,11 +53,15 @@ msgid ""
 "If you need Website themes, it can be downloaded from https://github.com/"
 "odoo/design-themes.\n"
 msgstr ""
+"\n"
+"Za instalaciju podatkovnog modula možda vam je potrebna Enterprise verzija. "
+"Više informacija potražite na https://www.odoo.com/pricing-plan.\n"
+"Ako su vam potrebne teme za web stranicu, možete ih preuzeti sa https://"
+"github.com/odoo/design-themes.\n"
 
 #. module: base_import_module
 #: model_terms:ir.ui.view,arch_db:base_import_module.module_form_apps_inherit
 #: model_terms:ir.ui.view,arch_db:base_import_module.module_view_kanban_apps_inherit
-#, fuzzy
 msgid "Activate"
 msgstr "Aktiviraj"
 
@@ -58,14 +69,13 @@ msgstr "Aktiviraj"
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 #: model_terms:ir.ui.view,arch_db:base_import_module.view_module_filter_apps_inherit
-#, fuzzy
 msgid "Apps"
 msgstr "Aplikacije"
 
 #. module: base_import_module
 #: model:ir.module.module,shortdesc:base.module_base_import_module
 msgid "Base import module"
-msgstr ""
+msgstr "Osnovni uvozni modul"
 
 #. module: base_import_module
 #: model_terms:ir.ui.view,arch_db:base_import_module.view_base_module_import
@@ -78,18 +88,20 @@ msgstr "Zatvori"
 msgid ""
 "Connection to %(url)s failed, the module %(module)s cannot be downloaded."
 msgstr ""
+"Povezivanje sa %(url)s nije uspjelo, modul %(module)s nije moguće preuzeti."
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 msgid "Connection to %s failed The list of industry modules cannot be fetched"
 msgstr ""
+"Povezivanje sa %s nije uspjelo. Listu modula industrija nije moguće dohvatiti"
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/controllers/main.py:0
 msgid "Could not select database '%s'"
-msgstr ""
+msgstr "Nije moguće odabrati bazu podataka '%s'"
 
 #. module: base_import_module
 #: model:ir.model.fields,field_description:base_import_module.field_base_import_module__create_uid
@@ -118,31 +130,36 @@ msgid ""
 " %(error_message)s \n"
 "\n"
 msgstr ""
+"Greška pri uvozu modula '%(module)s'.\n"
+"\n"
+" %(error_message)s \n"
+"\n"
 
 #. module: base_import_module
 #: model:ir.model.fields,field_description:base_import_module.field_ir_module_module__total_lines_of_code
 msgid "Extra lines of Code"
-msgstr ""
+msgstr "Dodatni redovi koda"
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 msgid "File '%s' exceed maximum allowed file size"
-msgstr ""
+msgstr "Datoteka '%s' prekoračuje najveću dozvoljenu veličinu"
 
 #. module: base_import_module
 #: model:ir.model.fields,field_description:base_import_module.field_base_import_module__force
 msgid "Force init"
-msgstr ""
+msgstr "Forsiraj inicijalizaciju"
 
 #. module: base_import_module
 #: model:ir.model.fields,help:base_import_module.field_base_import_module__force
 msgid "Force init mode even if installed. (will update `noupdate='1'` records)"
 msgstr ""
+"Forsiraj inicijalizaciju čak i ako je instaliran (ažuriraće zapise sa "
+"`noupdate='1'`)"
 
 #. module: base_import_module
 #: model:ir.model,name:base_import_module.model_ir_http
-#, fuzzy
 msgid "HTTP Routing"
 msgstr "HTTP rutiranje"
 
@@ -157,7 +174,7 @@ msgstr "ID"
 #. module: base_import_module
 #: model:ir.model.fields,field_description:base_import_module.field_base_import_module__import_message
 msgid "Import Message"
-msgstr ""
+msgstr "Poruka pri uvozu"
 
 #. module: base_import_module
 #: model:ir.actions.act_window,name:base_import_module.action_view_base_module_import
@@ -169,35 +186,33 @@ msgstr "Uvezi Modul"
 #. module: base_import_module
 #: model:ir.model.fields,field_description:base_import_module.field_base_import_module__with_demo
 msgid "Import demo data of module"
-msgstr ""
+msgstr "Uvezi demo podatke modula"
 
 #. module: base_import_module
 #: model:ir.model.fields,field_description:base_import_module.field_ir_module_module__imported
 msgid "Imported Module"
-msgstr ""
+msgstr "Uvezeni modul"
 
 #. module: base_import_module
 #: model:ir.model.fields.selection,name:base_import_module.selection__ir_module_module__module_type__industries
-#, fuzzy
 msgid "Industries"
 msgstr "Industrije"
 
 #. module: base_import_module
 #: model_terms:ir.ui.view,arch_db:base_import_module.view_base_module_import
-#, fuzzy
 msgid "Install"
-msgstr "Instalacija"
+msgstr "Instaliraj"
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 msgid "Install an Industry"
-msgstr ""
+msgstr "Instaliraj industriju"
 
 #. module: base_import_module
 #: model_terms:ir.ui.view,arch_db:base_import_module.view_base_module_import
 msgid "Install the application"
-msgstr ""
+msgstr "Instaliraj aplikaciju"
 
 #. module: base_import_module
 #: model:ir.model.fields,field_description:base_import_module.field_base_import_module__write_uid
@@ -211,7 +226,6 @@ msgstr "Zadnje ažurirano"
 
 #. module: base_import_module
 #: model_terms:ir.ui.view,arch_db:base_import_module.view_base_module_import
-#, fuzzy
 msgid "Load demo data"
 msgstr "Učitaj demo podatke"
 
@@ -222,6 +236,8 @@ msgid ""
 "Load demo data to test the industry's features with sample records. Do not "
 "load them if this is your production database."
 msgstr ""
+"Učitajte demo podatke kako biste testirali funkcije industrije na primjerima "
+"zapisa. Nemojte ih učitavati ako je ovo vaša produkcijska baza podataka."
 
 #. module: base_import_module
 #: model:ir.model,name:base_import_module.model_ir_module_module
@@ -236,29 +252,30 @@ msgstr ".ZIP datoteka modula"
 #. module: base_import_module
 #: model:ir.model.fields,field_description:base_import_module.field_ir_module_module__module_type
 msgid "Module Type"
-msgstr ""
+msgstr "Vrsta modula"
 
 #. module: base_import_module
 #: model_terms:ir.ui.view,arch_db:base_import_module.view_base_module_import
 msgid "Module file (.zip)"
-msgstr ""
+msgstr "Datoteka modula (.zip)"
 
 #. module: base_import_module
 #: model:ir.model.fields,field_description:base_import_module.field_base_import_module__modules_dependencies
 msgid "Modules Dependencies"
-msgstr ""
+msgstr "Zavisnosti modula"
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 msgid "No file sent."
-msgstr ""
+msgstr "Nijedna datoteka nije poslana."
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 msgid "No manifest found in '%(modules)s'. Can't import the zip file."
 msgstr ""
+"U '%(modules)s' nije pronađen manifest. Zip datoteku nije moguće uvesti."
 
 #. module: base_import_module
 #: model_terms:ir.ui.view,arch_db:base_import_module.view_base_module_import
@@ -266,6 +283,8 @@ msgid ""
 "Note: you can only import data modules (.xml files, i18n files and static "
 "assets)"
 msgstr ""
+"Napomena: možete uvoziti samo podatkovne module (.xml datoteke, i18n "
+"datoteke i statičke resurse)"
 
 #. module: base_import_module
 #: model:ir.model.fields,help:base_import_module.field_ir_module_module__total_lines_of_code
@@ -274,29 +293,32 @@ msgid ""
 "For exact pricing details, please contact your account manager or visit "
 "odoo.com/pricing."
 msgstr ""
+"Broj redova koda koji se mogu naplatiti u okviru Enterprise pretplate. Za "
+"tačne cijene obratite se svom menadžeru naloga ili posjetite odoo.com/"
+"pricing."
 
 #. module: base_import_module
 #: model:ir.model.fields.selection,name:base_import_module.selection__ir_module_module__module_type__official
 msgid "Official Apps"
-msgstr ""
+msgstr "Zvanične aplikacije"
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 msgid "Only administrators can install data modules."
-msgstr ""
+msgstr "Samo administratori mogu instalirati podatkovne module."
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/controllers/main.py:0
 msgid "Only administrators can upload a module"
-msgstr ""
+msgstr "Samo administratori mogu učitati modul"
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 msgid "Only zip files are supported."
-msgstr ""
+msgstr "Podržane su samo ZIP datoteke."
 
 #. module: base_import_module
 #: model:ir.model.fields,field_description:base_import_module.field_base_import_module__state
@@ -307,7 +329,7 @@ msgstr "Status"
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 msgid "Studio customizations require the Odoo Studio app."
-msgstr ""
+msgstr "Studio prilagođavanja zahtijevaju aplikaciju Odoo Studio."
 
 #. module: base_import_module
 #. odoo-python
@@ -316,6 +338,8 @@ msgid ""
 "The assets path in the manifest of imported module '%(module_name)s' cannot "
 "contain glob wildcards (e.g., *, **)."
 msgstr ""
+"Putanja resursa u manifestu uvezenog modula '%(module_name)s' ne smije "
+"sadržavati glob zamjenske znakove (npr. *, **)."
 
 #. module: base_import_module
 #. odoo-python
@@ -324,6 +348,8 @@ msgid ""
 "The installation of the data module would fail as the following dependencies "
 "can't be found in the addons-path:\n"
 msgstr ""
+"Instalacija podatkovnog modula ne bi uspjela jer sljedeće zavisnosti nisu "
+"pronađene u addons-path:\n"
 
 #. module: base_import_module
 #. odoo-python
@@ -331,23 +357,24 @@ msgstr ""
 msgid ""
 "The list of industry applications cannot be fetched. Please try again later"
 msgstr ""
+"Listu aplikacija za industrije nije moguće dohvatiti. Pokušajte ponovo "
+"kasnije"
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 msgid "The module %s cannot be downloaded"
-msgstr ""
+msgstr "Modul %s nije moguće preuzeti"
 
 #. module: base_import_module
 #. odoo-python
 #: code:addons/base_import_module/models/ir_module.py:0
 msgid "Unknown module dependencies:"
-msgstr ""
+msgstr "Nepoznate zavisnosti modula:"
 
 #. module: base_import_module
 #: model_terms:ir.ui.view,arch_db:base_import_module.module_form_apps_inherit
 #: model_terms:ir.ui.view,arch_db:base_import_module.module_view_kanban_apps_inherit
-#, fuzzy
 msgid "Upgrade"
 msgstr "Nadogradi"
 

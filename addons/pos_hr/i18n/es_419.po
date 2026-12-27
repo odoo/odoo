@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:38+0000\n"
-"PO-Revision-Date: 2026-11-30 16:34+0000\n"
+"PO-Revision-Date: 2026-12-22 16:19+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-20/pos_hr/es_419/>\n"
@@ -42,6 +42,8 @@ msgstr ""
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_manager_employee_ids
 msgid " Full access, including reporting, cash management, and session close."
 msgstr ""
+" Acceso completo, incluidos los reportes, la gestión de efectivo y el cierre "
+"de sesiones."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_cashier_employee_ids
@@ -49,6 +51,8 @@ msgid ""
 " Full register access. Can process sales, discounts, refunds, and close out "
 "payments."
 msgstr ""
+" Acceso completo a la caja registradora. Puede procesar ventas, aplicar "
+"descuentos, realizar reembolsos y cerrar pagos."
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.single_employee_sales_report
@@ -73,7 +77,7 @@ msgstr "Todos los empleados que han iniciado sesión en esta sesión"
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_account_bank_statement_line
 msgid "Bank Transaction"
-msgstr ""
+msgstr "Transacción bancaria"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__restrictive_employee_ids
@@ -82,18 +86,24 @@ msgid ""
 "Can process sales and close payments, but not apply discounts, refunds, or "
 "cancel orders."
 msgstr ""
+"Puede procesar ventas y cerrar pagos, pero no aplicar descuentos, realizar "
+"reembolsos ni cancelar órdenes."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__supervised_employee_ids
 msgid ""
 "Can process sales, but a higher level must approve before payment is closed"
 msgstr ""
+"Puede procesar ventas, pero un usuario con un nivel de acceso superior debe "
+"aprobar el cierre del pago"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_supervised_employee_ids
 msgid ""
 "Can process sales, but a higher level must approve before payment is closed."
 msgstr ""
+"Puede procesar ventas, pero un usuario con un nivel de acceso superior debe "
+"aprobar el cierre del pago."
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.view_pos_daily_sales_reports_wizard
@@ -150,7 +160,7 @@ msgstr "Contado"
 #. module: pos_hr
 #: model:ir.model,website_form_label:pos_hr.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Crear un cliente"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -209,25 +219,25 @@ msgstr "Empleados"
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__cashier_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_cashier_employee_ids
 msgid "Employees with cashier level access"
-msgstr ""
+msgstr "Empleados con nivel de acceso de cajero"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__manager_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_manager_employee_ids
 msgid "Employees with manager level access"
-msgstr ""
+msgstr "Empleados con nivel de acceso de gerente"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__restrictive_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_restrictive_employee_ids
 msgid "Employees with restrictive level access"
-msgstr ""
+msgstr "Empleados con nivel de acceso restringido"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__supervised_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_supervised_employee_ids
 msgid "Employees with supervised level access"
-msgstr ""
+msgstr "Empleados con nivel de acceso supervisado"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -239,6 +249,8 @@ msgstr "Ingresa tu NIP"
 #: model:ir.model.fields,help:pos_hr.field_pos_config__manager_employee_ids
 msgid "Full access, including reporting, cash management, and session close."
 msgstr ""
+"Acceso completo, incluidos los reportes, la gestión de efectivo y el cierre "
+"de sesiones."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__cashier_employee_ids
@@ -246,6 +258,8 @@ msgid ""
 "Full register access. Can process sales, discounts, refunds, and close out "
 "payments."
 msgstr ""
+"Acceso completo a la caja registradora. Puede procesar ventas, aplicar "
+"descuentos, realizar reembolsos y cerrar pagos."
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_account_bank_statement_line__id
@@ -267,7 +281,7 @@ msgstr "ID"
 #. module: pos_hr
 #: model:ir.module.module,summary:base.module_pos_hr
 msgid "Link module between Point of Sale and HR"
-msgstr ""
+msgstr "Módulo de conexión entre Punto de venta y RR. HH."
 
 #. module: pos_hr
 #. odoo-javascript
@@ -344,7 +358,7 @@ msgstr "No se encontró el NIP"
 #. module: pos_hr
 #: model:ir.module.module,shortdesc:base.module_pos_hr
 msgid "POS - HR"
-msgstr ""
+msgstr "Punto de venta - RR. HH."
 
 #. module: pos_hr
 #. odoo-javascript
@@ -471,6 +485,10 @@ msgid ""
 "Employee: %(employee)s\n"
 "PoS Config(s): %(config_list)s"
 msgstr ""
+"No puedes eliminar a un empleado que podría estar en uso en una sesión "
+"activa de PdV. Primero cierra las sesiones:\n"
+"Empleado: %(employee)s\n"
+"Configuración (o configuraciones) de PdV: %(config_list)s"
 
 #~ msgid "Bank Statement Line"
 #~ msgstr "Línea de un estado de cuenta bancario"

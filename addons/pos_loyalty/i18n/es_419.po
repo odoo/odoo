@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-12-01 00:08+0000\n"
+"PO-Revision-Date: 2026-12-21 23:22+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-20/pos_loyalty/es_419/>\n"
@@ -47,13 +47,15 @@ msgstr "Un cupón/tarjeta de lealtad debe de tener un código único."
 #. odoo-python
 #: code:addons/pos_loyalty/models/loyalty_card.py:0
 msgid "A customer is required to create a %s card."
-msgstr ""
+msgstr "Necesitas un clienta para crear una tarjeta de %s."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order_line.js:0
 msgid "A gift card or eWallet top-up can't have a negative quantity."
 msgstr ""
+"Una tarjeta de regalo o una recarga de monedero electrónico no puede tener "
+"una cantidad negativa."
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -73,12 +75,12 @@ msgstr ""
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order__active_payment_programs
 msgid "Active Payment Programs"
-msgstr ""
+msgstr "Programas de pago activos"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order__active_rewards
 msgid "Active Rewards"
-msgstr ""
+msgstr "Recompensas activas"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -117,7 +119,7 @@ msgstr "Cualquier producto"
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order__applied_codes
 msgid "Applied Codes"
-msgstr ""
+msgstr "Códigos aplicados"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -146,7 +148,7 @@ msgstr "Regla del código de barras"
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order_line__card_id
 msgid "Card"
-msgstr ""
+msgstr "Tarjeta"
 
 #. module: pos_loyalty
 #: model:ir.model.fields.selection,name:pos_loyalty.selection__barcode_rule__type__coupon
@@ -167,7 +169,7 @@ msgstr "Saldo actual:"
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order__disabled_program_ids
 msgid "Disabled Program"
-msgstr ""
+msgstr "Programa desactivado"
 
 #. module: pos_loyalty
 #: model:ir.ui.menu,name:pos_loyalty.menu_discount_loyalty_type_config
@@ -222,7 +224,7 @@ msgstr "Vencimiento"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order_line.js:0
 msgid "Free Product - %s"
-msgstr ""
+msgstr "Producto gratis - %s"
 
 #. module: pos_loyalty
 #: model:loyalty.reward,description:pos_loyalty.loyalty_program_reward
@@ -238,7 +240,7 @@ msgstr "Tarjeta de regalo"
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order_line__gift_card_vals
 msgid "Gift Card Vals"
-msgstr ""
+msgstr "Valores de la tarjeta de regalo"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -250,7 +252,7 @@ msgstr "Tarjeta de regalo o código de descuento"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/utils/order_payment_validation.js:0
 msgid "Gift card printing failed"
-msgstr ""
+msgstr "Ocurrió un error al imprimir la tarjeta de regalo"
 
 #. module: pos_loyalty
 #: model:ir.ui.menu,name:pos_loyalty.menu_gift_ewallet_type_config
@@ -261,7 +263,7 @@ msgstr "Tarjetas de regalo y monederos electrónicos"
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_pos_order_line__points_cost
 msgid "How many points this reward cost."
-msgstr ""
+msgstr "Cuántos puntos cuesta esta recompensa."
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_account_move_line__id
@@ -332,7 +334,7 @@ msgstr "Regla de lealtad"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order_line.js:0
 msgid "Negative quantity not allowed"
-msgstr ""
+msgstr "Las cantidades negativas no están permitidas"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -348,11 +350,14 @@ msgid ""
 "(needed)s, available: %(available)s). Remove the reward lines from the order "
 "and validate again."
 msgstr ""
+"No hay suficientes puntos para solicitar las recompensas del programa \"%"
+"(program)s\" (necesarios: %(needed)s / disponibles: %(available)s). Elimina "
+"las líneas de recompensa de la orden y vuelve a validarla."
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_card__source_pos_order_id
 msgid "POS Order Reference"
-msgstr ""
+msgstr "Referencia de la orden del PdV"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_pos_order_line__gift_card_vals
@@ -383,7 +388,7 @@ msgstr "Seleccione un producto para esta recompensa"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/services/pos_store.js:0
 msgid "Please select a reward"
-msgstr ""
+msgstr "Selecciona una recompensa"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_program__pos_order_count
@@ -398,7 +403,7 @@ msgstr "Punto de venta"
 #. module: pos_loyalty
 #: model:ir.module.module,shortdesc:base.module_pos_loyalty
 msgid "Point of Sale - Coupons & Loyalty"
-msgstr ""
+msgstr "Punto de venta - Cupones y programas de lealtad"
 
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_pos_config
@@ -433,7 +438,7 @@ msgstr "Punto de venta"
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_program__pos_ok
 msgid "Point of sale"
-msgstr ""
+msgstr "Punto de venta"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order_line__points_cost
@@ -492,7 +497,7 @@ msgstr "Recompensa"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.js:0
 msgid "Select a product"
-msgstr ""
+msgstr "Selecciona un producto"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -528,53 +533,53 @@ msgstr "Gastado:"
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_rule__any_product
 msgid "Technical field, whether all products match"
-msgstr ""
+msgstr "Campo técnico que indica si todos los productos coinciden"
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order.js:0
 msgid "That card code belongs to someone else."
-msgstr ""
+msgstr "El código de esa tarjeta pertenece a otra persona."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order.js:0
 msgid "That card code has already been scanned and activated."
-msgstr ""
+msgstr "Ese código de tarjeta ya se escaneó y activó."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order.js:0
 msgid "That card code is invalid (%s)."
-msgstr ""
+msgstr "El código de esa tarjeta no es válido (%s)."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/services/pos_store.js:0
 msgid "That card has expired (%s)."
-msgstr ""
+msgstr "Esa tarjeta venció (%s)."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order.js:0
 msgid "That card program requires a specific pricelist."
-msgstr ""
+msgstr "El programa de esa tarjeta requiere una lista de precios específica."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/services/pos_store.js:0
 msgid "That coupon is invalid (%s)."
-msgstr ""
+msgstr "Ese cupón no es válido (%s)."
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_card__source_pos_order_id
 msgid "The POS order from which coupon is generated"
-msgstr ""
+msgstr "Orden de PdV desde la que se genera el cupón"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_pos_order_line__card_id
 msgid "The card used to claim that reward."
-msgstr ""
+msgstr "La tarjeta que se usa para solicitar esa recompensa."
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -591,6 +596,8 @@ msgstr ""
 #: code:addons/pos_loyalty/static/src/app/utils/order_payment_validation.js:0
 msgid "The gift card could not be printed. Reprint it from the order."
 msgstr ""
+"No fue posible imprimir la tarjeta de regalo. Vuelve a imprimirla desde la "
+"orden."
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_mail__pos_report_print_id
@@ -608,6 +615,8 @@ msgid ""
 "The reward \"%s\" contains an error in its domain, your domain must be "
 "compatible with the PoS client"
 msgstr ""
+"La recompensa \"%s\" contiene un error en su dominio; el dominio debe ser "
+"compatible con el cliente de PdV"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_pos_order_line__reward_id
@@ -619,6 +628,8 @@ msgstr "La recompensa relacionada con esta línea."
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.js:0
 msgid "This eWallet has no product available to refund to."
 msgstr ""
+"Este monedero electrónico no tiene ningún producto disponible para realizar "
+"un reembolso."
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -662,6 +673,7 @@ msgstr "Hasta:"
 #: model:ir.module.module,summary:base.module_pos_loyalty
 msgid "Use Coupons, Gift Cards and Loyalty programs in Point of Sale"
 msgstr ""
+"Usa cupones, tarjetas de regalo y programas de lealtad en Punto de venta"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -711,19 +723,19 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "eWallet"
-msgstr ""
+msgstr "Monedero electrónico"
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "eWallet Pay"
-msgstr ""
+msgstr "Pago con monedero electrónico"
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "eWallet Refund"
-msgstr ""
+msgstr "Reembolso de monedero electrónico"
 
 #. module: pos_loyalty
 #: model_terms:ir.ui.view,arch_db:pos_loyalty.pos_order_receipt
@@ -733,7 +745,7 @@ msgstr "sin fecha de vencimiento"
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_rule__valid_product_ids
 msgid "these are the products that are valid for this rule."
-msgstr ""
+msgstr "estos son los productos válidos para esta regla."
 
 #~ msgid "used"
 #~ msgstr "usado"

@@ -22,8 +22,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-06 17:49+0000\n"
-"PO-Revision-Date: 2026-12-06 20:48+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2026-12-23 09:33+0000\n"
+"Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/base/de/>"
 "\n"
 "Language: de\n"
@@ -18787,6 +18787,9 @@ msgid ""
 "this sequence may be printed as Code128 barcodes in reports, which only "
 "support ASCII characters."
 msgstr ""
+"%(field)s %(value)s enthält Nicht-ASCII-Zeichen. Durch diese Zeichenfolge "
+"generierte Namen werden in Berichten möglicherweise als Code128-Barcodes "
+"gedruckt, die jedoch nur ASCII-Zeichen unterstützen."
 
 #. module: base
 #. odoo-python
@@ -18795,6 +18798,8 @@ msgid ""
 "The %(vat_label)s number [%(wrong_vat)s] does not seem to be valid. %"
 "(expected_note)s"
 msgstr ""
+"Die %(vat_label)s-Nummer [%(wrong_vat)s] scheint nicht gültig zu sein. %"
+"(expected_note)s"
 
 #. module: base
 #. odoo-python
@@ -18803,6 +18808,8 @@ msgid ""
 "The %(vat_label)s number [%(wrong_vat)s] for %(record_label)s does not seem "
 "to be valid. %(expected_note)s"
 msgstr ""
+"Die %(vat_label)s-Nummer [%(wrong_vat)s] für %(record_label)s scheint nicht "
+"gültig zu sein. %(expected_note)s"
 
 #. module: base
 #. odoo-python
@@ -18819,6 +18826,8 @@ msgid ""
 "The 5-digit branch code as registered with the Revenue Department. Leave "
 "empty for Head Office."
 msgstr ""
+"Der 5-stellige Filialcode, wie er beim Finanzamt registriert ist. Für die "
+"Hauptniederlassung leer lassen."
 
 #. module: base
 #. odoo-python
@@ -18838,6 +18847,8 @@ msgid ""
 "The API key will only be valid for the selected scope and can't be used for "
 "other scopes."
 msgstr ""
+"Der API-Schlüssel ist nur für den ausgewählten Bereich gültig und kann nicht "
+"für andere Bereiche verwendet werden."
 
 #. module: base
 #. odoo-python
@@ -18848,12 +18859,16 @@ msgid ""
 "Where B = National bank code, S = Branch code, C = Account No, k = Check "
 "digit"
 msgstr ""
+"Die IBAN scheint nicht korrekt zu sein. Sie müssen in etwa folgendes "
+"eingeben %s\n"
+"Wobei B = Landesspezifischer Bankschlüssel, S = Branchenschlüssel, C = "
+"Kontonummer, k = Prüfziffer"
 
 #. module: base
 #. odoo-python
 #: code:addons/bank_account_number.py:0
 msgid "The IBAN is invalid, it should begin with the country code"
-msgstr ""
+msgstr "Die IBAN ist ungültig. Sie muss mit dem Ländercode beginnen"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_clearing_label__country_code
@@ -19143,6 +19158,11 @@ msgid ""
 "with higher privileges previously modified it, and you are therefore not "
 "able to modify it yourself while preserving the content."
 msgstr ""
+"Der Feldwert, den Sie speichern möchten (%(model)s %(field)s) (%(record)s), "
+"umfasst Inhalte, die aus Sicherheitsgründen eingeschränkt sind. Es ist "
+"möglich, dass jemand mit mehr Privilegien diesen vorher geändert hat und Sie "
+"können ihn daher nicht selbst bearbeiten und den Inhalt gleichzeitig zu "
+"beihalten."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_cron__first_failure_date
@@ -19209,6 +19229,11 @@ msgid ""
 "most values are empty; trigram indexes speed up text pattern searches. "
 "Leaving this empty does not remove an index that already exists."
 msgstr ""
+"Die Art des für dieses Feld angeforderten Datenbankindex. B-Baum-Indizes "
+"unterstützen Gleichheits- und Bereichssuchen. Das Ausschließen von "
+"Nullwerten verkleinert den Index, wenn die meisten Werte leer sind. Trigramm-"
+"Indizes beschleunigen die Suche nach Textmustern. Wenn Sie dies leer lassen, "
+"wird ein bereits vorhandener Index nicht entfernt."
 
 #. module: base
 #. odoo-python
@@ -19394,7 +19419,7 @@ msgstr "Die einzigen vordefinierten Variablen sind"
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__domain
 msgid "The operations will only be allowed for records in this domain"
-msgstr ""
+msgstr "Die Vorgänge sind nur für Datensätze in dieser Domain zulässig"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__domain
@@ -19416,6 +19441,11 @@ msgid ""
 "You can't traverse non-relational fields (even in the quantum realm). Make "
 "sure only the last field in the path is non-relational."
 msgstr ""
+"Der Pfad, der das Feld „%(searched_field)s“ enthält, enthält ein nicht "
+"relationales Feld (%(current_field)s), das nicht das letzte Feld im Pfad "
+"ist. Sie können keine nichtrelationalen Felder durchlaufen (auch nicht im "
+"Quantenbereich). Stellen Sie sicher, dass nur das letzte Feld im Pfad nicht "
+"relational ist."
 
 #. module: base
 #. odoo-python
@@ -19694,7 +19724,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/bank_account_number.py:0
 msgid "There is no IBAN code."
-msgstr ""
+msgstr "Es gibt keinen IBAN-Code."
 
 #. module: base
 #: model:ir.actions.act_url,name:base.action_third_party
@@ -19707,12 +19737,15 @@ msgstr "Apps von Drittanbietern"
 #: code:addons/bank_account_number.py:0
 msgid "This CLABE does not pass the checksum check, please verify it."
 msgstr ""
+"Diese CLABE hat die Prüfung der Prüfsumme nicht bestanden. Überprüfen Sie "
+"sie."
 
 #. module: base
 #. odoo-python
 #: code:addons/bank_account_number.py:0
 msgid "This IBAN does not pass the validation check, please verify it."
 msgstr ""
+"Diese IBAN hat die Gültigkeitsprüfung nicht bestanden, bitte prüfen Sie sie."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_lang__iso_code
@@ -19878,6 +19911,9 @@ msgid ""
 "This seems to be a multi-company issue, but you do not have access to the "
 "proper company to access the record anyhow."
 msgstr ""
+"Dies scheint ein unternehmensübergreifendes Problem zu sein, aber Sie haben "
+"ohnehin keinen Zugang zum richtigen Unternehmen, um auf den Datensatz "
+"zuzugreifen."
 
 #. module: base
 #. odoo-python
@@ -19886,6 +19922,9 @@ msgid ""
 "This seems to be a multi-company issue, you might be able to access the "
 "record by switching to the company: %s."
 msgstr ""
+"Dies scheint ein unternehmensübergreifendes Problem zu sein. Vielleicht "
+"können Sie auf den Datensatz zugreifen, wenn Sie zu dem Unternehmen "
+"wechseln: %s."
 
 #. module: base
 #. odoo-python
@@ -20023,6 +20062,8 @@ msgstr "Bereit für Upgrade"
 #: code:addons/base/models/res_partner.py:0
 msgid "To explicitly indicate no (valid) VAT, use '/', 'na' or 'NA' instead. "
 msgstr ""
+"Um ausdrücklich anzugeben, dass keine (gültige) Umsatzsteuer anfällt, "
+"verwenden Sie stattdessen „/“, „kA“ oder „k. A.“. "
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -20129,7 +20170,7 @@ msgstr "Verfolgt Async"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Trade Registry Number"
-msgstr ""
+msgstr "Handelsregisternummer"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_model_search
@@ -20190,7 +20231,7 @@ msgstr "Als Ganzes übersetzen"
 #. odoo-python
 #: code:addons/base/models/ir_model.py:0
 msgid "Translated fields only support trigram indexes."
-msgstr ""
+msgstr "Übersetzte Felder unterstützen nur Trigramm-Indizes."
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_translation
@@ -20267,7 +20308,7 @@ msgstr "Ausgelöste Aktion"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__index__trigram
 msgid "Trigram"
-msgstr ""
+msgstr "Trigramm"
 
 #. module: base
 #. odoo-python
@@ -20407,13 +20448,13 @@ msgstr "U - EXTRATERRITORIALE ORGANISATIONEN UND KÖRPERSCHAFTEN"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "UEN"
-msgstr ""
+msgstr "UEN"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "UIDB"
-msgstr ""
+msgstr "UID"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting_localizations_uk
@@ -20810,7 +20851,7 @@ msgstr "Zugehörendes Modell aktualisieren"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__ud
 msgid "Update, Delete"
-msgstr ""
+msgstr "Aktualisieren, Löschen"
 
 #. module: base
 #. odoo-python
@@ -21158,11 +21199,13 @@ msgstr "Benutzer, die explizit dieser Gruppe angehören"
 #: model:ir.model.fields,help:base.field_res_groups__implied_by_ids
 msgid "Users in implying groups are implicitly part of the current group"
 msgstr ""
+"Benutzer in übergeordneten Gruppen sind implizit Teil der aktuellen Gruppe"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups__implied_ids
 msgid "Users in the current group are implicitly part of the implied groups"
 msgstr ""
+"Benutzer der aktuellen Gruppe gehören implizit zu den untergeordneten Gruppen"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups__disjoint_ids
@@ -21170,6 +21213,9 @@ msgid ""
 "Users in the current group cannot be added in disjoint groups. For example, "
 "a user cannot be in the \"Internal\" and \"Portal\" groups at the same time."
 msgstr ""
+"Benutzer, die bereits einer Gruppe angehören, können nicht zu anderen, sich "
+"überschneidenden Gruppen hinzugefügt werden. Ein Benutzer kann "
+"beispielsweise nicht gleichzeitig in den Gruppen „Intern“ und „Portal“ sein."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__uses_default_logo
@@ -21214,7 +21260,7 @@ msgstr "USt-IdNr."
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "VAT Registry (VAT ID)"
-msgstr ""
+msgstr "Umsatzsteuer-Identifikationsnummer (USt-IdNr.)"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__value
@@ -21245,7 +21291,7 @@ msgstr "Werttyp"
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__company_rate
 msgid "Value of 1 unit of this currency in the company currency"
-msgstr ""
+msgstr "Wert von 1 Einheit dieser Währung in der Unternehmenswährung"
 
 #. module: base
 #: model:res.country,name:base.vu
@@ -21565,12 +21611,12 @@ msgstr "Website"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_website__domain
 msgid "Website Domain"
-msgstr ""
+msgstr "Websitedomain"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_website_domain_unique
 msgid "Website Domain should be unique."
-msgstr ""
+msgstr "Websitedomain sollte eindeutig sein."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__website
@@ -21582,7 +21628,7 @@ msgstr "Website-Link"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_website__name
 msgid "Website Name"
-msgstr ""
+msgstr "Website-Name"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_website_sale
@@ -21669,7 +21715,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__is_standard
 msgid "Whether the access is defined by a module"
-msgstr ""
+msgstr "Ob der Zugriff durch ein Modul definiert ist"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_report__save_as_attachment
@@ -21690,22 +21736,22 @@ msgstr "Ob der Wert in der Datenbank gespeichert wird."
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__for_create
 msgid "Whether this access record applies for operation 'create'"
-msgstr ""
+msgstr "Ob dieser Zugriffsdatensatz für den Vorgang „Erstellen“ gilt"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__for_read
 msgid "Whether this access record applies for operation 'read'"
-msgstr ""
+msgstr "Ob dieser Zugriffsdatensatz für den Vorgang „Lesen“ gilt"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__for_unlink
 msgid "Whether this access record applies for operation 'unlink'"
-msgstr ""
+msgstr "Ob dieser Zugriffsdatensatz für den Vorgang „Trennen“ gilt"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__for_write
 msgid "Whether this access record applies for operation 'write'"
-msgstr ""
+msgstr "Ob dieser Zugriffsdatensatz für den Vorgang „Schreiben“ gilt"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__employee
@@ -21725,6 +21771,8 @@ msgid ""
 "Whether this record adds (permission) or restricts (restriction) access to "
 "the given model"
 msgstr ""
+"Ob dieser Datensatz den Zugriff auf das angegebene Modell erweitert "
+"(Berechtigung) oder einschränkt (Einschränkung)"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__translate
@@ -21744,6 +21792,8 @@ msgstr "Ob die Werte für dieses Feld unternehmensabhängig sind"
 #: model:ir.model.fields,help:base.field_ir_access__operation
 msgid "Which operation(s) this access applies to, a subset of 'crud'."
 msgstr ""
+"Auf welchen Vorgang bzw. welche Vorgänge sich dieser Zugriff bezieht: eine "
+"Teilmenge von „crud“."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__implementation
@@ -21838,6 +21888,8 @@ msgstr "X"
 #: code:addons/partner_identifiers.py:0
 msgid "XXXXXXXXX [9 digits] and it should respect the Luhn algorithm checksum"
 msgstr ""
+"XXXXXXXXX [9 Ziffern] und es sollte die Prüfsumme des Luhn-Algorithmus "
+"einhalten"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.VND
@@ -22000,6 +22052,7 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_res_users__vat
 msgid "You can use '/' to indicate that the customer has no Tax ID."
 msgstr ""
+"Sie können „/“ verwenden, um anzugeben, dass der Kunde keine USt-IdNr. hat."
 
 #. module: base
 #. odoo-python
@@ -22082,6 +22135,8 @@ msgid ""
 "You cannot attach an attachment to itself.\n"
 "Attachment %(record)s cannot have res_id: %(res_id)s"
 msgstr ""
+"Sie können einen Anhang nicht an sich selbst anhängen.\n"
+"Anhang %(record)s darf keine res_id enthalten: %(res_id)s"
 
 #. module: base
 #. odoo-python
@@ -22518,7 +22573,7 @@ msgstr "Tag"
 #. odoo-python
 #: code:addons/base/models/ir_access.py:0
 msgid "delete"
-msgstr ""
+msgstr "löschen"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
@@ -22670,7 +22725,7 @@ msgstr "E-Learning"
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "either 11 digits for CPF or 14 characters for CNPJ"
-msgstr ""
+msgstr "entweder 11 Ziffern für die CPF oder 14 Zeichen für die CNPJ"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_services_expenses
@@ -22871,7 +22926,7 @@ msgstr "parent_id"
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "partner%s"
-msgstr ""
+msgstr "Partner %s"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form

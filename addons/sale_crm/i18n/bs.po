@@ -11,8 +11,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~11.5\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-04 17:46+0000\n"
-"PO-Revision-Date: 2026-10-08 15:34+0000\n"
-"Last-Translator: Odoo Translation Bot <c3p@odoo.com>\n"
+"PO-Revision-Date: 2026-12-23 09:33+0000\n"
+"Last-Translator: Zvonimir Galić <zvonimir.galic@viavista.ba>\n"
 "Language-Team: Bosnian <https://translate.odoo.com/projects/odoo-20/sale_crm/"
 "bs/>\n"
 "Language: bs\n"
@@ -21,7 +21,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_crm
 #: model:ir.module.module,description:base.module_sale_crm
@@ -39,6 +39,17 @@ msgid ""
 "the crm\n"
 "modules.\n"
 msgstr ""
+"\n"
+"Ovaj modul dodaje prečicu na jednu ili više prilika u CRM-u.\n"
+"===========================================================================\n"
+"\n"
+"Prečica omogućava kreiranje prodajnog naloga na osnovu odabrane prilike.\n"
+"Ako je otvoreno više prilika (lista), kreira se po jedan prodajni nalog za "
+"svaku.\n"
+"Prilika se zatim zatvara i povezuje s kreiranim prodajnim nalogom.\n"
+"\n"
+"Preporučujemo instalaciju ovog modula ako ste instalirali i sale i crm\n"
+"module.\n"
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_case_form_view_oppor
@@ -47,42 +58,36 @@ msgstr "<span class=\"o_stat_text\"> Narudžbe</span>"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__lead_id
-#, fuzzy
 msgid "Associated Lead"
-msgstr "Povezani potencijalni kupac"
+msgstr "Povezani potencijal"
 
 #. module: sale_crm
 #: model:ir.model.fields.selection,name:sale_crm.selection__crm_quotation_partner__action__create
-#, fuzzy
 msgid "Create a new customer"
-msgstr "Kreiraj novog partnera"
+msgstr "Kreiraj novog kupca"
 
 #. module: sale_crm
 #: model:ir.model,website_form_label:sale_crm.model_crm_lead
-#, fuzzy
 msgid "Create an Opportunity"
 msgstr "Kreirajte priliku"
 
 #. module: sale_crm
 #: model:ir.model,name:sale_crm.model_crm_quotation_partner
 msgid "Create new or use existing Customer on new Quotation"
-msgstr ""
+msgstr "Kreiraj novog ili koristi postojećeg kupca na novoj ponudi"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__create_uid
-#, fuzzy
 msgid "Created by"
 msgstr "Kreirao"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__create_date
-#, fuzzy
 msgid "Created on"
 msgstr "Kreirano"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__partner_id
-#, fuzzy
 msgid "Customer"
 msgstr "Kupac"
 
@@ -91,80 +96,72 @@ msgstr "Kupac"
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__display_name
 #: model:ir.model.fields,field_description:sale_crm.field_crm_team__display_name
 #: model:ir.model.fields,field_description:sale_crm.field_sale_order__display_name
-#, fuzzy
 msgid "Display Name"
 msgstr "Prikazani naziv"
 
 #. module: sale_crm
 #: model:ir.model.fields.selection,name:sale_crm.selection__crm_quotation_partner__action__nothing
-#, fuzzy
 msgid "Do not link to a customer"
-msgstr "Ne spajaj s kupcem"
+msgstr "Ne povezuj s kupcem"
 
 #. module: sale_crm
 #. odoo-python
 #: code:addons/sale_crm/models/crm_lead.py:0
 msgid "Expected revenue has been updated based on the linked Sales Orders."
-msgstr ""
+msgstr "Očekivani prihod je ažuriran na osnovu povezanih prodajnih naloga."
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_quotation_partner_view_form
 msgid "Go to Quotation"
-msgstr ""
+msgstr "Idi na ponudu"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_lead__id
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__id
 #: model:ir.model.fields,field_description:sale_crm.field_crm_team__id
 #: model:ir.model.fields,field_description:sale_crm.field_sale_order__id
-#, fuzzy
 msgid "ID"
 msgstr "ID"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__write_uid
-#, fuzzy
 msgid "Last Updated by"
 msgstr "Zadnji ažurirao"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__write_date
-#, fuzzy
 msgid "Last Updated on"
 msgstr "Zadnje ažurirano"
 
 #. module: sale_crm
 #: model:ir.model,name:sale_crm.model_crm_lead
-#, fuzzy
 msgid "Lead"
 msgstr "Potencijal"
 
 #. module: sale_crm
 #: model:ir.model.fields.selection,name:sale_crm.selection__crm_quotation_partner__action__exist
-#, fuzzy
 msgid "Link to an existing customer"
-msgstr "Veza na postojećeg partnera"
+msgstr "Poveži s postojećim kupcem"
 
 #. module: sale_crm
 #: model:ir.ui.menu,name:sale_crm.sale_order_menu_quotations_crm
-#, fuzzy
 msgid "My Quotations"
 msgstr "Moje ponude"
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_case_form_view_oppor
 msgid "New Quotation"
-msgstr "Novi predračun"
+msgstr "Nova ponuda"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_lead__quotation_count
 msgid "Number of Quotations"
-msgstr "Broj predračuna"
+msgstr "Broj ponuda"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_lead__sale_order_count
 msgid "Number of Sale Orders"
-msgstr ""
+msgstr "Broj prodajnih naloga"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_sale_order__opportunity_id
@@ -174,7 +171,7 @@ msgstr "Prilika"
 #. module: sale_crm
 #: model:ir.module.module,shortdesc:base.module_sale_crm
 msgid "Opportunity to Quotation"
-msgstr ""
+msgstr "Od prilike do ponude"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_lead__order_ids
@@ -184,47 +181,43 @@ msgstr "Narudžbe"
 #. module: sale_crm
 #: model:ir.actions.act_window,name:sale_crm.sale_action_quotations_new
 msgid "Quotation"
-msgstr "Predračun"
+msgstr "Ponuda"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__action
 msgid "Quotation Customer"
-msgstr ""
+msgstr "Kupac na ponudi"
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_case_form_view_oppor
 msgid "Quotations"
-msgstr "Predračuni"
+msgstr "Ponude"
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_lead_merge_summary_inherit_sale_crm
-#, fuzzy
 msgid "Sale Orders"
-msgstr "Prodajni nalozi"
+msgstr "Prodajne narudžbe"
 
 #. module: sale_crm
 #. odoo-python
 #: code:addons/sale_crm/models/crm_team.py:0
-#, fuzzy
 msgid "Sales Analysis"
 msgstr "Analiza prodaje"
 
 #. module: sale_crm
 #: model:ir.model,name:sale_crm.model_sale_order
-#, fuzzy
 msgid "Sales Order"
 msgstr "Prodajna narudžba"
 
 #. module: sale_crm
 #: model:ir.model,name:sale_crm.model_crm_team
-#, fuzzy
 msgid "Sales Team"
 msgstr "Prodajni tim"
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_quotation_partner_view_form
 msgid "Select a Customer"
-msgstr ""
+msgstr "Odaberite kupca"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_lead__sale_amount_total
@@ -234,16 +227,16 @@ msgstr "Suma narudžbi"
 #. module: sale_crm
 #: model:ir.model.fields,help:sale_crm.field_crm_lead__sale_amount_total
 msgid "Total of Confirmed Orders"
-msgstr ""
+msgstr "Ukupno potvrđenih naloga"
 
 #. module: sale_crm
 #: model:ir.actions.act_window,name:sale_crm.crm_quotation_partner_action
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_quotation_partner_view_form
 msgid "Who should be linked to this new Quotation?"
-msgstr ""
+msgstr "Ko treba biti povezan s ovom novom ponudom?"
 
 #. module: sale_crm
 #. odoo-python
 #: code:addons/sale_crm/wizard/crm_opportunity_to_quotation.py:0
 msgid "You can only apply this action from a lead."
-msgstr ""
+msgstr "Ovu akciju možete primijeniti samo iz potencijala."

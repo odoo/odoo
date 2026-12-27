@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-11-10 12:12+0000\n"
+"PO-Revision-Date: 2026-12-22 13:33+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/"
 "pos_mercado_pago/es/>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_mercado_pago
 #: model_terms:ir.ui.view,arch_db:pos_mercado_pago.pos_payment_method_view_form_inherit_pos_mercado_pago
@@ -30,18 +30,19 @@ msgstr "APP_USR-..."
 #: code:addons/pos_mercado_pago/models/mercado_pago_pos_request.py:0
 msgid "Cannot decode Mercado Pago POS response. Error: %s"
 msgstr ""
+"No es posible decodificar la respuesta del PdV de Mercado Pago. Error: %s"
 
 #. module: pos_mercado_pago
 #. odoo-javascript
 #: code:addons/pos_mercado_pago/static/src/app/utils/payment/payment_mercado_pago.js:0
 msgid "Cannot process transactions with negative amount."
-msgstr ""
+msgstr "No se pueden procesar transacciones con importe negativo."
 
 #. module: pos_mercado_pago
 #. odoo-javascript
 #: code:addons/pos_mercado_pago/static/src/app/utils/payment/payment_mercado_pago.js:0
 msgid "Complete the action on the Point device to continue."
-msgstr ""
+msgstr "Completa la acción en el dispositivo del punto de venta para continuar."
 
 #. module: pos_mercado_pago
 #: model:ir.model.fields,field_description:pos_mercado_pago.field_pos_payment_method__display_name
@@ -80,6 +81,8 @@ msgid ""
 "If the payment does not appear on the Point, press the 'Refresh' button on "
 "the device."
 msgstr ""
+"Si el pago no aparece en el punto de venta, pulsa el botón «Actualizar» en "
+"el dispositivo."
 
 #. module: pos_mercado_pago
 #: model:ir.module.module,summary:base.module_pos_mercado_pago
@@ -89,18 +92,18 @@ msgstr "Integre su TPV con el terminal Point Smart de Mercado Pago"
 #. module: pos_mercado_pago
 #: model_terms:ir.ui.view,arch_db:pos_mercado_pago.pos_payment_method_view_form_inherit_pos_mercado_pago
 msgid "Mercado Pago"
-msgstr ""
+msgstr "Mercado Pago"
 
 #. module: pos_mercado_pago
 #. odoo-javascript
 #: code:addons/pos_mercado_pago/static/src/app/utils/payment/payment_mercado_pago.js:0
 msgid "Mercado Pago %s"
-msgstr ""
+msgstr "Mercado Pago %s"
 
 #. module: pos_mercado_pago
 #: model:ir.model.fields,field_description:pos_mercado_pago.field_pos_payment_method__mp_webhook_endpoint
 msgid "Mercado Pago Webhook Endpoint"
-msgstr ""
+msgstr "Punto de conexión de webhook de Mercado Pago"
 
 #. module: pos_mercado_pago
 #: model:ir.model.fields,help:pos_mercado_pago.field_pos_payment_method__mp_bearer_token
@@ -125,6 +128,7 @@ msgstr ""
 #: code:addons/pos_mercado_pago/static/src/app/utils/payment/payment_mercado_pago.js:0
 msgid "Mercado Pago requires cancellations directly on the terminal."
 msgstr ""
+"Mercado Pago exige realizar las cancelaciones directamente en el terminal."
 
 #. module: pos_mercado_pago
 #: model:ir.model.fields,field_description:pos_mercado_pago.field_pos_payment_method__mp_id_point_smart_complet
@@ -135,7 +139,7 @@ msgstr "ID de MP de Point Smart Complet"
 #. odoo-python
 #: code:addons/pos_mercado_pago/models/pos_payment_method.py:0
 msgid "Original Mercado Pago payment not found on order %s"
-msgstr ""
+msgstr "No se ha encontrado el pago original de Mercado Pago en el pedido %s"
 
 #. module: pos_mercado_pago
 #: model:ir.module.module,shortdesc:base.module_pos_mercado_pago
@@ -146,7 +150,7 @@ msgstr "TPV de Mercado Pago"
 #. odoo-javascript
 #: code:addons/pos_mercado_pago/static/src/app/utils/payment/payment_mercado_pago.js:0
 msgid "Payment expired"
-msgstr ""
+msgstr "Pago caducado"
 
 #. module: pos_mercado_pago
 #. odoo-javascript
@@ -176,12 +180,12 @@ msgstr "No se pudo confirmar el estado de pago"
 #. odoo-python
 #: code:addons/pos_mercado_pago/models/pos_payment_method.py:0
 msgid "Please verify your production user token as it was rejected"
-msgstr "Su token de usuario de producción fue rechazado, verifíquelo."
+msgstr "Tu token de usuario de producción ha sido rechazado; verifícalo"
 
 #. module: pos_mercado_pago
 #: model:ir.model,name:pos_mercado_pago.model_pos_payment_method
 msgid "Point of Sale Payment Method"
-msgstr ""
+msgstr "Método de pago del punto de venta"
 
 #. module: pos_mercado_pago
 #: model:ir.model.fields,field_description:pos_mercado_pago.field_pos_payment_method__mp_webhook_secret_key
@@ -197,13 +201,13 @@ msgstr "Token de usuario de producción"
 #. odoo-javascript
 #: code:addons/pos_mercado_pago/static/src/app/utils/payment/payment_mercado_pago.js:0
 msgid "Refund failed"
-msgstr ""
+msgstr "Error al reembolsar"
 
 #. module: pos_mercado_pago
 #. odoo-javascript
 #: code:addons/pos_mercado_pago/static/src/app/utils/payment/payment_mercado_pago.js:0
 msgid "System error"
-msgstr ""
+msgstr "Error del sistema"
 
 #. module: pos_mercado_pago
 #: model:ir.model.fields,field_description:pos_mercado_pago.field_pos_payment_method__mp_id_point_smart
@@ -231,13 +235,13 @@ msgstr "Estado de pago desconocido"
 #. module: pos_mercado_pago
 #: model_terms:ir.ui.view,arch_db:pos_mercado_pago.pos_payment_method_view_form_inherit_pos_mercado_pago
 msgid "Webhook Endpoint"
-msgstr ""
+msgstr "Punto de conexión de webhook"
 
 #. module: pos_mercado_pago
 #. odoo-javascript
 #: code:addons/pos_mercado_pago/static/src/app/utils/payment/payment_mercado_pago.js:0
 msgid "You can only refund an order that was paid for with Mercado Pago."
-msgstr ""
+msgstr "Solo puedes reembolsar un pedido que se haya pagado con Mercado Pago."
 
 #. module: pos_mercado_pago
 #: model_terms:ir.ui.view,arch_db:pos_mercado_pago.pos_payment_method_view_form_inherit_pos_mercado_pago

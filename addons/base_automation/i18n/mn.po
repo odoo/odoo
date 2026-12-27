@@ -17,16 +17,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 17:49+0000\n"
-"PO-Revision-Date: 2026-08-31 19:38+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-22 12:28+0000\n"
+"Last-Translator: Lodoikhuu <baskhuujacara@gmail.com>\n"
+"Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-20/"
 "base_automation/mn/>\n"
 "Language: mn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: base_automation
 #: model:ir.module.module,description:base.module_base_automation
@@ -43,6 +43,16 @@ msgid ""
 "might\n"
 "trigger an automatic reminder email.\n"
 msgstr ""
+"\n"
+"Энэ модуль дурын объектод автоматжуулалтын дүрэм хэрэгжүүлэх боломж олгоно.\n"
+"================================================================\n"
+"\n"
+"Автоматжуулалтын дүрмээр янз бүрийн дэлгэцийн үйлдлийг автоматаар өдөөнө.\n"
+"\n"
+"**Жишээ:** Тодорхой хэрэглэгчийн үүсгэсэн сэжмийг тодорхой борлуулалтын "
+"багт\n"
+"автоматаар оноох эсвэл 14 хоногийн дараа ч хүлээгдэж буй төлөвтэй боломжид\n"
+"автомат сануулгын имэйл илгээж болно.\n"
 
 #. module: base_automation
 #. odoo-javascript
@@ -51,12 +61,14 @@ msgid ""
 "\"\n"
 "                (ID:"
 msgstr ""
+"\"\n"
+"                (ID:"
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/group_config_menu_patch.js:0
 msgid "\"%s\" tag is added"
-msgstr ""
+msgstr "\"%s\" пайз нэмэгдсэн"
 
 #. module: base_automation
 #. odoo-python
@@ -65,30 +77,32 @@ msgid ""
 "\"On live update\" automation rules can only be used with \"Execute Python "
 "Code\" action type."
 msgstr ""
+"\"Шууд шинэчлэгдэх үед\" автоматжуулалтын дүрмийг зөвхөн \"Python код "
+"ажиллуулах\" төрлийн үйлдэлтэй ашиглах боломжтой."
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
 msgid "%s actions"
-msgstr ""
+msgstr "%s үйлдэл"
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
 msgid "1 action"
-msgstr ""
+msgstr "1 үйлдэл"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "<code>env</code>: environment on which the action is triggered"
-msgstr ""
+msgstr "<code>env</code>: үйлдэл өдөөгдсөн орчин"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid ""
 "<code>model</code>: model of the record on which the action is triggered; is "
 "a void recordset"
-msgstr ""
+msgstr "<code>model</code>: үйлдэл өдөөгдсөн бичлэгийн модел; хоосон recordset"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -96,6 +110,8 @@ msgid ""
 "<code>payload</code>: the payload of the call (GET parameters, JSON body), "
 "as a dict."
 msgstr ""
+"<code>payload</code>: дуудлагын өгөгдөл (GET параметр, JSON бие), dict "
+"хэлбэрээр."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -103,6 +119,8 @@ msgid ""
 "<code>time</code>, <code>datetime</code>, <code>dateutil</code>, "
 "<code>timezone</code>: useful Python libraries"
 msgstr ""
+"<code>time</code>, <code>datetime</code>, <code>dateutil</code>, <code>"
+"timezone</code>: хэрэгтэй Python сангууд"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_kanban
@@ -110,6 +128,8 @@ msgid ""
 "<i class=\"oi oi-2x text-primary\" data-icon=\"arrow_forward\" "
 "title=\"Actions\"/>"
 msgstr ""
+"<i class=\"oi oi-2x text-primary\" data-icon=\"arrow_forward\" "
+"title=\"Үйлдлүүд\"/>"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -117,6 +137,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"info\"/> The default target record getter will "
 "work out-of-the-box for any webhook coming from another Odoo instance."
 msgstr ""
+"<i class=\"oi\" data-icon=\"info\"/> Үндсэн зорилтот бичлэг авагч нь өөр "
+"Odoo-оос ирэх аливаа вебхуктай шууд ажиллана."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -125,16 +147,19 @@ msgid ""
 "changes will be executed <em>every time</em> the watched fields change, "
 "<em>whether you save or not</em>."
 msgstr ""
+"<i class=\"oi\" data-icon=\"warning\"/> Дэлгэцийн өөрчлөлтөөр өдөөгддөг "
+"автоматжуулалтын дүрэм хянасан талбар өөрчлөгдөх <em>бүрт</em>, <em>"
+"хадгалсан эсэхээс үл хамааран</em> ажиллана."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_server_action_form
 msgid "<span class=\"o_stat_text\">Automation</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Автоматжуулалт</span>"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "<span class=\"text-muted\"> Available variables: </span>"
-msgstr ""
+msgstr "<span class=\"text-muted\"> Боломжит хувьсагчид: </span>"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__message_needaction
@@ -149,7 +174,7 @@ msgstr "Үйлдэл"
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Actions To Do"
-msgstr ""
+msgstr "Хийх үйлдлүүд"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__active
@@ -168,7 +193,6 @@ msgstr "Ажилбарын тайлбар"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_plans_ids
-#, fuzzy
 msgid "Activity Plans"
 msgstr "Ажилбарын Төлөвлөгөөнүүд"
 
@@ -190,12 +214,12 @@ msgstr "Дараа"
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_time_created
 msgid "After creation"
-msgstr ""
+msgstr "Үүсгэсний дараа"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_time_updated
 msgid "After last update"
-msgstr ""
+msgstr "Сүүлд шинэчилсний дараа"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__filter_domain
@@ -216,7 +240,7 @@ msgstr "Хавсралтын тоо"
 #. module: base_automation
 #: model_terms:ir.actions.act_window,help:base_automation.base_automation_act
 msgid "Automate <em>everything</em> with Automation Rules"
-msgstr ""
+msgstr "Автоматжуулалтын дүрмээр <em>бүхнийг</em> автоматжуулаарай"
 
 #. module: base_automation
 #: model:ir.model,name:base_automation.model_base_automation
@@ -225,12 +249,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:base_automation.selection__ir_actions_server__usage__base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Automation Rule"
-msgstr ""
+msgstr "Автоматжуулалтын дүрэм"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__name
 msgid "Automation Rule Name"
-msgstr ""
+msgstr "Автоматжуулалтын дүрмийн нэр"
 
 #. module: base_automation
 #: model:ir.actions.act_window,name:base_automation.base_automation_act
@@ -239,12 +263,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_kanban
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_tree
 msgid "Automation Rules"
-msgstr ""
+msgstr "Автоматжуулалтын дүрмүүд"
 
 #. module: base_automation
 #: model:ir.actions.server,name:base_automation.ir_cron_data_base_automation_check_ir_actions_server
 msgid "Automation Rules: check and execute"
-msgstr ""
+msgstr "Автоматжуулалтын дүрмүүд: шалгах ба ажиллуулах"
 
 #. module: base_automation
 #. odoo-javascript
@@ -255,7 +279,7 @@ msgstr "Автоматжуулалтууд"
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_time
 msgid "Based on date field"
-msgstr ""
+msgstr "Огнооны талбарт үндэслэн"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trg_date_range_mode__before
@@ -296,7 +320,7 @@ msgstr "Саатал"
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_date_range_mode
 msgid "Delay mode"
-msgstr ""
+msgstr "Саатлын горим"
 
 #. module: base_automation
 #. odoo-python
@@ -304,17 +328,19 @@ msgstr ""
 msgid ""
 "Delay must be positive. Set 'Delay mode' to 'Before' to negate the delay."
 msgstr ""
+"Саатал эерэг байх ёстой. Саатлыг урагшлуулахын тулд 'Саатлын горим'-ыг "
+"'Өмнө' болгоно уу."
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_date_range_type
 msgid "Delay unit"
-msgstr ""
+msgstr "Саатлын нэгж"
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_trigger_selection_field.js:0
 msgid "Deprecated (do not use)"
-msgstr ""
+msgstr "Хуучирсан (бүү ашигла)"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__description
@@ -344,7 +370,7 @@ msgstr "Засах"
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_trigger_selection_field.js:0
 msgid "Email Events"
-msgstr ""
+msgstr "Имэйлийн үйл явдлууд"
 
 #. module: base_automation
 #. odoo-python
@@ -353,6 +379,8 @@ msgid ""
 "Email, follower or activity action types cannot be used when deleting "
 "records, as there are no more records to apply these changes to!"
 msgstr ""
+"Бичлэг устгах үед имэйл, дагагч, ажилбар төрлийн үйлдлийг ашиглах боломжгүй, "
+"учир нь өөрчлөлтийг хэрэглэх бичлэг үлдэхгүй!"
 
 #. module: base_automation
 #. odoo-javascript
@@ -363,7 +391,7 @@ msgstr "Гадаад"
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__on_change_field_ids
 msgid "Fields that trigger the onchange."
-msgstr ""
+msgstr "onchange-г өдөөх талбарууд."
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__message_follower_ids
@@ -379,12 +407,12 @@ msgstr "Дагагчид (Харилцагчид)"
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid "Following child actions have warnings: %(children)s"
-msgstr ""
+msgstr "Дараах дэд үйлдлүүд анхааруулгатай байна: %(children)s"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__model_is_mail_thread
 msgid "Has Mail Thread"
-msgstr ""
+msgstr "Имэйл хэлхээтэй эсэх"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__has_message
@@ -430,6 +458,8 @@ msgid ""
 "If present, this condition must be satisfied before executing the automation "
 "rule."
 msgstr ""
+"Заасан бол автоматжуулалтын дүрэм ажиллахаас өмнө энэ нөхцөл биелсэн байх "
+"ёстой."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__filter_pre_domain
@@ -437,6 +467,8 @@ msgid ""
 "If present, this condition must be satisfied before the update of the "
 "record. Not checked on record creation."
 msgstr ""
+"Заасан бол бичлэг шинэчлэгдэхээс өмнө энэ нөхцөл биелсэн байх ёстой. Бичлэг "
+"үүсгэх үед шалгахгүй."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -444,11 +476,13 @@ msgid ""
 "If renewed, update the secret URL in the third-party app that calls this "
 "webhook."
 msgstr ""
+"Сунгавал энэ вебхукийг дууддаг гуравдагч талын аппын нууц URL-ийг шинэчилнэ "
+"үү."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_search
 msgid "Include Archived"
-msgstr ""
+msgstr "Архивласныг оруулах"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__message_is_follower
@@ -458,7 +492,7 @@ msgstr "Дагагч эсэх"
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Keep track of what this automation does and why it exists..."
-msgstr ""
+msgstr "Энэ автоматжуулалт юу хийдэг, яагаад байдгийг тэмдэглэнэ үү..."
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__last_run
@@ -478,7 +512,7 @@ msgstr "Сүүлд зассан огноо"
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__log_webhook_calls
 msgid "Log Calls"
-msgstr ""
+msgstr "Дуудлагыг бүртгэх"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -492,11 +526,13 @@ msgid ""
 "Mail event can not be configured on model %s. Only models with discussion "
 "feature can be used."
 msgstr ""
+"%s модел дээр имэйлийн үйл явдал тохируулах боломжгүй. Зөвхөн хэлэлцүүлгийн "
+"боломжтой моделийг ашиглана."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols дүрс, ж.нь. checklist"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__message_has_error
@@ -530,6 +566,8 @@ msgid ""
 "Model of action %(action_name)s should match the one from automated rule %"
 "(rule_name)s."
 msgstr ""
+"%(action_name)s үйлдлийн модел %(rule_name)s автоматжуулалтын дүрмийн "
+"моделтой ижил байх ёстой."
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trg_date_range_type__month
@@ -565,7 +603,7 @@ msgstr "Дараагийн ажилбарын төрөл"
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid "No record to run the automation on was found."
-msgstr ""
+msgstr "Автоматжуулалтыг ажиллуулах бичлэг олдсонгүй."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -600,62 +638,62 @@ msgstr "Өөрчлөлт дээр талбаруудын өдөөгч"
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_change
 msgid "On UI change"
-msgstr ""
+msgstr "Дэлгэц дээр өөрчлөгдөх үед"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_archive
 msgid "On archived"
-msgstr ""
+msgstr "Архивлах үед"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_create
 msgid "On create"
-msgstr ""
+msgstr "Үүсгэх үед"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_create_or_write
 msgid "On create and edit"
-msgstr ""
+msgstr "Үүсгэх ба засах үед"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_unlink
 msgid "On deletion"
-msgstr ""
+msgstr "Устгах үед"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_message_received
 msgid "On incoming message"
-msgstr ""
+msgstr "Зурвас ирэх үед"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_message_sent
 msgid "On outgoing message"
-msgstr ""
+msgstr "Зурвас илгээх үед"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_unarchive
 msgid "On unarchived"
-msgstr ""
+msgstr "Архиваас гаргах үед"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_write
 msgid "On update"
-msgstr ""
+msgstr "Шинэчлэх үед"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_webhook
 msgid "On webhook"
-msgstr ""
+msgstr "Вебхук ирэх үед"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__previous_domain
 msgid "Previous Domain"
-msgstr ""
+msgstr "Өмнөх домэйн"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_priority_set
 msgid "Priority is set to"
-msgstr ""
+msgstr "Эрэмбэ болсон:"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__rating_ids
@@ -665,12 +703,12 @@ msgstr "Үнэлгээнүүд"
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__record_getter
 msgid "Record Getter"
-msgstr ""
+msgstr "Бичлэг авагч"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Renew"
-msgstr ""
+msgstr "Сунгах"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_user_id
@@ -692,27 +730,27 @@ msgstr "Товлосон үйлдэл"
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Scheduled action"
-msgstr ""
+msgstr "Товлосон үйлдэл"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Secret URL"
-msgstr ""
+msgstr "Нууц URL"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Select a date field..."
-msgstr ""
+msgstr "Огнооны талбар сонгох..."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Select a value..."
-msgstr ""
+msgstr "Утга сонгох..."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Select fields..."
-msgstr ""
+msgstr "Талбарууд сонгох..."
 
 #. module: base_automation
 #: model_terms:ir.actions.act_window,help:base_automation.base_automation_act
@@ -722,6 +760,9 @@ msgid ""
 "on\n"
 "                tasks when a specific tag is added."
 msgstr ""
+"Объектын төлөв өөрчлөгдөхөд имэйл илгээх, нэг сар идэвхгүй\n"
+"                бичлэгийг архивлах эсвэл тодорхой пайз нэмэгдэхэд\n"
+"                даалгавраа хянахыг өөртөө сануулаарай."
 
 #. module: base_automation
 #: model_terms:digest.tip,tip_description:base_automation.digest_tip_base_automation_0
@@ -730,6 +771,10 @@ msgid ""
 "inactivity or remind yourself to follow-up on tasks when a specific tag is "
 "added.<br>With Automation Rules, you can automate any workflow."
 msgstr ""
+"Объектын төлөв өөрчлөгдөхөд имэйл илгээх, нэг сар идэвхгүй бичлэгийг "
+"архивлах эсвэл тодорхой пайз нэмэгдэхэд даалгавраа хянахыг өөртөө "
+"сануулаарай.<br>Автоматжуулалтын дүрмээр ямар ч ажлын урсгалыг автоматжуулах "
+"боломжтой."
 
 #. module: base_automation
 #: model:ir.model,name:base_automation.model_ir_actions_server
@@ -739,7 +784,7 @@ msgstr "Сервер үйлдэл"
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Set an explicit name"
-msgstr ""
+msgstr "Тодорхой нэр тохируулах"
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__trg_selection_field_id
@@ -747,6 +792,8 @@ msgid ""
 "Some triggers need a reference to a selection field. This field is used to "
 "store it."
 msgstr ""
+"Зарим өдөөгчид сонголтын талбарын холбоос хэрэгтэй. Энэ талбарт түүнийг "
+"хадгална."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__trg_field_ref
@@ -754,22 +801,23 @@ msgid ""
 "Some triggers need a reference to another field. This field is used to store "
 "it."
 msgstr ""
+"Зарим өдөөгчид өөр талбарын холбоос хэрэгтэй. Энэ талбарт түүнийг хадгална."
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_stage_set
 msgid "Stage is set to"
-msgstr ""
+msgstr "Үе шат болсон:"
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/group_config_menu_patch.js:0
 msgid "Stage is set to \"%s\""
-msgstr ""
+msgstr "Үе шат \"%s\" болсон"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_state_set
 msgid "State is set to"
-msgstr ""
+msgstr "Төлөв болсон:"
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__activity_state
@@ -787,18 +835,18 @@ msgstr ""
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_tag_set
 msgid "Tag is added"
-msgstr ""
+msgstr "Пайз нэмэгдсэн"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Target Record"
-msgstr ""
+msgstr "Зорилтот бичлэг"
 
 #. module: base_automation
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid "Target model of actions %(action_names)s are different from rule model."
-msgstr ""
+msgstr "%(action_names)s үйлдлүүдийн зорилтот модел дүрмийн моделоос өөр байна."
 
 #. module: base_automation
 #. odoo-python
@@ -816,6 +864,8 @@ msgid ""
 "The automation rule will be triggered if and only if one of these fields is "
 "updated.If empty, all fields are watched."
 msgstr ""
+"Эдгээр талбарын аль нэг шинэчлэгдсэн тохиолдолд л автоматжуулалтын дүрэм "
+"өдөөгдөнө.Хоосон бол бүх талбарыг хянана."
 
 #. module: base_automation
 #. odoo-javascript
@@ -824,12 +874,14 @@ msgid ""
 "The error occurred during the execution of the automation rule\n"
 "                \""
 msgstr ""
+"Дараах автоматжуулалтын дүрмийг ажиллуулах үед алдаа гарлаа\n"
+"                \""
 
 #. module: base_automation
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid "The scheduled action for Automation Rules seems to have vanished."
-msgstr ""
+msgstr "Автоматжуулалтын дүрмүүдийн товлосон үйлдэл алга болсон бололтой."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__record_getter
@@ -837,18 +889,20 @@ msgid ""
 "This code will be run to find on which record the automation rule should be "
 "run."
 msgstr ""
+"Автоматжуулалтын дүрмийг аль бичлэг дээр ажиллуулахыг олохын тулд энэ кодыг "
+"ажиллуулна."
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_trigger_selection_field.js:0
 msgid "Timing Conditions"
-msgstr ""
+msgstr "Хугацааны нөхцөл"
 
 #. module: base_automation
 #: model:digest.tip,name:base_automation.digest_tip_base_automation_0
 #: model_terms:digest.tip,tip_description:base_automation.digest_tip_base_automation_0
 msgid "Tip: Automate everything with Automation Rules"
-msgstr ""
+msgstr "Зөвлөгөө: Автоматжуулалтын дүрмээр бүхнийг автоматжуулаарай"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trigger
@@ -863,22 +917,22 @@ msgstr "Гол огноо"
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_selection_field_id
 msgid "Trigger Field"
-msgstr ""
+msgstr "Өдөөгч талбар"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_field_ref_model_name
 msgid "Trigger Field Model"
-msgstr ""
+msgstr "Өдөөгч талбарын модел"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trigger_field_ids
 msgid "Trigger Fields"
-msgstr ""
+msgstr "Өдөөгч талбарууд"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_field_ref
 msgid "Trigger Reference"
-msgstr ""
+msgstr "Өдөөгчийн холбоос"
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__activity_exception_decoration
@@ -904,18 +958,18 @@ msgstr "Цаглабар хэрэглэх"
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__url
 msgid "Use this URL in the third-party app to call this webhook."
-msgstr ""
+msgstr "Энэ вебхукийг дуудахын тулд гуравдагч талын аппд энэ URL-ийг ашиглана."
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_user_set
 msgid "User is set"
-msgstr ""
+msgstr "Хэрэглэгч оноогдсон"
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_trigger_selection_field.js:0
 msgid "Values Updated"
-msgstr ""
+msgstr "Утга шинэчлэгдсэн"
 
 #. module: base_automation
 #. odoo-python
@@ -927,18 +981,18 @@ msgstr "Анхааруулга"
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid "Webhook Log"
-msgstr ""
+msgstr "Вебхукийн лог"
 
 #. module: base_automation
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid "Webhook Logs"
-msgstr ""
+msgstr "Вебхукийн логууд"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__webhook_uuid
 msgid "Webhook UUID"
-msgstr ""
+msgstr "Вебхукийн UUID"
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__trg_date_calendar_id
@@ -956,6 +1010,9 @@ msgid ""
 "                If present, will be checked by the scheduler. If empty, will "
 "be checked at creation and update."
 msgstr ""
+"Нөхцөл хэзээ өдөөгдөх.\n"
+"                Заасан бол товлогч шалгана. Хоосон бол үүсгэх, шинэчлэх үед "
+"шалгана."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__active
@@ -965,7 +1022,7 @@ msgstr "Тэмдэглээгүй бол дүрэм харагдахгүй бөг
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "When updating"
-msgstr ""
+msgstr "Шинэчлэх үед"
 
 #. module: base_automation
 #: model_terms:ir.actions.act_window,help:base_automation.base_automation_act
@@ -973,12 +1030,16 @@ msgid ""
 "With Automation Rules, you can automate\n"
 "                <em>any</em> workflow."
 msgstr ""
+"Автоматжуулалтын дүрмээр <em>ямар ч</em>\n"
+"                ажлын урсгалыг автоматжуулах боломжтой."
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_error_dialog.xml:0
 msgid "You can ask an administrator to disable or fix this automation."
 msgstr ""
+"Энэ автоматжуулалтыг идэвхгүй болгох эсвэл засахыг администратораас хүсэж "
+"болно."
 
 #. module: base_automation
 #. odoo-python
@@ -987,17 +1048,19 @@ msgid ""
 "You cannot send an email, add followers or create an activity for a deleted "
 "record.  It simply does not work."
 msgstr ""
+"Устгасан бичлэгт имэйл илгээх, дагагч нэмэх, ажилбар үүсгэх боломжгүй. Энэ "
+"нь зүгээр л ажиллахгүй."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_kanban
 msgid "based on"
-msgstr ""
+msgstr "үндэслэл:"
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_actions_one2many_field.xml:0
 msgid "no action defined..."
-msgstr ""
+msgstr "үйлдэл тодорхойлоогүй..."
 
 #~ msgid "Website Messages"
 #~ msgstr "Вебсайтын зурвас"

@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.3a1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-12-07 02:45+0000\n"
+"PO-Revision-Date: 2026-12-23 00:33+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-20/pos_stripe/"
 "lo/>\n"
@@ -34,7 +34,7 @@ msgstr "ຊື່ສະແດງ"
 #. odoo-python
 #: code:addons/pos_stripe/models/pos_payment_method.py:0
 msgid "Do not have access to fetch the Stripe account"
-msgstr ""
+msgstr "ບໍ່ມີສິດເຂົ້າເຖິງໃນການດຶງຂໍ້ມູນບັນຊີ Stripe"
 
 #. module: pos_stripe
 #. odoo-python
@@ -144,7 +144,7 @@ msgstr "ເຄື່ອງອ່ານ Stripe %s ບໍ່ມີຢູ່ໃນ�
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Stripe's documentation"
-msgstr ""
+msgstr "ເອກະສານຄູ່ມືຂອງ Stripe"
 
 #. module: pos_stripe
 #. odoo-python
@@ -163,6 +163,9 @@ msgid ""
 "(mccMessage)s To check whether your business is eligible, see %(link)s or "
 "contact Stripe support."
 msgstr ""
+"ບໍ່ສາມາດເພີ່ມເງິນຕິບໃສ່ການຊຳລະເງິນ Stripe ນີ້ໄດ້. Stripe ອະນຸຍາດໃຫ້ເພີ່ມເງິນຕິບຫຼັງຈາກການຊຳລະ ເງິ"
+"ນ (overcapture) ສຳລັບບາງໝວດໝູ່ຮ້ານຄ້າ ແລະ ບາງປະເພດບັດເທົ່ານັ້ນ. %(mccMessage)s ເພື່ອກວດເບິ່"
+"ງວ່າທຸລະກິດຂອງທ່ານມີເງື່ອນໄຂຄົບຖ້ວນຫຼືບໍ່, ເຂົ້າເບິ່ງ %(link)s ຫຼື ຕິດຕໍ່ຝ່າຍຊ່ວຍເຫຼືອຂອງ Stripe."
 
 #. module: pos_stripe
 #. odoo-javascript
@@ -174,13 +177,14 @@ msgstr "ທ່ານບໍ່ສາມາດສົ່ງເງິນຄືນກ
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Your current Stripe account's merchant category code (MCC) is %(mcc)s."
-msgstr ""
+msgstr "ລະຫັດໝວດໝູ່ຮ້ານຄ້າ (MCC) ຂອງບັນຊີ Stripe ປັດຈຸບັນຂອງທ່ານແມ່ນ %(mcc)s."
 
 #. module: pos_stripe
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Your current Stripe account's merchant category code (MCC) is not set."
 msgstr ""
+"ລະຫັດໝວດໝູ່ຮ້ານຄ້າ (MCC) ຂອງບັນຊີ Stripe ປັດຈຸບັນຂອງທ່ານຍັງບໍ່ທັນໄດ້ກຳນົດເທື່ອ."
 
 #. module: pos_stripe
 #: model:ir.model.fields,help:pos_stripe.field_pos_payment_method__stripe_serial_number

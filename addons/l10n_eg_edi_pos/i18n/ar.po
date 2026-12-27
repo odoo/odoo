@@ -7,17 +7,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 18:19+0000\n"
+"POT-Creation-Date: 2026-12-25 18:22+0000\n"
 "PO-Revision-Date: 2026-10-12 14:33+0000\n"
 "Last-Translator: \"Malaz Siddig Elsayed Abuidris (msea)\" <msea@odoo.com>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-20/"
 "l10n_eg_edi_pos/ar/>\n"
+"Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
-"Language: ar\n"
 "X-Generator: Weblate 2026.8.1\n"
 
 #. module: l10n_eg_edi_pos
@@ -27,14 +27,15 @@ msgid ""
 "Egypt E-Receipts (POS)\n"
 "======================\n"
 "Submits POS sales receipts to the Egyptian Tax Authority (ETA) eReceipt API\n"
-"after order payment. Prints a compliant QR on the receipt when accepted, prints\n"
+"after order payment. Prints a compliant QR on the receipt when accepted, "
+"prints\n"
 "RECEIPT WITHOUT FISCAL VALUE when not, and tracks ETA state per-order.\n"
 msgstr ""
 "\n"
 "الإيصالات الإلكترونية المصرية (نقاط البيع)\n"
 "======================\n"
-"يرسل إيصالات المبيعات من نقاط البيع إلى الواجهة البرمجية للإيصالات الإلكترونية "
-"التابعة لمصلحة الضرائب المصرية (ETA)\n"
+"يرسل إيصالات المبيعات من نقاط البيع إلى الواجهة البرمجية للإيصالات "
+"الإلكترونية التابعة لمصلحة الضرائب المصرية (ETA)\n"
 "بعد دفع قيمة الطلب. يطبع رمز QR متوافقًا مع المعايير على الإيصال عند القبول، "
 "ويطبع\n"
 "«إيصال بدون قيمة ضريبية» في حالة الرفض، ويتتبع حالة ETA لكل طلب.\n"
@@ -55,39 +56,36 @@ msgid ""
 "invoicing.eta.gov.eg<br/>Pre-production (testing only): "
 "profile.preprod.eta.gov.eg"
 msgstr ""
-"ادخل إلى البوابة وفقًا لبيئتك — الإنتاج: الفوترة.eta.gov.eg<br/>ما قبل الإنتاج "
-"(للاختبار فقط): profile.preprod.eta.gov.eg"
+"ادخل إلى البوابة وفقًا لبيئتك — الإنتاج: الفوترة.eta.gov.eg<br/>ما قبل "
+"الإنتاج (للاختبار فقط): profile.preprod.eta.gov.eg"
 
 #. module: l10n_eg_edi_pos
 #. odoo-javascript
 #: code:addons/l10n_eg_edi_pos/static/src/overrides/utils/order_payment_validation.js:0
 msgid ""
 "As the Order Value is equal to or above %s EGP, depending on the nature of "
-"the buyer, please either select an Individual Egypt Customer and fill in the"
-" \"Tax ID\" with their National ID, or an Individual non-Egypt Customer."
+"the buyer, please either select an Individual Egypt Customer and fill in the "
+"\"Tax ID\" with their National ID, or Foreign ID for an Individual non-Egypt "
+"Customer."
 msgstr ""
-"نظرًا لأن قيمة الطلب تساوي أو تزيد عن %s جنيه مصري، اعتمادًا على طبيعة المشتري، "
-"يرجى إما اختيار «عميل فردي من مصر» وملء خانة «رقم التعريف الضريبي» برقم "
-"الهوية الوطنية الخاص به، أو اختيار «عميل فردي من خارج مصر»."
 
 #. module: l10n_eg_edi_pos
 #. odoo-python
 #: code:addons/l10n_eg_edi_pos/models/pos_order.py:0
 msgid ""
-"As the Order Value is equal to or above 150,000 EGP, depending on the nature"
-" of the buyer, please either select an Individual Egypt Customer and fill in"
-" the \"Tax ID\" with their National ID or an Individual non-Egypt Customer."
+"As the Order Value is equal to or above 150,000 EGP, depending on the nature "
+"of the buyer, please either select an Individual Egypt Customer and fill in "
+"the \"Tax ID\" with their National ID or Foreign ID for an Individual non-"
+"Egypt Customer."
 msgstr ""
-"نظرًا لأن قيمة الطلب تساوي أو تزيد عن 150,000 جنيه مصري، وبحسب طبيعة المشتري، "
-"يرجى اختيار إما «عميل فردي من مصر» وملء خانة «رقم التعريف الضريبي» برقم "
-"الهوية الوطنية الخاص به، أو «عميل فردي من خارج مصر»."
 
 #. module: l10n_eg_edi_pos
 #. odoo-python
 #: code:addons/l10n_eg_edi_pos/models/pos_order.py:0
 msgid "Cannot issue a receipt to a partner with the same VAT as the branch."
 msgstr ""
-"لا يمكن إصدار إيصال لشريك له نفس معدل ضريبة القيمة المضافة (VAT) الخاص بالفرع."
+"لا يمكن إصدار إيصال لشريك له نفس معدل ضريبة القيمة المضافة (VAT) الخاص "
+"بالفرع."
 
 #. module: l10n_eg_edi_pos
 #: model:ir.model.fields.selection,name:l10n_eg_edi_pos.selection__pos_payment_method__l10n_eg_edi_pos_payment_code__c
@@ -272,8 +270,8 @@ msgid ""
 "the three dots (⋮) next to your ERP entry and select Regenerate Secrets."
 msgstr ""
 "اذهب إلى صفحة \"عرض ملف المكلّف الضريبي\"، ثم توجه إلى قسم \"الممثلين\" واختر "
-"\"ERP\". بعد ذلك، اضغط على قائمة النقاط الثلاث (⋮) المجاورة لسجل ERP الخاص بك"
-"، وحدد خيار \"إعادة إنشاء الأسرار\"."
+"\"ERP\". بعد ذلك، اضغط على قائمة النقاط الثلاث (⋮) المجاورة لسجل ERP الخاص "
+"بك، وحدد خيار \"إعادة إنشاء الأسرار\"."
 
 #. module: l10n_eg_edi_pos
 #: model:ir.model.fields,field_description:l10n_eg_edi_pos.field_pos_config__id
@@ -320,8 +318,8 @@ msgid ""
 "from, and Serial Number."
 msgstr ""
 "توجه إلى قسم \"نقاط البيع\" واضغط على خيار \"تسجيل نقطة البيع\"، ثم قم "
-"بتعبئة البيانات الأساسية المطلوبة: الفرع، البائع والموديل، تاريخ بدء التفعيل، "
-"والرقم التسلسلي للجهاز."
+"بتعبئة البيانات الأساسية المطلوبة: الفرع، البائع والموديل، تاريخ بدء "
+"التفعيل، والرقم التسلسلي للجهاز."
 
 #. module: l10n_eg_edi_pos
 #. odoo-python
@@ -330,7 +328,8 @@ msgid ""
 "Negative quantities are only allowed on return orders created from the "
 "original receipt."
 msgstr ""
-"لا يُسمح بالكميات السلبية إلا في طلبات الإرجاع التي تم إنشاؤها من الإيصال الأصلي."
+"لا يُسمح بالكميات السلبية إلا في طلبات الإرجاع التي تم إنشاؤها من الإيصال "
+"الأصلي."
 
 #. module: l10n_eg_edi_pos
 #. odoo-python
@@ -379,8 +378,8 @@ msgstr "الرقم التسلسلي لنقاط البيع مفقود."
 #. odoo-javascript
 #: code:addons/l10n_eg_edi_pos/static/src/overrides/models/invoice_button.js:0
 msgid ""
-"Please synchronize this order with ETA first by clicking on Details > Resend"
-" to ETA"
+"Please synchronize this order with ETA first by clicking on Details > Resend "
+"to ETA"
 msgstr ""
 "يرجى مزامنة هذا الطلب مع ETA أولاً بالنقر على \"التفاصيل\" > \"إعادة الإرسال "
 "إلى ETA\""
@@ -525,8 +524,8 @@ msgstr "الشريك المرتبط بالفرع يفتقر إلى حقول ال
 msgid ""
 "The original receipt must be submitted to ETA before a return can be issued."
 msgstr ""
-"يلزم رفع الإيصال الأصلي أولاً إلى منظومة مصلحة الضرائب المصرية (ETA) وتأكيده قبل "
-"إكمال عملية إرجاع المنتجات أو إصدار الإيصال المرتجع."
+"يلزم رفع الإيصال الأصلي أولاً إلى منظومة مصلحة الضرائب المصرية (ETA) وتأكيده "
+"قبل إكمال عملية إرجاع المنتجات أو إصدار الإيصال المرتجع."
 
 #. module: l10n_eg_edi_pos
 #. odoo-javascript
@@ -546,8 +545,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_eg_edi_pos/models/pos_order.py:0
 msgid ""
-"The sales journal is missing ETA branch, branch identifier, or activity "
-"type."
+"The sales journal is missing ETA branch, branch identifier, or activity type."
 msgstr ""
 "تفتقر بيانات دفتر يومية المبيعات إلى بعض الإعدادات الأساسية الخاصة بمصلحة "
 "الضرائب المصرية (ETA)، مثل الفرع، معرّف الفرع، أو نوع النشاط التجاري."
@@ -598,3 +596,23 @@ msgstr "لا يُسمح لك بإصدار إيصالات المبيعات للم
 #: model_terms:ir.ui.view,arch_db:l10n_eg_edi_pos.res_config_settings_view_form
 msgid "⚠️ Notes:"
 msgstr "⚠️ ملاحظات:"
+
+#~ msgid ""
+#~ "As the Order Value is equal to or above %s EGP, depending on the nature "
+#~ "of the buyer, please either select an Individual Egypt Customer and fill "
+#~ "in the \"Tax ID\" with their National ID, or an Individual non-Egypt "
+#~ "Customer."
+#~ msgstr ""
+#~ "نظرًا لأن قيمة الطلب تساوي أو تزيد عن %s جنيه مصري، اعتمادًا على طبيعة "
+#~ "المشتري، يرجى إما اختيار «عميل فردي من مصر» وملء خانة «رقم التعريف "
+#~ "الضريبي» برقم الهوية الوطنية الخاص به، أو اختيار «عميل فردي من خارج مصر»."
+
+#~ msgid ""
+#~ "As the Order Value is equal to or above 150,000 EGP, depending on the "
+#~ "nature of the buyer, please either select an Individual Egypt Customer "
+#~ "and fill in the \"Tax ID\" with their National ID or an Individual non-"
+#~ "Egypt Customer."
+#~ msgstr ""
+#~ "نظرًا لأن قيمة الطلب تساوي أو تزيد عن 150,000 جنيه مصري، وبحسب طبيعة "
+#~ "المشتري، يرجى اختيار إما «عميل فردي من مصر» وملء خانة «رقم التعريف "
+#~ "الضريبي» برقم الهوية الوطنية الخاص به، أو «عميل فردي من خارج مصر»."

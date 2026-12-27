@@ -20,8 +20,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 17:39+0000\n"
-"PO-Revision-Date: 2026-12-09 06:33+0000\n"
-"Last-Translator: Bayarkhuu Bataa <bbayarkhuu@gmail.com>\n"
+"PO-Revision-Date: 2026-12-22 12:28+0000\n"
+"Last-Translator: Lodoikhuu <baskhuujacara@gmail.com>\n"
 "Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-20/portal/"
 "mn/>\n"
 "Language: mn\n"
@@ -44,51 +44,61 @@ msgid ""
 "of this module is to allow the display of a customer portal without having\n"
 "a dependency towards website editing and customization capabilities."
 msgstr ""
+"\n"
+"Энэ модуль бүрэн нэгдсэн үйлчлүүлэгчийн порталд шаардлагатай суурь кодыг "
+"нэмнэ.\n"
+"Суурь контроллер класс болон суурь загваруудыг агуулна. Бизнесийн нэмэлтүүд\n"
+"порталыг өргөтгөхийн тулд өөрийн загвар, контроллеруудыг\n"
+"нэмнэ.\n"
+"\n"
+"Энэ модуль odoo v10 website_portal-ийн кодын ихэнхийг агуулна. Модулийн\n"
+"зорилго нь вэбсайт засах, өөриймшүүлэх боломжоос хамаарахгүйгээр\n"
+"үйлчлүүлэгчийн порталыг харуулах юм."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "\" to validate your action."
-msgstr ""
+msgstr "\"."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "\"Authorization\": f\"bearer {api_key}\","
-msgstr ""
+msgstr "\"Authorization\": f\"bearer {api_key}\","
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "\"Content-Type\": \"application/json\","
-msgstr ""
+msgstr "\"Content-Type\": \"application/json\","
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "# Store the API key securely, not in the code."
-msgstr ""
+msgstr "# API түлхүүрийг кодонд бус, аюулгүй газар хадгална."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "%(model_name)s shared with %(partner_names)s"
-msgstr ""
+msgstr "%(model_name)s-г %(partner_names)s-тай хуваалцсан"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/sidebar.js:0
 msgid "%s days overdue"
-msgstr ""
+msgstr "%s хоног хэтэрсэн"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_docs_entry
 msgid "'Icon for %s' % entry.name"
-msgstr ""
+msgstr "'%s дүрс' % entry.name"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "1. Enter your password to confirm you own this account"
-msgstr ""
+msgstr "1. Энэ бүртгэл таных гэдгийг батлахын тулд нууц үгээ оруулна уу"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -96,12 +106,15 @@ msgid ""
 "2. Confirm you want to delete your account by\n"
 "                                        copying down your login ("
 msgstr ""
+"2. Бүртгэлээ устгахыг батлахын тулд\n"
+"                                        нэвтрэх нэрээ хуулж бичнэ үү ("
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
 msgid ""
 "<i class=\"fw-light oi me-2\" data-icon=\"keyboard_arrow_left\"/>Discard"
 msgstr ""
+"<i class=\"fw-light oi me-2\" data-icon=\"keyboard_arrow_left\"/>Үл хэрэгсэх"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_contact
@@ -109,16 +122,18 @@ msgid ""
 "<i class=\"oi m-auto ms-auto me-3\" data-icon=\"mail\" role=\"img\" aria-"
 "label=\"Send Message\"/>"
 msgstr ""
+"<i class=\"oi m-auto ms-auto me-3\" data-icon=\"mail\" role=\"img\" aria-"
+"label=\"Зурвас илгээх\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "<i class=\"oi me-1\" data-icon=\"add\"/>Add"
-msgstr ""
+msgstr "<i class=\"oi me-1\" data-icon=\"add\"/>Нэмэх"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_back_in_edit_mode
 msgid "<i class=\"oi me-1\" data-icon=\"east\"/>Back to edit mode"
-msgstr ""
+msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>Засварлах горим руу буцах"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.side_content
@@ -140,6 +155,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-"
 "icon=\"grid_view\"/> Apps"
 msgstr ""
+"<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-"
+"icon=\"grid_view\"/> Аппууд"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_dropdown
@@ -147,6 +164,8 @@ msgid ""
 "<i class=\"oi oi-fw small text-primary-emphasis\" data-icon=\"logout\"/> "
 "Logout"
 msgstr ""
+"<i class=\"oi oi-fw small text-primary-emphasis\" data-icon=\"logout\"/> "
+"Гарах"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.record_pager
@@ -154,6 +173,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
 "label=\"Previous\" title=\"Previous\"/>"
 msgstr ""
+"<i class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"label=\"Өмнөх\" title=\"Өмнөх\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.record_pager
@@ -161,6 +182,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
 "label=\"Next\" title=\"Next\"/>"
 msgstr ""
+"<i class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
+"label=\"Дараах\" title=\"Дараах\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -168,6 +191,8 @@ msgid ""
 "<i title=\"Documentation\" class=\"oi oi-fw o_button_icon\" data-"
 "icon=\"info\"/>"
 msgstr ""
+"<i title=\"Баримтжуулалт\" class=\"oi oi-fw o_button_icon\" data-"
+"icon=\"info\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.pager
@@ -175,6 +200,8 @@ msgid ""
 "<span class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
 "label=\"Previous\" title=\"Previous\"/>"
 msgstr ""
+"<span class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"label=\"Өмнөх\" title=\"Өмнөх\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.pager
@@ -182,6 +209,8 @@ msgid ""
 "<span class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
 "label=\"Next\" title=\"Next\"/>"
 msgstr ""
+"<span class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
+"label=\"Дараах\" title=\"Дараах\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
@@ -191,22 +220,22 @@ msgstr "<span class=\"px-3\">эсвэл</span>"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_searchbar
 msgid "<span class=\"small me-1 navbar-text\">Filter By:</span>"
-msgstr ""
+msgstr "<span class=\"small me-1 navbar-text\">Шүүх:</span>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_searchbar
 msgid "<span class=\"small me-1 navbar-text\">Group By:</span>"
-msgstr ""
+msgstr "<span class=\"small me-1 navbar-text\">Бүлэглэх:</span>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_searchbar
 msgid "<span class=\"small me-1 navbar-text\">Sort By:</span>"
-msgstr ""
+msgstr "<span class=\"small me-1 navbar-text\">Эрэмбэлэх:</span>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_contact
 msgid "<span class=\"small text-muted\">Your Contact</span>"
-msgstr ""
+msgstr "<span class=\"small text-muted\">Таны холбоо барих хүн</span>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -216,13 +245,13 @@ msgstr "<strong>Нээх </strong>"
 #. module: portal
 #: model:ir.model,name:portal.model_res_users_apikeys_description
 msgid "API Key Description"
-msgstr ""
+msgstr "API түлхүүрийн тайлбар"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_security.js:0
 msgid "API Key Ready"
-msgstr ""
+msgstr "API түлхүүр бэлэн"
 
 #. module: portal
 #. odoo-javascript
@@ -246,7 +275,7 @@ msgstr "Бүртгэлийн дэлгэрэнгүй"
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "Account deleted!"
-msgstr ""
+msgstr "Бүртгэл устлаа!"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_wizard
@@ -256,7 +285,7 @@ msgstr "Тэмдэглэл нэмэх"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Add an address"
-msgstr ""
+msgstr "Хаяг нэмэх"
 
 #. module: portal
 #. odoo-javascript
@@ -282,12 +311,12 @@ msgstr "Өөрийн хаягаа нэмэх, хасах, засах"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Added On"
-msgstr ""
+msgstr "Нэмсэн огноо"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_management
 msgid "Address Management"
-msgstr ""
+msgstr "Хаягийн удирдлага"
 
 #. module: portal
 #: model:portal.entry,name:portal.portal_entry_addresses
@@ -298,19 +327,19 @@ msgstr "Хаяг"
 #. module: portal
 #: model:ir.model.fields.selection,name:portal.selection__portal_wizard_user__email_state__exist
 msgid "Already Registered"
-msgstr ""
+msgstr "Аль хэдийн бүртгүүлсэн"
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "An email invitation has been sent to the selected users."
-msgstr ""
+msgstr "Сонгосон хэрэглэгчдэд имэйл урилга илгээлээ."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_profile_editor.js:0
 msgid "An error occurred while saving your profile."
-msgstr ""
+msgstr "Таны профайлыг хадгалах үед алдаа гарлаа."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
@@ -320,7 +349,7 @@ msgstr "Хаягийн дэлгэрэнгүй."
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Are you sure you want to do this?"
-msgstr ""
+msgstr "Та үүнийг хийхдээ итгэлтэй байна уу?"
 
 #. module: portal
 #. odoo-javascript
@@ -331,12 +360,12 @@ msgstr "Зураг"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Billing Address"
-msgstr ""
+msgstr "Нэхэмжлэх хаяг"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_management
 msgid "Billing address"
-msgstr ""
+msgstr "Нэхэмжлэх хаяг"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
@@ -346,7 +375,7 @@ msgstr "Төлбөрийн хаяг"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__category
 msgid "Category"
-msgstr ""
+msgstr "Ангилал"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -360,6 +389,8 @@ msgid ""
 "Changing %(field_description)s is not allowed once document(s) have been "
 "issued for your account. Please contact us directly for this operation."
 msgstr ""
+"Таны бүртгэлд баримт гаргасны дараа %(field_description)s-г өөрчлөх "
+"боломжгүй. Энэ талаар бидэнтэй шууд холбогдоно уу."
 
 #. module: portal
 #. odoo-python
@@ -368,6 +399,8 @@ msgid ""
 "Changing country is not allowed once document(s) have been issued for your "
 "account. Please contact us directly for this operation."
 msgstr ""
+"Таны бүртгэлд баримт гаргасны дараа улсыг өөрчлөх боломжгүй. Энэ талаар "
+"бидэнтэй шууд холбогдоно уу."
 
 #. module: portal
 #. odoo-python
@@ -376,6 +409,8 @@ msgid ""
 "Changing your country is not allowed once document(s) have been issued for "
 "your account. Please contact us directly for this operation."
 msgstr ""
+"Таны бүртгэлд баримт гаргасны дараа улсаа өөрчлөх боломжгүй. Энэ талаар "
+"бидэнтэй шууд холбогдоно уу."
 
 #. module: portal
 #. odoo-javascript
@@ -391,7 +426,7 @@ msgstr "Хот"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "City..."
-msgstr ""
+msgstr "Хот..."
 
 #. module: portal
 #. odoo-javascript
@@ -411,7 +446,7 @@ msgstr "Хаах"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.message_thread
 msgid "Communication History"
-msgstr ""
+msgstr "Харилцааны түүх"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
@@ -421,7 +456,7 @@ msgstr "Байгууллага"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__is_config_card
 msgid "Config Card"
-msgstr ""
+msgstr "Тохиргооны карт"
 
 #. module: portal
 #: model:ir.model,name:portal.model_res_config_settings
@@ -467,13 +502,13 @@ msgstr "Харилцах хаяг"
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_security.js:0
 msgid "Copied to clipboard"
-msgstr ""
+msgstr "Түр санах ойд хууллаа"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_composer.js:0
 msgid "Could not save file %s"
-msgstr ""
+msgstr "%s файлыг хадгалж чадсангүй"
 
 #. module: portal
 #: model:ir.model,name:portal.model_res_country
@@ -484,18 +519,18 @@ msgstr "Улс"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Country..."
-msgstr ""
+msgstr "Улс..."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_security.js:0
 msgid "Create Key"
-msgstr ""
+msgstr "Түлхүүр үүсгэх"
 
 #. module: portal
 #: model:ir.model,website_form_label:portal.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Захиалагч үүсгэх"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__create_uid
@@ -516,13 +551,13 @@ msgstr "Үүсгэсэн огноо"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_res_config_settings__portal_allow_api_keys
 msgid "Customer API Keys"
-msgstr ""
+msgstr "Үйлчлүүлэгчийн API түлхүүр"
 
 #. module: portal
 #: model:ir.module.module,shortdesc:base.module_portal
 #: model:ir.module.module,summary:base.module_portal
 msgid "Customer Portal"
-msgstr ""
+msgstr "Үйлчлүүлэгчийн портал"
 
 #. module: portal
 #: model:ir.model.fields,help:portal.field_portal_mixin__access_url
@@ -532,7 +567,7 @@ msgstr "Захиалагчийн хандах URL"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.res_config_settings_view_form
 msgid "Customers can generate API Keys"
-msgstr ""
+msgstr "Үйлчлүүлэгчид API түлхүүр үүсгэх боломжтой"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -548,7 +583,7 @@ msgstr "Устгах"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Delete Account"
-msgstr ""
+msgstr "Бүртгэл устгах"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
@@ -558,7 +593,7 @@ msgstr "Хүргэлтийн хаяг"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_management
 msgid "Delivery address"
-msgstr ""
+msgstr "Хүргэлтийн хаяг"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
@@ -573,7 +608,7 @@ msgstr "Тайлбар"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__description
 msgid "Description of Card"
-msgstr ""
+msgstr "Картын тайлбар"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
@@ -583,7 +618,7 @@ msgstr "Дэлгэрэнгүй"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Developer API Keys"
-msgstr ""
+msgstr "Хөгжүүлэгчийн API түлхүүрүүд"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -595,11 +630,17 @@ msgid ""
 "                                            This action cannot be undone.\n"
 "                                        </b>"
 msgstr ""
+"Бүртгэлээ идэвхгүй болгож, цаашид нэвтрэх боломжгүй болгоно.<br/>\n"
+"                                        <b>\n"
+"                                            <i class=\"oi text-danger\" data-"
+"icon=\"warning\"/>\n"
+"                                            Энэ үйлдлийг буцаах боломжгүй.\n"
+"                                        </b>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Discard"
-msgstr ""
+msgstr "Үл хэрэгсэх"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_ir_http__display_name
@@ -623,7 +664,7 @@ msgstr "Дэлгэрэнгүй нэр"
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/sidebar.js:0
 msgid "Due in %s days"
-msgstr ""
+msgstr "%s хоногийн дараа дуусна"
 
 #. module: portal
 #. odoo-javascript
@@ -645,7 +686,7 @@ msgstr "Имэйл"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Email Address already taken by another user"
-msgstr ""
+msgstr "Энэ имэйл хаягийг өөр хэрэглэгч ашиглаж байна"
 
 #. module: portal
 #: model:ir.model,name:portal.model_mail_thread
@@ -661,7 +702,7 @@ msgstr "Хугацаа дуусах Огноо"
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Expires"
-msgstr ""
+msgstr "Дуусах хугацаа"
 
 #. module: portal
 #. odoo-javascript
@@ -677,7 +718,7 @@ msgstr "Буцах"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Grant Access"
-msgstr ""
+msgstr "Хандах эрх олгох"
 
 #. module: portal
 #: model:ir.model,name:portal.model_portal_wizard
@@ -726,21 +767,24 @@ msgid ""
 "backend. If you wish to change your name or email address, please do so in "
 "the account settings or contact your administrator."
 msgstr ""
+"Гадны хүний нэрийн өмнөөс захиалж байгаа бол захиалгаа дотоод системээс "
+"хийнэ үү. Нэр эсвэл имэйл хаягаа өөрчлөх бол бүртгэлийн тохиргооноос өөрчлөх "
+"эсвэл администратортай холбогдоно уу."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "If you want to modify it, update"
-msgstr ""
+msgstr "Өөрчлөхийг хүсвэл дараахыг шинэчилнэ үү:"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__image
 msgid "Image"
-msgstr ""
+msgstr "Зураг"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Internal User"
-msgstr ""
+msgstr "Дотоод хэрэглэгч"
 
 #. module: portal
 #: model:ir.model.fields.selection,name:portal.selection__portal_wizard_user__email_state__ko
@@ -750,7 +794,7 @@ msgstr "Буруу"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Invalid Email Address"
-msgstr ""
+msgstr "Буруу имэйл хаяг"
 
 #. module: portal
 #. odoo-python
@@ -773,23 +817,23 @@ msgstr "Урилгын зурвас"
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "Invitation to access %s"
-msgstr ""
+msgstr "%s-д хандах урилга"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__is_internal
 msgid "Is Internal"
-msgstr ""
+msgstr "Дотоод эсэх"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__is_portal
 msgid "Is Portal"
-msgstr ""
+msgstr "Портал эсэх"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Key Name — your only way to identify that key"
-msgstr ""
+msgstr "Түлхүүрийн нэр — түлхүүрийг таних цорын ганц арга"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__write_uid
@@ -810,7 +854,7 @@ msgstr "Сүүлд зассан огноо"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__login_date
 msgid "Latest Authentication"
-msgstr ""
+msgstr "Сүүлийн нэвтрэлт"
 
 #. module: portal
 #. odoo-javascript
@@ -826,12 +870,12 @@ msgstr "Линк"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Log out from all devices"
-msgstr ""
+msgstr "Бүх төхөөрөмжөөс гарах"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Main Address"
-msgstr ""
+msgstr "Үндсэн хаяг"
 
 #. module: portal
 #: model:ir.model,name:portal.model_mail_message
@@ -852,7 +896,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "Multi company reports are not supported."
-msgstr ""
+msgstr "Олон компанийн тайланг дэмжихгүй."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_layout
@@ -874,7 +918,7 @@ msgstr "Нэр"
 #: code:addons/portal/static/src/interactions/portal_security.js:0
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "New API Key"
-msgstr ""
+msgstr "Шинэ API түлхүүр"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -901,13 +945,13 @@ msgstr "Odoo лого"
 #. odoo-python
 #: code:addons/portal/models/res_users_apikeys_description.py:0
 msgid "Only internal and portal users can create API keys"
-msgstr ""
+msgstr "Зөвхөн дотоод болон портал хэрэглэгч API түлхүүр үүсгэх боломжтой"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "Oops! Something went wrong. Try to reload the page and log in."
-msgstr ""
+msgstr "Өө! Алдаа гарлаа. Хуудсыг дахин ачаалж, нэвтэрнэ үү."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard__partner_ids
@@ -937,13 +981,13 @@ msgstr "Утас"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__placeholder_count
 msgid "Placeholder Count"
-msgstr ""
+msgstr "Орлуулах тоо"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Please enter your password to confirm you own this account"
-msgstr ""
+msgstr "Энэ бүртгэл таных гэдгийг батлахын тулд нууц үгээ оруулна уу"
 
 #. module: portal
 #. odoo-python
@@ -960,7 +1004,7 @@ msgstr "Гаднаас хандах URL"
 #. module: portal
 #: model:ir.model,name:portal.model_portal_entry
 msgid "Portal Entry"
-msgstr ""
+msgstr "Порталын оролт"
 
 #. module: portal
 #: model:ir.model,name:portal.model_portal_mixin
@@ -993,6 +1037,8 @@ msgstr "Өмнөх"
 msgid ""
 "Put my email and phone in a block list to make sure I'm never contacted again"
 msgstr ""
+"Надтай дахин холбогдохгүй байлгахын тулд миний имэйл, утсыг хориглох "
+"жагсаалтад оруулах"
 
 #. module: portal
 #: model:ir.model,name:portal.model_ir_qweb
@@ -1002,7 +1048,7 @@ msgstr "Qweb"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Re-Invite"
-msgstr ""
+msgstr "Дахин урих"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_share__partner_ids
@@ -1012,7 +1058,7 @@ msgstr "Хүлээн авагчид"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_share__resource_ref
 msgid "Related Document"
-msgstr ""
+msgstr "Холбогдох баримт"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_share__res_id
@@ -1027,27 +1073,27 @@ msgstr "Холбоотой баримтын загвар"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Remove this address"
-msgstr ""
+msgstr "Энэ хаягийг хасах"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Revoke Access"
-msgstr ""
+msgstr "Хандах эрхийг цуцлах"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Revoke All Sessions"
-msgstr ""
+msgstr "Бүх сешнийг цуцлах"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Same as delivery address"
-msgstr ""
+msgstr "Хүргэлтийн хаягтай ижил"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
 msgid "Save Address"
-msgstr ""
+msgstr "Хаяг хадгалах"
 
 #. module: portal
 #. odoo-javascript
@@ -1109,7 +1155,7 @@ msgstr "Баримт хуваалцах"
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "Shared successfully"
-msgstr ""
+msgstr "Амжилттай хуваалцлаа"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_ir_ui_view__customize_show
@@ -1119,7 +1165,7 @@ msgstr "Сонголттой удамшлаар харуулах"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__show_in_portal
 msgid "Show in Portal"
-msgstr ""
+msgstr "Порталд харуулах"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_sign_in
@@ -1129,7 +1175,7 @@ msgstr "Нэвтрэх"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.frontend_layout
 msgid "Skip to Content"
-msgstr ""
+msgstr "Агуулга руу шилжих"
 
 #. module: portal
 #. odoo-javascript
@@ -1137,7 +1183,7 @@ msgstr ""
 msgid ""
 "Some fields are required. Please make sure to write a message or attach a "
 "document"
-msgstr ""
+msgstr "Зарим талбарыг заавал бөглөнө. Зурвас бичих эсвэл баримт хавсаргана уу"
 
 #. module: portal
 #. odoo-python
@@ -1153,7 +1199,7 @@ msgstr "Улс / Муж"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "State / Province..."
-msgstr ""
+msgstr "Аймаг / Муж..."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__email_state
@@ -1168,7 +1214,7 @@ msgstr "Гудамж ба хаяг"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__url
 msgid "Target URL"
-msgstr ""
+msgstr "Зорилтот URL"
 
 #. module: portal
 #. odoo-javascript
@@ -1180,13 +1226,13 @@ msgstr "Баярлалаа!"
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The %(field_description)s is managed on your company account."
-msgstr ""
+msgstr "%(field_description)s-г компанийн бүртгэл дээр тань удирддаг."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The %(field_description)s is managed on your main account address."
-msgstr ""
+msgstr "%(field_description)s-г үндсэн бүртгэлийн хаяг дээр тань удирддаг."
 
 #. module: portal
 #. odoo-python
@@ -1217,6 +1263,8 @@ msgstr ""
 #: code:addons/portal/controllers/portal.py:0
 msgid "The company billing details can only be updated on the company account."
 msgstr ""
+"Компанийн нэхэмжлэлийн мэдээллийг зөвхөн компанийн бүртгэл дээр шинэчлэх "
+"боломжтой."
 
 #. module: portal
 #. odoo-python
@@ -1224,18 +1272,19 @@ msgstr ""
 msgid ""
 "The company name and VAT number can only be updated on your main account."
 msgstr ""
+"Компанийн нэр болон ТТД-ыг зөвхөн үндсэн бүртгэл дээрээ шинэчлэх боломжтой."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "The contact \"%s\" does not have a valid email."
-msgstr ""
+msgstr "\"%s\" харилцах хаяг зөв имэйлгүй байна."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "The contact \"%s\" has the same email as an existing user"
-msgstr ""
+msgstr "\"%s\" харилцах хаягийн имэйл одоо байгаа хэрэглэгчийнхтэй ижил байна"
 
 #. module: portal
 #. odoo-python
@@ -1255,13 +1304,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "The partner \"%s\" already has the portal access."
-msgstr ""
+msgstr "\"%s\" харилцагч аль хэдийн порталын эрхтэй байна."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "The partner \"%s\" has no portal access or is internal."
-msgstr ""
+msgstr "\"%s\" харилцагч порталын эрхгүй эсвэл дотоод хэрэглэгч байна."
 
 #. module: portal
 #. odoo-python
@@ -1269,7 +1318,7 @@ msgstr ""
 msgid ""
 "The template \"Portal: new user\" not found for sending email to the portal "
 "user."
-msgstr ""
+msgstr "Портал хэрэглэгчид имэйл илгээх \"Portal: new user\" загвар олдсонгүй."
 
 #. module: portal
 #. odoo-python
@@ -1289,6 +1338,8 @@ msgid ""
 "This key won't be shown again. Please copy it and store it securely. Treat "
 "it like a password, it grants full access to your account."
 msgstr ""
+"Энэ түлхүүрийг дахин харуулахгүй. Хуулж аваад аюулгүй газар хадгална уу. "
+"Таны бүртгэлд бүрэн хандах эрх өгдөг тул нууц үг шиг хамгаална уу."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -1296,11 +1347,13 @@ msgid ""
 "This partner is linked to an internal User and already has access to the "
 "Portal."
 msgstr ""
+"Энэ харилцагч дотоод хэрэглэгчтэй холбогдсон тул порталд аль хэдийн хандах "
+"эрхтэй."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "This text is included at the end of the email sent to new portal users."
-msgstr ""
+msgstr "Энэ текстийг шинэ портал хэрэглэгчдэд илгээх имэйлийн төгсгөлд оруулна."
 
 #. module: portal
 #: model:ir.model.fields,help:portal.field_portal_wizard__welcome_message
@@ -1311,13 +1364,13 @@ msgstr ""
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__name
 msgid "Title of Card"
-msgstr ""
+msgstr "Картын гарчиг"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "To login, use the following parameters (Python):"
-msgstr ""
+msgstr "Нэвтрэхдээ дараах параметрүүдийг ашиглана уу (Python):"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_searchbar
@@ -1331,6 +1384,8 @@ msgid ""
 "Updating VAT number is not allowed once document(s) have been issued for "
 "your account. Please contact us directly for this operation."
 msgstr ""
+"Таны бүртгэлд баримт гаргасны дараа ТТД-ыг өөрчлөх боломжгүй. Энэ талаар "
+"бидэнтэй шууд холбогдоно уу."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__user_id
@@ -1341,7 +1396,7 @@ msgstr "Хэрэглэгч"
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "User Dashboard"
-msgstr ""
+msgstr "Хэрэглэгчийн хяналтын самбар"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard__user_ids
@@ -1362,7 +1417,7 @@ msgstr "Батлагдсан"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Valid Email Address"
-msgstr ""
+msgstr "Зөв имэйл хаяг"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -1389,30 +1444,30 @@ msgstr "Зурвас бичих..."
 #. odoo-javascript
 #: code:addons/portal/static/src/chatter/portal/composer_patch.js:0
 msgid "Write a message…"
-msgstr ""
+msgstr "Зурвас бичих…"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Write down your key"
-msgstr ""
+msgstr "Түлхүүрээ тэмдэглэж аваарай"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Wrong password."
-msgstr ""
+msgstr "Нууц үг буруу."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "You cannot archive your main address"
-msgstr ""
+msgstr "Үндсэн хаягаа архивлах боломжгүй"
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "You cannot edit another user's profile."
-msgstr ""
+msgstr "Өөр хэрэглэгчийн профайлыг засах боломжгүй."
 
 #. module: portal
 #. odoo-python
@@ -1424,24 +1479,24 @@ msgstr "Ямарваа нууц үгийг хоосон үлдээж болох�
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "You must be"
-msgstr ""
+msgstr "Сэтгэгдэл бичихийн тулд та"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "You should enter \""
-msgstr ""
+msgstr "Үйлдлээ баталгаажуулахын тулд дараахыг оруулна уу: \""
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "You should first grant the portal access to the partner \"%s\"."
-msgstr ""
+msgstr "Эхлээд \"%s\" харилцагчид порталын эрх олгох ёстой."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "Your Account"
-msgstr ""
+msgstr "Таны бүртгэл"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_contact
@@ -1457,30 +1512,30 @@ msgstr "Бүсийн Код"
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "api_key = os.environ[\"ODOO_API_KEY\"]"
-msgstr ""
+msgstr "api_key = os.environ[\"ODOO_API_KEY\"]"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "e.g. \"Odoo MCP\""
-msgstr ""
+msgstr "ж.нь. \"Odoo MCP\""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
 msgid "has invited you to access the following"
-msgstr ""
+msgstr "таныг дараахад хандахыг урьсан байна:"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "headers = {"
-msgstr ""
+msgstr "headers = {"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "import requests"
-msgstr ""
+msgstr "import requests"
 
 #. module: portal
 #. odoo-javascript
@@ -1496,19 +1551,19 @@ msgstr "odoo"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__sequence
 msgid "sequence"
-msgstr ""
+msgstr "дараалал"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "to post a comment."
-msgstr ""
+msgstr "байх шаардлагатай."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "url = \""
-msgstr ""
+msgstr "url = \""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
