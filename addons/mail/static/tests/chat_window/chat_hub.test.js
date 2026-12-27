@@ -10,6 +10,8 @@ import {
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, test } from "@odoo/hoot";
+import { CHAT_HUB_KEY } from "@mail/core/common/chat_hub_model";
+import { browser } from "@web/core/browser/browser";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -87,4 +89,14 @@ test("click on hidden chat window should fetch its messages", async () => {
     await contains(".o-mail-Message-content:text('Banana')");
     await contains(".o-mail-Message-content:contains('Apple')", { count: 0 });
     await waitStoreFetch(["/discuss/channel/messages"]);
+});
+
+test("removing chat hub from local storage closes chat windows", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    setupChatHub({ opened: [channelId] });
+    await start();
+    await contains(".o-mail-ChatWindow");
+    browser.localStorage.removeItem(CHAT_HUB_KEY);
+    await contains(".o-mail-ChatWindow", { count: 0 });
 });
