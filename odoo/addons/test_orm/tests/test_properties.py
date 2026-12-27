@@ -537,6 +537,62 @@ class PropertiesCase(TestPropertiesMixin):
         self.assertEqual(properties_values_2, {status_name: 'draft'},
                          msg='Should have taken the default value')
 
+    def test_field_default_value_for_relational_field(self):
+        """The web client sends the default values of relation fields of properties definition
+        as {'id': ..., 'display_name': ...}, (9, 'Anne') or a list of those elements. However, only the id or a list of
+        ids must be stored."""
+        self.discussion_1.attributes_definition = [{
+            'name': 'my_many2one',
+            'string': 'Partner',
+            'type': 'many2one',
+            'comodel': 'test_orm.partner',
+            'default': {'id': self.partner.id, 'display_name': 'Bob'},
+        }, {
+            'name': 'my_many2many',
+            'string': 'Partners',
+            'type': 'many2many',
+            'comodel': 'test_orm.partner',
+            'default': [
+                {'id': self.partner.id, 'display_name': 'Bob'},
+                {'id': self.partner_2.id, 'display_name': 'Alice'},
+            ],
+        }]
+        sql_definition = self._get_sql_definition(self.discussion_1)
+        self.assertEqual(sql_definition[0]['default'], self.partner.id)
+        self.assertEqual(sql_definition[1]['default'], [self.partner.id, self.partner_2.id])
+
+        message = self.env['test_orm.message'].create({
+            'name': 'Test Message',
+            'author': self.user.id,
+            'discussion': self.discussion_1.id,
+        })
+        self.assertEqual(message.attributes, {
+            'my_many2one': self.partner.id,
+            'my_many2many': [self.partner.id, self.partner_2.id],
+        })
+
+        # The behavior that is tested above was added in a fix-up commit. This means that some database store the default
+        # as the raw dict, list or tuple. The following test ensure that in this case, the raw dict is first converted
+        # as id/ list of ids before being sent back.
+        self.env.cr.execute(
+            "UPDATE test_orm_discussion SET attributes_definition = %s WHERE id = %s",
+            (json.dumps([{
+                'name': 'my_many2one',
+                'string': 'Partner',
+                'type': 'many2one',
+                'comodel': 'test_orm.partner',
+                'default': {'id': self.partner_2.id, 'display_name': 'Alice'},
+            }]), self.discussion_1.id),
+        )
+        self.env.invalidate_all()
+        message = self.env['test_orm.message'].create({
+            'name': 'Test Message',
+            'author': self.user.id,
+            'discussion': self.discussion_1.id,
+        })
+        self.assertEqual(message.attributes, {'my_many2one': self.partner_2.id})
+        self.assertEqual(self._get_sql_properties(message), {'my_many2one': self.partner_2.id})
+
     def test_properties_field_default(self):
         message = self.env['test_orm.message'].create({
             'name': 'Test Message',

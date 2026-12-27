@@ -396,7 +396,8 @@ class Properties(Field):
                 else:
                     default = properties_value.get('default')
                 if default:
-                    properties_value['value'] = default
+                    properties_value['value'] = self._relational_value_to_ids(
+                        properties_value.get('type'), default)
 
         return properties_list_values
 
@@ -465,18 +466,36 @@ class Properties(Field):
             if not property_value:
                 continue
 
-            property_type = property_definition.get('type')
+            property_definition[value_key] = cls._relational_value_to_ids(
+                property_definition.get('type'), property_value)
 
-            if property_type == 'many2one' and has_list_types(property_value, [int, (str, NoneType)]):
-                property_definition[value_key] = property_value[0]
+    @classmethod
+    def _relational_value_to_ids(cls, property_type, property_value):
+        """Convert a relational property value, as the web client may send it,
+        to the ids stored in database. Other values are returned unchanged.
 
-            elif property_type == 'many2many':
-                if is_list_of(property_value, (list, tuple)):
-                    # [(35, 'Admin'), (36, 'Demo')] -> [35, 36]
-                    property_definition[value_key] = [
-                        many2many_value[0]
-                        for many2many_value in property_value
-                    ]
+        - many2one: (35, 'Bob') or {'id': 35, 'display_name': 'Bob'} -> 35
+        - many2many: [(35, 'Bob'), (36, 'Alice')] or [{'id': 35, ...}, ...] -> [35, 36]
+        """
+        if property_type == 'many2one':
+            if has_list_types(property_value, [int, (str, NoneType)]):
+                # (35, 'Bob') -> 35
+                return property_value[0]
+            if isinstance(property_value, dict) and isinstance(property_value.get('id'), int):
+                # {'id': 35, 'display_name': 'Bob'} -> 35
+                return property_value['id']
+
+        elif property_type == 'many2many':
+            if is_list_of(property_value, (list, tuple)):
+                # [(35, 'Admin'), (36, 'Demo')] -> [35, 36]
+                return [many2many_value[0] for many2many_value in property_value]
+            if is_list_of(property_value, dict) and all(
+                isinstance(many2many_value.get('id'), int) for many2many_value in property_value
+            ):
+                # [{'id': 35, 'display_name': 'Admin'}, ...] -> [35, ...]
+                return [many2many_value['id'] for many2many_value in property_value]
+
+        return property_value
 
     @classmethod
     def _add_missing_names(cls, values_list):
