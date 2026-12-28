@@ -189,6 +189,33 @@ class TestPosDataLoading(CommonPosTest):
         self.assertFalse(data['pos.category']['records'])
         self.assertTrue(data['pos.config']['records'])
 
+    def test_load_data_incremental_returns_new_currency_rate(self):
+        """A new rate must reach a client that already has the currency in cache."""
+        currency = self.env.ref('base.LBP')
+        currency.active = True
+        currency.rate_ids.unlink()
+        self.env['res.currency.rate'].create({
+            'name': '2020-01-01', 'currency_id': currency.id, 'rate': 89500,
+        })
+        self.cash_payment_method.currency_ids = self.env.company.currency_id | currency
+        session = self._get_session()
+
+        def get_rates(cached_records):
+            data = session.load_data({
+                'models': ['res.currency'],
+                'records': {'res.currency': cached_records},
+                'only_records': True,
+            })
+            return {record['id']: record['rate'] for record in data['res.currency']}
+
+        self.assertEqual(get_rates({}).get(currency.id), 89500)
+
+        self.env['res.currency.rate'].create({
+            'name': '2020-01-02', 'currency_id': currency.id, 'rate': 90000,
+        })
+        cached_records = {str(currency.id): currency.write_date.timestamp()}
+        self.assertEqual(get_rates(cached_records).get(currency.id), 90000)
+
     # -------------------------------------------------------------------------
     # to_remove mechanic
     # -------------------------------------------------------------------------
