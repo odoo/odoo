@@ -541,6 +541,19 @@ export class SearchModel extends EventBus {
     }
 
     /**
+     * @param {number} searchItemId
+     * @param {Object[]} autocompleteValues
+     */
+    addMultipleAutoCompletionValues(searchItemId, autocompleteValues) {
+        this.blockNotification = true;
+        for (const autocompleteValue of autocompleteValues) {
+            this.addAutoCompletionValues(searchItemId, autocompleteValue);
+        }
+        this.blockNotification = false;
+        this._notify();
+    }
+
+    /**
      * Remove all the query elements from query.
      */
     clearQuery() {

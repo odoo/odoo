@@ -4,6 +4,7 @@ import {
     edit,
     hover,
     keyDown,
+    manuallyDispatchProgrammaticEvent,
     pointerDown,
     press,
     queryAll,
@@ -1887,4 +1888,44 @@ test("single name_search call and no flicker when holding ArrowRight", async fun
     }
     await press("arrowright");
     expect.verifySteps(["name_search"]);
+});
+
+test("paste several lines to search for all of them at once", async () => {
+    const searchBar = await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchMenuTypes: [],
+        searchViewId: false,
+        searchViewArch: `
+            <search>
+                <field name="foo"/>
+                <field name="birthday"/>
+                <field name="bool"/>
+            </search>
+        `,
+    });
+    searchBar.env.searchModel.addEventListener("update", () => expect.step("update"));
+
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", 'shamone\r\n\r\n "richarlison_goat" \r\nshamone\r\n');
+    await pointerDown(".o_searchview input");
+    await manuallyDispatchProgrammaticEvent(queryFirst(".o_searchview input"), "paste", {
+        clipboardData,
+    });
+    await animationFrame();
+    expect(queryAllTexts(".o_searchview_autocomplete li")).toEqual([
+        "Search Foo for: 2 values",
+        "Add Custom Filter",
+    ]);
+
+    await press("Enter");
+    await animationFrame();
+    expect(getFacetTexts().map((str) => str.replace(/\s+/g, " "))).toEqual([
+        "Foo shamone or richarlison_goat",
+    ]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "|",
+        ["foo", "ilike", "shamone"],
+        ["foo", "=", "richarlison_goat"],
+    ]);
+    expect.verifySteps(["update"]);
 });
