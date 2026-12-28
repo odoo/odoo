@@ -615,7 +615,7 @@ class PosPaymentMethod(models.Model):
             'journal_id': self.journal_id.id,
             'date': fields.Date.context_today(self),
             'partner_id': partner.id if partner else None,
-            'statement_id': session.bank_statement_id.id,
+            'statement_id': session._get_cash_statement(self).id,
             'pos_session_id': session.id,
             'counterpart_account_id': destination_account.id,
             'payment_ref': session_ref,
