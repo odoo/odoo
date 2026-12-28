@@ -354,8 +354,6 @@ export class Rtc extends Record {
      * @type {import("@mail/utils/common/media_monitoring").MonitorAudioReturnType}
      */
     disconnectAudioMonitor;
-    /** @type {Map<number, Function>} per-session remote audio monitor cleanup, keyed by session id */
-    remoteAudioMonitors = new Map();
     disconnectMicAudioTrackListeners;
     /** @type {ReturnType<setTimeout>} */
     pttReleaseTimeout;
@@ -2893,6 +2891,27 @@ export class Rtc extends Record {
     }
 
     /**
+     * Keeps the talking volume of a remote session up to date with its audio stream.
+     *
+     * @param {import("models").RtcSession} session
+     * @param {MediaStream} audioStream
+     * @returns {() => void} stops the monitoring, even when its setup is still pending
+     */
+    monitorRemoteAudio(session, audioStream) {
+        const abortController = new AbortController();
+        monitorAudio(audioStream.getAudioTracks()[0], {
+            onTic: (volume) => this.updateTalkingVolume(session, volume),
+            signal: abortController.signal,
+        }).catch(() => {
+            // ignore monitor setup failures.
+        });
+        return () => {
+            abortController.abort();
+            session.talkingVolume = 0;
+        };
+    }
+
+    /**
      * Updates the way broadcast of the local audio track is handled,
      * attaches an audio monitor for voice activation if necessary.
      */
@@ -2972,20 +2991,6 @@ export class Rtc extends Record {
             session.audioStream = stream;
             session.is_muted = false;
             session.isTalking = false;
-            this.remoteAudioMonitors.get(session.id)?.();
-            try {
-                const disconnectMonitor = await monitorAudio(track, {
-                    onTic: (volume) => this.updateTalkingVolume(session, volume),
-                });
-                if (session.audioStream === stream) {
-                    this.remoteAudioMonitors.set(session.id, disconnectMonitor);
-                } else {
-                    // the stream was replaced or removed while the monitor was being set up
-                    disconnectMonitor();
-                }
-            } catch {
-                // ignore monitor setup failures.
-            }
             await session.playAudio();
         }
         if (track.kind === "video") {
@@ -3032,8 +3037,6 @@ export class Rtc extends Record {
      * @param {import("models").RtcSession} session
      */
     removeAudioFromSession(session) {
-        this.remoteAudioMonitors.get(session.id)?.();
-        this.remoteAudioMonitors.delete(session.id);
         session.talkingVolume = 0;
         closeStream(session.audioStream);
         if (session.audioElement) {

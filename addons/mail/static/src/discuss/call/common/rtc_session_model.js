@@ -110,6 +110,14 @@ export class RtcSession extends Record {
             { immediate: true }
         );
         this.onChange(
+            () => [this.isActuallyTalking ? this.audioStream : undefined],
+            function onChangeTalkingAudioStream(audioStream) {
+                if (audioStream) {
+                    return this.store.rtc.monitorRemoteAudio(this, audioStream);
+                }
+            }
+        );
+        this.onChange(
             () => [this.isVideoStreaming],
             function onChangeIsVideoStreaming(isVideoStreaming) {
                 if (
