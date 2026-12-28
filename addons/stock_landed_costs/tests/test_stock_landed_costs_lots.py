@@ -140,7 +140,7 @@ class TestStockLandedCostsLots(TestLotValuation, PurchaseTestCommon):
     def test_landed_cost_when_partially_sold(self):
         """
         Check that the landed costs split correctly between lot/ serial numbers
-        when some lot/serial number are empty (no share of the landed cost for those)
+        when some lot/serial number are empty (only their cost is updated, they hold no value)
         or when some have a portion of their quantity already sold (check that it uses the
         remaining quantity)
         """
@@ -157,7 +157,7 @@ class TestStockLandedCostsLots(TestLotValuation, PurchaseTestCommon):
 
         # The landed cost should add 5000 / 5 = 1000 per unit
         self.assertRecordValues(lots, [
-            {'product_qty': 0, 'standard_price': 0, 'total_value': 0},
+            {'product_qty': 0, 'standard_price': 11000, 'total_value': 0},
             {'product_qty': 1, 'standard_price': 11000, 'total_value': 11000},
             {'product_qty': 1, 'standard_price': 11000, 'total_value': 11000},
             {'product_qty': 1, 'standard_price': 11000, 'total_value': 11000},

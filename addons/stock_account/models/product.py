@@ -372,8 +372,10 @@ class ProductProduct(models.Model):
 
         return product_value_by_product, product_value_by_lot
 
-    def _get_last_in(self, date=None):
+    def _get_last_in(self, date=None, lot=None):
         last_in_domain = Domain([('is_in', '=', True), ('product_id', '=', self.id), ('company_id', '=', self.env.company.id)])
+        if lot:
+            last_in_domain &= Domain([('move_line_ids.lot_id', 'in', lot.id)])
         if date:
             last_in_domain &= Domain([('date', '<=', date)])
         last_in = self.env['stock.move'].search(last_in_domain, order='date desc, id desc', limit=1)

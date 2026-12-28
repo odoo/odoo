@@ -110,6 +110,8 @@ class StockLot(models.Model):
                 continue
             elif lot.product_id.cost_method == 'average':
                 lot.standard_price = std_price_by_lot_id.get(lot.id, 0.0)
+            elif lot.product_id.uom_id.is_zero(lot.product_qty):
+                lot.standard_price = lot.product_id._get_last_in(lot=lot)._get_price_unit() or lot.standard_price
             else:
                 lot.standard_price = lot.product_id._run_fifo_batch(lot=lot)[0].get(lot.product_id.id, lot.standard_price)
 
