@@ -46,6 +46,9 @@ class PosPayment(models.Model):
             raise UserError(_("Cannot edit a POS online payment essential data."))
         return super().write(vals)
 
+    def _is_edit_locked(self):
+        return self.payment_method_id.type == 'online' or super()._is_edit_locked()
+
     @api.constrains('payment_method_id')
     def _check_payment_method_id(self):
         bypass_check_payments = self.filtered(lambda p: p.payment_method_id.type == 'online')

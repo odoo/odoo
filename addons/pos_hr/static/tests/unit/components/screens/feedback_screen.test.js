@@ -8,6 +8,7 @@ test("canEditPayment", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
     order.state = "paid";
+    order.can_edit_payment = true;
     const admin = store.models["hr.employee"].get(2);
     store.setCashier(admin);
     expect(store.canEditPayment(order)).toBe(true);

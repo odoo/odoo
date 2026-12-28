@@ -77,12 +77,24 @@ export default class OrderPaymentValidation {
     }
 
     async shouldHideValidationBehindFeedbackScreen() {
-        const nextPage = this.nextPage;
+        let nextPage = this.nextPage;
         const waitForFn = async () => {
             await this.finalizeValidation();
         };
         if (nextPage.page === "FeedbackScreen") {
-            nextPage.params.waitFor = waitForFn();
+            if (this.order.isPaidAndPrinted) {
+                // Wait for the copy of the printed order, blocking the UI so the navigation below doesn't pull the user back
+                try {
+                    this.pos.env.services.ui.block();
+                    await waitForFn();
+                } finally {
+                    this.pos.env.services.ui.unblock();
+                }
+                // The page parameters now point to the copy
+                nextPage = this.nextPage;
+            } else {
+                nextPage.params.waitFor = waitForFn();
+            }
         } else if (nextPage.page === "TipScreen" && !this.pos.config.module_pos_restaurant) {
             nextPage.params.finalizeValidation = waitForFn;
         } else {
@@ -132,6 +144,7 @@ export default class OrderPaymentValidation {
     }
 
     async finalizeValidation() {
+        const isPrintedOrderEdit = this.order.isPaidAndPrinted;
         if (this.order.isPaidWithCash() || this.order.change) {
             this.pos.openCashbox();
         }
@@ -154,9 +167,18 @@ export default class OrderPaymentValidation {
         try {
             // 1. Default the source to pos, keeping the original one (e.g. self-order) if already set.
             this.order.source = this.order.source || "pos";
-            const syncOrderResult = await this.pos.syncAllOrders({ throw: true });
+            const syncOrderResult = await this.pos.syncAllOrders({
+                ...(isPrintedOrderEdit && { orders: [this.order] }),
+                throw: true,
+            });
             if (!syncOrderResult) {
                 return false;
+            }
+            // The server applied the edit on a copy: continue with it
+            const replacementOrder = isPrintedOrderEdit && this.order.replacement_order_id;
+            if (replacementOrder) {
+                this.pos.setOrder(replacementOrder);
+                this.orderUuid = replacementOrder.uuid;
             }
 
             // 2. Invoice, should not stop the validation process but a dialog is shown if an
@@ -207,9 +229,12 @@ export default class OrderPaymentValidation {
     async afterOrderValidation() {
         // Always show the next screen regardless of error since pos has to
         // continue working even offline.
-        await this.pos.checkPreparationStateAndSentOrderInPreparation(this.order, {
-            orderDone: true,
-        });
+        // The replacement of a printed order was already sent to the kitchen as that order
+        if (!this.order.replaced_order_id) {
+            await this.pos.checkPreparationStateAndSentOrderInPreparation(this.order, {
+                orderDone: true,
+            });
+        }
 
         if (this.order.nb_print === 0 && this.pos.config.autoPrint) {
             const invoiced_finalized = this.order.isToInvoice() ? this.order.finalized : true;

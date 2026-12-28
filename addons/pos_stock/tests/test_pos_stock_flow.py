@@ -407,6 +407,11 @@ class TestPosStockFlow(CommonPosStockTest):
                 {'payment_method_id': self.cash_payment_method.id, 'amount': 30},
             ],
         })
+        # Editing the printed order refunds it and copies it: each line of the copy keeps its lots
+        order.nb_print = 1
+        _reversal, replacement = order._replace_printed_order({})
+        for edited_order in (order, replacement):
+            self.assertEqual(edited_order.lines.mapped(lambda line: line.pack_lot_ids.lot_name), ['1001', '1002'])
         self.pos_config_usd.current_session_id.close_session_from_ui()
         self.assertEqual(order.state, 'done')
 

@@ -69,6 +69,7 @@ test("Clicking Edit Payment closes OrderDetailsDialog and navigates to PaymentSc
     const order = await getFilledOrder(store);
     const cashPaymentMethod = store.models["pos.payment.method"].get(1);
     order.state = "paid";
+    order.can_edit_payment = true;
     order.addPaymentline(cashPaymentMethod);
 
     const ticketScreen = await mountWithCleanup(TicketScreen);

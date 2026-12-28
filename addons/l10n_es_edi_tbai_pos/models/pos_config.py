@@ -16,3 +16,6 @@ class PosConfig(models.Model):
             ]
 
         return data
+
+    def _has_fiscal_registration(self):
+        return self.company_id.l10n_es_tbai_is_enabled or super()._has_fiscal_registration()

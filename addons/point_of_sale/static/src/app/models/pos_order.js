@@ -251,8 +251,22 @@ export class PosOrder extends PosOrderAccounting {
         this.lines.forEach((line) => line.updateSavedQuantity());
     }
 
+    get canEditPayment() {
+        // Decided by the server, plus a receipt printed since then, which locks the provider payments
+        return (
+            Boolean(this.can_edit_payment) &&
+            !(this.isPaidAndPrinted && this.payment_ids.some((payment) => payment.is_edit_locked))
+        );
+    }
+
+    get isPaidAndPrinted() {
+        // Editing it refunds it and applies the edit on a copy
+        return this.state === "paid" && this.nb_print > 0;
+    }
+
     assertEditable() {
-        if (this.finalized && (this.nb_print || this.state == "done")) {
+        // A printed order is edited through a copy, so only when its payments can be edited
+        if (this.finalized && (this.state === "done" || (this.nb_print && !this.canEditPayment))) {
             throw new Error("Finalized Order cannot be modified");
         }
         return true;
