@@ -71,6 +71,10 @@ class TestQrisTransaction(AccountTestInvoicingCommon):
             "account.move", "1", "11254", 11000, "2024-08-01 03:00:00", "qris_content_sample"
         )
         self._create_sample_transaction(
+            "account.move", "1", "11254", 11000, "2024-08-01 03:00:15", "qris_content_sample_same_time"
+        )
+        # Same creation datetime as the previous one: the last created is the latest
+        self._create_sample_transaction(
             "account.move", "1", "11254", 11000, "2024-08-01 03:00:15", "qris_content_sample_latest"
         )
 
