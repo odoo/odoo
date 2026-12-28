@@ -1551,13 +1551,27 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         self.assertEqual(total_eur, 10.9)                               # 21.8 / 2 because of the rate we set on USD
 
     def test_accounting_items_when_closing_with_bank_difference(self):
+        """ The sessions are closed by a user without accounting rights, the second one
+        once the PoS sales journal no longer has its default code.
+        """
+        pos_user = self.env['res.users'].create({
+            'name': 'PoS User',
+            'login': 'pos_user_without_accounting',
+            'group_ids': [Command.set([
+                self.env.ref('base.group_user').id,
+                self.env.ref('point_of_sale.group_pos_user').id,
+            ])],
+            'company_id': self.main_company.id,
+            'company_ids': [Command.set(self.main_company.ids)],
+        })
         session = self.open_pos_session()
         order = self.create_pos_order(
             payment_method=[[self.bank_pm, {'amount': 10.6}]],
             products=[[self.product_6, {}]],
         )
         self.assertEqual(order.state, 'paid')
-        session.close_session_from_ui({self.bank_pm.id: 9.6})           # Simulate a bank difference of -1
+        self.env.invalidate_all()
+        session.with_user(pos_user).close_session_from_ui({self.bank_pm.id: 9.6})   # Simulate a bank difference of -1
         self.assertEqual(session.state, 'closed')
 
         move = session.correction_move_ids
@@ -1570,13 +1584,16 @@ class TestPosAccounting(AccountTestInvoicingCommon):
             ['Accounts Receivable (PoS)', 'Cash Difference Loss'],
         )
 
+        self.config_sale_journal.code = 'VPOS'
+        journals = self.env['account.journal'].search([])
         session = self.open_pos_session()
         order = self.create_pos_order(
             payment_method=[[self.bank_pm, {'amount': 10.6}]],
             products=[[self.product_6, {}]],
         )
         self.assertEqual(order.state, 'paid')
-        session.close_session_from_ui({self.bank_pm.id: 11.6})          # Simulate a bank difference of +1
+        self.env.invalidate_all()
+        session.with_user(pos_user).close_session_from_ui({self.bank_pm.id: 11.6})  # Simulate a bank difference of +1
         self.assertEqual(session.state, 'closed')
 
         move = session.correction_move_ids
@@ -1588,6 +1605,8 @@ class TestPosAccounting(AccountTestInvoicingCommon):
             account_names,
             ['Accounts Receivable (PoS)', 'Cash Difference Gain'],
         )
+        self.assertEqual(self.pos_config.journal_id, self.config_sale_journal)
+        self.assertEqual(self.env['account.journal'].search([]), journals)
 
     def test_pos_order_with_closing_storno(self):
         with freeze_time('2020-01-01'):
