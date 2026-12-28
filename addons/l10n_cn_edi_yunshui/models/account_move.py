@@ -634,8 +634,10 @@ class AccountMove(models.Model):
         Return ``{move: error message}`` for those that failed meanwhile.
         """
         errors = {}
+        # The poll cron must not update them meanwhile: it skips what is locked here, and what it locked is left to it.
+        locked = self.try_lock_for_update(allow_referencing=True)
         for delay in client.result_delays:
-            pending = self.l10n_cn_edi_document_ids.filtered(lambda doc: doc.kind == 'fapiao' and doc.state == 'sent')
+            pending = locked.l10n_cn_edi_document_ids.filtered(lambda doc: doc.kind == 'fapiao' and doc.state == 'sent')
             if not pending:
                 break
             client.wait(delay)
@@ -661,7 +663,7 @@ class AccountMove(models.Model):
     @api.model
     def _cron_l10n_cn_edi_poll_invoices(self):
         """Fetch the result of every fapiao the provider hadn't finished issuing, or whose files it didn't have yet."""
-        docs = self.env['l10n_cn_edi.document'].search([
+        domain = [
             ('kind', '=', 'fapiao'),
             '|',
             ('state', '=', 'sent'),
@@ -669,7 +671,8 @@ class AccountMove(models.Model):
             ('state', '=', 'issued'),
             ('create_date', '>=', fields.Datetime.now() - FILES_GRACE),
             '|', '|', ('pdf_url', '=', False), ('ofd_url', '=', False), ('xml_id', '=', False),
-        ], order=POLL_ORDER)
+        ]
+        docs = self.env['l10n_cn_edi.document'].search(domain, order=POLL_ORDER)
         self.env['ir.cron']._commit_progress(remaining=len(docs))
         grace_start = fields.Datetime.now() - SUBMISSION_GRACE
         for (company, username), company_docs in docs.grouped(lambda doc: (doc.move_id.company_id, doc.yunshui_username or '')).items():
@@ -681,13 +684,15 @@ class AccountMove(models.Model):
                 _logger.warning("E-Fapiao: could not poll the fapiao of company %s: %s", company.name, e)
                 continue
             for doc in company_docs:
-                doc.last_poll_date = fields.Datetime.now()
-                just_submitted = bool(doc.sent_date and doc.sent_date > grace_start)
-                try:
-                    with self.env.cr.savepoint():
-                        doc._l10n_cn_edi_apply_fapiao_result(doc._l10n_cn_edi_query(client, just_submitted))
-                except UserError as e:
-                    _logger.warning("E-Fapiao: could not poll invoice %s: %s", doc.move_id.name, e)
+                # Locked: its send is following up on it.
+                if doc.move_id.try_lock_for_update(allow_referencing=True) and doc.filtered_domain(domain):
+                    doc.last_poll_date = fields.Datetime.now()
+                    just_submitted = bool(doc.sent_date and doc.sent_date > grace_start)
+                    try:
+                        with self.env.cr.savepoint():
+                            doc._l10n_cn_edi_apply_fapiao_result(doc._l10n_cn_edi_query(client, just_submitted))
+                    except UserError as e:
+                        _logger.warning("E-Fapiao: could not poll invoice %s: %s", doc.move_id.name, e)
                 if not self.env['ir.cron']._commit_progress(1):
                     return
 

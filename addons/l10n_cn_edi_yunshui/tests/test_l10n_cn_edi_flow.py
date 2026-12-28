@@ -391,6 +391,16 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         self.assertEqual([args[0] for _method, args in self.client.calls], [waiting, *without_files, waiting])
 
+    def test_poll_cron_skips_a_fapiao_its_send_follows_up_on(self):
+        invoice = self._create_posted_invoice()
+        self._set_sent(invoice)
+
+        with patch.object(self.env.registry['account.move'], 'try_lock_for_update', lambda moves, **kwargs: moves.browse()):
+            self.env['account.move']._cron_l10n_cn_edi_poll_invoices()
+
+        self.assertFalse(self.client.calls)
+        self.commit_progress.assert_called_with(1)
+
     def test_lapsed_session_holds_the_batch_for_login(self):
         invoices = self._create_posted_invoice() + self._create_posted_invoice()
         self.responses['get_session_state'] = 'verify'
