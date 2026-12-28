@@ -71,14 +71,14 @@ class AccountMove(models.Model):
             withholding_deducted_currency = 0.0
             if move.is_invoice(include_receipts=True):
                 for line in move.line_ids.filtered(lambda l: l.display_type == 'payment_term'):
-                    partial_fname, counterpart_line_fname, amount_fname = (
-                        ('matched_credit_ids', 'credit_move_id', 'credit_amount_currency')
+                    partial_fname, counterpart_line_fname, counterpart_amount_fname, move_amount_fname = (
+                        ('matched_credit_ids', 'credit_move_id', 'credit_amount_currency', 'debit_amount_currency')
                         if line.debit else
-                        ('matched_debit_ids', 'debit_move_id', 'debit_amount_currency')
+                        ('matched_debit_ids', 'debit_move_id', 'debit_amount_currency', 'credit_amount_currency')
                     )
                     for counterpart_move, partials in line[partial_fname].grouped(lambda p: p[counterpart_line_fname].move_id).items():
                         ratio = sum(
-                            partial[amount_fname] / counterpart_amount
+                            partial[counterpart_amount_fname] / counterpart_amount
                             for partial in partials
                             if (counterpart_amount := partial[counterpart_line_fname].amount_currency)
                         )
@@ -92,6 +92,42 @@ class AccountMove(models.Model):
                             )
                             for wth_line in counterpart_move.line_ids.filtered('tax_line_id.is_withholding_tax')
                         )
+                        if (
+                            move.move_type in ('in_invoice', 'out_invoice')
+                            and counterpart_move.move_type in ('in_refund', 'out_refund')
+                            and counterpart_move.withholding_total_amount_currency
+                        ):
+                            refund_total = abs(sum(
+                                counterpart_move.line_ids.filtered(
+                                    lambda l: l.display_type == 'payment_term'
+                                ).mapped('amount_currency')
+                            ))
+                            refund_ratio = (
+                                sum(partial[counterpart_amount_fname] for partial in partials) / refund_total
+                                if refund_total else 0.0
+                            )
+                            withholding_deducted_currency += counterpart_move.currency_id._convert(
+                                from_amount=counterpart_move.withholding_total_amount_currency * refund_ratio,
+                                to_currency=move.currency_id,
+                                company=move.company_id,
+                                date=counterpart_move.date,
+                                round=False,
+                            )
+                        elif (
+                            move.move_type in ('in_refund', 'out_refund')
+                            and counterpart_move.move_type in ('in_invoice', 'out_invoice')
+                            and move.withholding_total_amount_currency
+                        ):
+                            move_total = abs(sum(
+                                move.line_ids.filtered(
+                                    lambda l: l.display_type == 'payment_term'
+                                ).mapped('amount_currency')
+                            ))
+                            applied_ratio = (
+                                sum(partial[move_amount_fname] for partial in partials) / move_total
+                                if move_total else 0.0
+                            )
+                            withholding_deducted_currency += move.withholding_total_amount_currency * applied_ratio
             move.withholding_deducted_amount_currency = withholding_deducted_currency
 
     @api.depends("withholding_total_amount_currency", "withholding_deducted_amount_currency")
