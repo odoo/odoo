@@ -1,4 +1,3 @@
-import { useLayoutEffect } from "@web/owl2/utils";
 import { registry } from "@web/core/registry";
 import { parseDate, parseDateTime, serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { parseFloat } from "@web/views/fields/parsers";
@@ -18,6 +17,7 @@ import {
     onMounted,
     onWillStart,
     onWillUnmount,
+    useOnChange,
     useProps,
     proxy,
     t,
@@ -110,18 +110,21 @@ export class TicketScreen extends Component {
 
         this.orderTimers = proxy({});
 
-        useLayoutEffect(
-            () => this.updateOrderTimers(),
+        useOnChange(
             () => [
                 this.state.filter,
                 this.state.page,
                 this.state.search,
                 this.state.selectedPreset,
                 this.state.nbrByPage,
-            ]
+            ],
+            () => this.updateOrderTimers(),
+            { initialRun: false }
         );
 
         onMounted(() => {
+            // First run on mount, once the overrides have finished their setup
+            this.updateOrderTimers();
             this._timersInterval = setInterval(this.updateOrderTimers.bind(this), 60_000);
             this.onMounted();
         });

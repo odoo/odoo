@@ -29,7 +29,7 @@
                         class="filter btn btn-secondary d-flex align-items-center dropdown-toggle"
                         t-on-click.stop="() => { this.state.showFilterOptions = !this.state.showFilterOptions }">
                         <span>
-                            <t t-out="this.props.config.filter.options.get(this.state.selectedFilter).text" />
+                            <t t-out="this.props.config.filter.options.get(this.state.selectedFilter)?.text" />
                         </span>
                         <ul t-if="this.state.showFilterOptions" class="options dropdown-menu dropdown-menu-end py-1">
                             <t t-foreach="this.filterOptionsList" t-as="key" t-key="key">

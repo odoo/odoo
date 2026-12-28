@@ -1,4 +1,3 @@
-import { useLayoutEffect } from "@web/owl2/utils";
 import {
     Component,
     proxy,
@@ -61,12 +60,12 @@ export class SearchBar extends Component {
             showFilterOptions: false,
             selectedFilter: this.props.config.defaultFilter || this.filterOptionsList[0],
         });
-        useLayoutEffect(
-            () => {
-                this.state.selectedFilter =
-                    this.props.config.defaultFilter || this.filterOptionsList[0];
+        useOnChange(
+            () => [this.props.config.defaultFilter],
+            (defaultFilter) => {
+                this.state.selectedFilter = defaultFilter || this.filterOptionsList[0];
             },
-            () => [this.props.config.defaultFilter]
+            { initialRun: false }
         );
         useOnChange(
             () => [this.props.config.defaultSearchDetails],
