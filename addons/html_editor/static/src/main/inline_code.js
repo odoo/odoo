@@ -49,6 +49,17 @@ export class InlineCodePlugin extends Plugin {
             toolbar: DISABLED_NAMESPACE,
         },
 
+        /** Predicates */
+        should_show_hint_predicates: (el) => {
+            // The FEFFs around a space make it visible.
+            if (
+                [...selectElements(el, "code.o_inline_code")].some((code) =>
+                    code.textContent.replaceAll("\ufeff", "")
+                )
+            ) {
+                return false;
+            }
+        },
         is_link_allowed_on_selection_predicates: () => {
             const targetedNodes = this.dependencies.selection.getTargetedNodes();
             if (

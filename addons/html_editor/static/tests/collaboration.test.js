@@ -42,6 +42,7 @@ import {
     deleteBackward,
     deleteForward,
     ensureDistinctHistoryCommit,
+    insertText,
     redo,
     undo,
 } from "./_helpers/user_actions";
@@ -1947,4 +1948,76 @@ test("Should not duplicate selection placeholders", async () => {
     mergePeersCommits(peerInfos);
     expect(getContent(e1.editable)).toBe(contentBefore.replace("a[]", "ab[]"));
     expect(getContent(e2.editable)).toBe(contentBefore.replace("a[]", "a[]b"));
+});
+
+describe("links", () => {
+    // The position of the FEFFs and the class of the link that holds the
+    // selection are not the same for all peers.
+    const validateLinkContent = (peerInfos, content) => {
+        for (const { editor, peerId } of Object.values(peerInfos)) {
+            const value = editor.editable.innerHTML
+                .replaceAll("\ufeff", "")
+                .replace(` class="o_link_in_selection"`, "");
+            expect(value).toBe(content, { message: `error with peer ${peerId}` });
+        }
+    };
+    const setupPeers = async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p>a[c1}{c1]</p><p>[c2}{c2]b</p>`,
+        });
+        const { editor } = peerInfos.c1;
+        editor.document.defaultView.focus();
+        editor.editable.focus();
+        // Type a text and send it to the other peer.
+        const type = async (text) => {
+            await insertText(editor, text);
+            await ensureDistinctHistoryCommit();
+            mergePeersCommits(peerInfos);
+        };
+        return { peerInfos, editor, type };
+    };
+
+    test("should share a sentence typed with a URL", async () => {
+        const { peerInfos, type } = await setupPeers();
+        for (const text of [" http://test.test/", " ", "abc", " ", "def"]) {
+            await type(text);
+        }
+        validateLinkContent(
+            peerInfos,
+            `<p>a <a href="http://test.test/">http://test.test/</a> abc def</p><p>b</p>`
+        );
+    });
+
+    test("should share text typed in the FEFF after a link", async () => {
+        const { peerInfos, editor, type } = await setupPeers();
+        await type(" http://test.test/ ");
+        const feff = editor.editable.querySelector("a").nextSibling;
+        expect(feff.textContent).toBe("\ufeff");
+        editor.shared.selection.setSelection({ anchorNode: feff, anchorOffset: 1 });
+        await type("abc");
+        validateLinkContent(
+            peerInfos,
+            `<p>a <a href="http://test.test/">http://test.test/</a>abc </p><p>b</p>`
+        );
+    });
+
+    for (const [inputType, after] of [
+        ["insertParagraph", `</p><p>&nbsp;c</p><p>b</p>`],
+        ["insertLineBreak", `<br>&nbsp;c</p><p>b</p>`],
+    ]) {
+        test(`should keep a link before a line break (${inputType})`, async () => {
+            const { peerInfos, editor, type } = await setupPeers();
+            await type(" http://test.test/ c");
+            const feff = editor.editable.querySelector("a").nextSibling;
+            editor.shared.selection.setSelection({ anchorNode: feff, anchorOffset: 1 });
+            await manuallyDispatchProgrammaticEvent(editor.editable, "beforeinput", { inputType });
+            await ensureDistinctHistoryCommit();
+            mergePeersCommits(peerInfos);
+            validateLinkContent(
+                peerInfos,
+                `<p>a <a href="http://test.test/">http://test.test/</a>${after}`
+            );
+        });
+    }
 });

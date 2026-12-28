@@ -69,7 +69,6 @@ const NOT_A_NUMBER = /[^\d]/g;
  * @typedef {(() => void)[]} on_format_requested_handlers
  * @typedef {(() => void)[]} on_collapsed_formats_removed_handlers
  * @typedef {((node: Node, FormatSpec: FormatSpec, applyStyle: boolean) => void)[]} on_format_applied_handlers
- * @typedef {((root: Node) => void)[]} on_will_merge_adjacent_siblings_handlers
  * @typedef {((root: Node) => void)[]} on_merged_adjacent_siblings_handlers
  *
  * @typedef {((node: Node, formatName: string, options: { applyStyle: boolean, formatProps: object }) => Node | undefined)[]} formattable_node_providers
@@ -905,15 +904,26 @@ export class FormatPlugin extends Plugin {
      * @param {boolean} [options.preserveSelection=true]
      */
     mergeAdjacentInlines(root, { preserveSelection = true } = {}) {
-        this.trigger("on_will_merge_adjacent_siblings_handlers", root);
         let selectionToRestore = null;
+        const updateSelection = (callback) => {
+            if (preserveSelection) {
+                selectionToRestore ??= this.dependencies.selection.preserveSelection();
+                selectionToRestore.update(callback);
+            }
+        };
         for (const node of [root, ...descendants(root)].filter(isElement)) {
-            if (this.shouldBeMergedWithPreviousSibling(node)) {
-                if (preserveSelection) {
-                    selectionToRestore ??= this.dependencies.selection.preserveSelection();
-                    selectionToRestore.update(callbacksForCursorUpdate.merge(node));
+            const feffs = this.getRemovableFeffsBefore(node);
+            const previousSibling = (feffs.at(-1) || node).previousSibling;
+            if (this.shouldBeMerged(node, previousSibling)) {
+                // Only remove the FEFFs that separate the nodes to merge. The
+                // other ones must stay in place: collaborators share these
+                // nodes, and the user can type in them.
+                for (const feff of feffs) {
+                    updateSelection(callbacksForCursorUpdate.remove(feff));
+                    feff.remove();
                 }
-                node.previousSibling.append(...childNodes(node));
+                updateSelection(callbacksForCursorUpdate.merge(node));
+                previousSibling.append(...childNodes(node));
                 node.remove();
             }
         }
@@ -921,11 +931,32 @@ export class FormatPlugin extends Plugin {
         this.trigger("on_merged_adjacent_siblings_handlers", root);
     }
 
-    shouldBeMergedWithPreviousSibling(node) {
+    /**
+     * Return the FEFF text nodes right before the given node, from the nearest
+     * to the farthest, up to the first one that must be kept.
+     *
+     * @param {Node} node
+     * @returns {Text[]}
+     */
+    getRemovableFeffsBefore(node) {
+        const feffs = [];
+        let sibling = node.previousSibling;
+        while (
+            sibling &&
+            isTextNode(sibling) &&
+            /^\ufeff+$/.test(sibling.textContent) &&
+            !this.checkPredicates("is_feff_legit_predicates", sibling)
+        ) {
+            feffs.push(sibling);
+            sibling = sibling.previousSibling;
+        }
+        return feffs;
+    }
+
+    shouldBeMerged(node, previousSibling) {
         const isMergeable = (node) =>
             FORMATTABLE_TAGS.includes(node.nodeName) &&
             !this.dependencies.split.isUnsplittable(node);
-        const previousSibling = node.previousSibling;
         return (
             !isSelfClosingElement(node) &&
             isMergeable(node) &&
