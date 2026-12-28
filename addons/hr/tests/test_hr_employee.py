@@ -991,6 +991,29 @@ class TestHrEmployee(TestHrCommon):
         self.assertFalse(days['2025-01-04'])  # Flexible Saturday
         self.assertTrue(days['2025-11-08'])   # Fixed Saturday
 
+    def test_unusual_days_public_holiday_in_employee_timezone(self):
+        """A public holiday covering a day in the employee's timezone is an unusual day."""
+        employee = self.env['hr.employee'].create({
+            'name': 'Test Employee',
+            'date_version': date(2026, 1, 1),
+            'contract_date_start': date(2026, 1, 1),
+            'resource_calendar_id': self.env.ref('resource.resource_calendar_std').id,
+            'tz': 'Asia/Hong_Kong',
+        })
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Public Holiday',
+            'date_from': datetime(2026, 1, 7, 16, 0),
+            'date_to': datetime(2026, 1, 8, 15, 59),
+        })
+
+        days = employee._get_unusual_days('2026-01-07 00:00:00', '2026-01-09 23:59:59')
+
+        self.assertDictEqual(days, {
+            '2026-01-07': False,
+            '2026-01-08': True,
+            '2026-01-09': False,
+        })
+
     def test_exclude_archived_employees_from_direct_subordinate_filter(self):
         """ Test that archived subordinates aren't included when searching on child_ids. """
         employee_1, employee_2 = self.env['hr.employee'].create([

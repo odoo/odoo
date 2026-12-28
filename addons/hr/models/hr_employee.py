@@ -2815,9 +2815,10 @@ class HrEmployee(models.Model):
             tmp_date_to = min(date_to_date, version.date_end) if version.date_end else date_to_date
             if tmp_date_from > next_date_to_generate:
                 unusual_days.update(_generate_unusual_days(next_date_to_generate, tmp_date_from))
+            tz = ZoneInfo(version._get_tz())
             unusual_days.update(version.resource_calendar_id.sudo(False)._get_unusual_days(
-                datetime.combine(tmp_date_from, time.min, tzinfo=UTC),
-                datetime.combine(tmp_date_to, time.max, tzinfo=UTC),
+                datetime.combine(tmp_date_from, time.min, tzinfo=tz),
+                datetime.combine(tmp_date_to, time.max, tzinfo=tz),
                 self.company_id,
                 self.resource_id,
             ))
