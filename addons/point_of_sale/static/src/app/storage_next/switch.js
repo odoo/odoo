@@ -23,7 +23,10 @@ import {
 } from "@point_of_sale/app/storage_next/flows/orders";
 import { isServerModel, ServerCache } from "@point_of_sale/app/storage_next/flows/boot";
 import { afterFailedReplay, Outbox } from "@point_of_sale/app/storage_next/flows/outbox";
-import { findMissingRecords } from "@point_of_sale/app/storage_next/flows/records";
+import {
+    findMissingRecords,
+    productBarcodeSearch,
+} from "@point_of_sale/app/storage_next/flows/records";
 import {
     createPartnerSearch,
     createProductSearch,
@@ -31,6 +34,7 @@ import {
     partnerQuery,
 } from "@point_of_sale/app/storage_next/flows/search";
 import { PartnerList } from "@point_of_sale/app/screens/partner_list/partner_list";
+import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 
 /**
  * An object with the shape of the legacy IndexedDB store, in its place: it stores nothing.
@@ -350,13 +354,15 @@ patch(PosDataPlugin.prototype, {
      * Loads in memory the records these ones need and the local database keeps.
      *
      * @param {Object<string, Object[]>} recordMap records by model
-     * @returns {Promise<void>} never rejects: the server is asked instead
+     * @param {Object[]} [search] other records to look for (see findMissingRecords)
+     * @returns {Promise<Object<string, Object[]>>} the records loaded, by model; never
+     *     rejects: the server is asked instead
      */
-    async loadMissingFromCache(recordMap) {
+    async loadMissingFromCache(recordMap, search = []) {
         const cache = this.serverCache;
         // Online, the server is safer than a cache still being written, or that lacks a write
         if (!cache || (!this.network.offline && (!cache.booted || cache.incomplete))) {
-            return;
+            return {};
         }
         try {
             const found = await findMissingRecords(recordMap, {
@@ -364,6 +370,7 @@ patch(PosDataPlugin.prototype, {
                 relations: this.relations,
                 opts: this.opts,
                 find: (requests) => cache.find(requests, this.bootStorage),
+                search,
             });
             // Received from the server meanwhile: more recent
             const missing = Object.entries(found).map(([model, records]) => [
@@ -371,11 +378,12 @@ patch(PosDataPlugin.prototype, {
                 records.filter(({ id }) => !this.models[model].get(id)),
             ]);
             if (missing.some(([, records]) => records.length)) {
-                this.models.connectNewData(Object.fromEntries(missing));
+                return this.models.connectNewData(Object.fromEntries(missing));
             }
         } catch (error) {
             console.warn("[PoS storage: new] The missing records could not be read:", error);
         }
+        return {};
     },
     /**
      * Deletes the orders the server lost. Offline, the server cannot say which: checked at
@@ -616,5 +624,55 @@ patch(PartnerList.prototype, {
             const word = normalize(this.state.query.trim());
             this.state.partnerPages = { word, pages: worker.query.limit / PARTNER_PAGE + 1 };
         }
+    },
+});
+
+/** Whether a barcode is the one of a record in memory; for a packaging, with its product */
+const isInMemory = (models, { model, values }) =>
+    values.some((barcode) => {
+        const record = models[model].getBy("barcode", barcode);
+        return record && (model !== "product.uom" || record.product_id);
+    });
+
+patch(ProductScreen.prototype, {
+    /**
+     * In "new" mode, a product missing in memory is loaded from the local database, if it keeps
+     * it: the PoS then finds it in memory, without asking the server.
+     *
+     * @param {{ base_code: string }} code the barcode scanned
+     * @returns {Promise<?Object>} the product
+     */
+    _getProductByBarcode(code) {
+        const search = productBarcodeSearch(code.base_code);
+        if (
+            getStorageEngine() !== "new" ||
+            search.some((request) => isInMemory(this.pos.models, request))
+        ) {
+            return super._getProductByBarcode(...arguments);
+        }
+        return this.pos.data.loadMissingFromCache({}, search).then((loaded) => {
+            const values = loaded["product.template.attribute.value"];
+            if (values) {
+                // As PosStore.loadNewProducts
+                this.pos.productAttributesExclusion =
+                    this.pos.computeProductAttributesExclusion(values);
+            }
+            return super._getProductByBarcode(...arguments);
+        });
+    },
+    /**
+     * In "new" mode, a customer missing in memory: as _getProductByBarcode.
+     *
+     * @param {{ code: string }} code the barcode scanned
+     * @returns {Promise<?Object>} the customer
+     */
+    _getPartnerByBarcode(code) {
+        const search = { model: "res.partner", field: "barcode", values: [code.code] };
+        if (getStorageEngine() !== "new" || isInMemory(this.pos.models, search)) {
+            return super._getPartnerByBarcode(...arguments);
+        }
+        return this.pos.data
+            .loadMissingFromCache({}, [search])
+            .then(() => super._getPartnerByBarcode(...arguments));
     },
 });

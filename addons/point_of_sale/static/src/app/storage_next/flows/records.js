@@ -1,7 +1,7 @@
 /**
  * Flow of the records missing in memory: what records point to (the product of an order line,
- * the variants of a product...) is looked for in the local database, before the server is
- * asked, and also offline.
+ * the variants of a product...), or what is scanned, is looked for in the local database,
+ * before the server is asked, and also offline.
  */
 import { isServerModel } from "@point_of_sale/app/storage_next/flows/boot";
 
@@ -27,9 +27,14 @@ const POINTING_TO = {
  * @param {Object} params.opts the models and fields never loaded that way
  *     (DataServiceOptions), as when the server is asked
  * @param {(requests: Object[]) => Promise<Object[][]>} params.find see ServerCache.find
+ * @param {Object[]} [params.search=[]] other records to look for, as requests of find (e.g.
+ *     the product of a barcode)
  * @returns {Promise<Object<string, Object[]>>} the records to load, by model
  */
-export async function findMissingRecords(recordMap, { models, relations, opts, find }) {
+export async function findMissingRecords(
+    recordMap,
+    { models, relations, opts, find, search = [] }
+) {
     const found = {};
     // The ids that need no search: given, or searched already
     const seen = {};
@@ -68,9 +73,10 @@ export async function findMissingRecords(recordMap, { models, relations, opts, f
                 values: records.map(({ id }) => id),
             }));
 
-    let requests = Object.entries(recordMap).flatMap(([model, records]) =>
-        getLinks(model, records)
-    );
+    let requests = [
+        ...search,
+        ...Object.entries(recordMap).flatMap(([model, records]) => getLinks(model, records)),
+    ];
     while ((requests = requests.filter(({ values }) => values.length)).length) {
         const answers = await find(requests);
         const batch = {};
@@ -92,4 +98,22 @@ export async function findMissingRecords(recordMap, { models, relations, opts, f
         ]);
     }
     return found;
+}
+
+/**
+ * What to look for when a barcode is scanned: a product, by its barcode or the one of its
+ * packaging.
+ *
+ * @param {string} barcode as scanned
+ * @returns {Object[]} the requests (see ServerCache.find)
+ */
+export function productBarcodeSearch(barcode) {
+    // A GS1 barcode is padded with zeros, the one of the product may not be: both are looked
+    // for, as ProductScreen does
+    const values = /^0\d+$/.test(barcode) ? [barcode, String(parseInt(barcode, 10))] : [barcode];
+    return ["product.product", "product.uom"].map((model) => ({
+        model,
+        field: "barcode",
+        values,
+    }));
 }

@@ -1,5 +1,8 @@
 import { describe, expect, test } from "@odoo/hoot";
-import { findMissingRecords } from "@point_of_sale/app/storage_next/flows/records";
+import {
+    findMissingRecords,
+    productBarcodeSearch,
+} from "@point_of_sale/app/storage_next/flows/records";
 
 describe.current.tags("headless");
 
@@ -19,6 +22,7 @@ const RELATIONS = {
         product_tmpl_id: link("product_tmpl_id", "product.template"),
         product_id: link("product_id", "product.product"),
     },
+    "product.uom": { product_id: link("product_id", "product.product") },
     "res.partner": {
         parent_id: link("parent_id", "res.partner"),
         property_product_pricelist: link("property_product_pricelist", "product.pricelist"),
@@ -31,7 +35,7 @@ const OPTS = {
 const MODELS = [...Object.keys(RELATIONS), "pos.order", "account.tax", "product.pricelist"];
 
 /** Runs the flow on a local database (records by model), with these records in memory */
-async function findIn(database, recordMap, memory = {}) {
+async function findIn(database, recordMap, memory = {}, search = []) {
     const requests = [];
     const found = await findMissingRecords(recordMap, {
         models: Object.fromEntries(
@@ -42,6 +46,7 @@ async function findIn(database, recordMap, memory = {}) {
         ),
         relations: RELATIONS,
         opts: OPTS,
+        search,
         find: async (asked) => {
             requests.push(asked.map(({ model, field, values }) => `${model} ${field} ${values}`));
             return asked.map(({ model, field, values }) =>
@@ -112,4 +117,31 @@ test("a record the local database lacks is searched once", async () => {
     );
     expect(found).toEqual({ "res.partner": [{ id: 2, parent_id: 3 }] });
     expect(requests).toEqual([["res.partner id 2"], ["res.partner id 3"]]);
+});
+
+test("a barcode is looked for as scanned, and without the zeros of a GS1 barcode", () => {
+    expect(productBarcodeSearch("ABC")).toEqual([
+        { model: "product.product", field: "barcode", values: ["ABC"] },
+        { model: "product.uom", field: "barcode", values: ["ABC"] },
+    ]);
+    expect(productBarcodeSearch("08431673020125")[0].values).toEqual([
+        "08431673020125",
+        "8431673020125",
+    ]);
+});
+
+test("the barcode of a packaging gives its product, with all it needs", async () => {
+    const packaging = { id: 20, barcode: "PACK6", product_id: 10 };
+    const { found } = await findIn(
+        { ...DATABASE, "product.uom": [packaging] },
+        {},
+        {},
+        productBarcodeSearch("PACK6")
+    );
+    expect(found).toEqual({
+        "product.uom": [packaging],
+        "product.product": [VARIANT, OTHER_VARIANT],
+        "product.template": [TEMPLATE],
+        "product.pricelist.item": RULES,
+    });
 });

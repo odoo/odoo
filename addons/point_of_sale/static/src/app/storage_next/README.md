@@ -53,9 +53,9 @@ point_of_sale/
     │   │                      full-text indexes; the screen shows what it showed until
     │   │                      the worker answers; customers found are loaded from the
     │   │                      local database
-    │   └── records.js         records missing from memory: read locally first, with what
-    │                          they need and the pricelist rules of the products, then
-    │                          asked to the server
+    │   └── records.js         records missing from memory, also those of a scanned
+    │                          barcode: read locally first, with what they need and the
+    │                          pricelist rules of the products, then asked to the server
     └── worker/            runs in the dedicated worker only, as native ES modules
         │                  (removed from the PoS bundle, `// @odoo-module ignore`):
         ├── db_worker.js       entry point; checks that the browser has synchronous OPFS

@@ -446,14 +446,27 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextServerCacheTour', login='pos_user')
 
     def test_new_engine_missing_records(self):
-        """ A product missing in memory is read from the local database, at the same price """
+        """ A product missing in memory is read from the local database, at the same price; so are
+        the product, the packaging and the customer of a scanned barcode """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
         product = self.env['product.template'].create({
             'name': 'Storage Priced Product',
             'available_in_pos': True,
             'list_price': 100,
             'taxes_id': False,
+            'barcode': 'STORAGE-PRODUCT',
         })
+        packed_product = self.env['product.template'].create({
+            'name': 'Storage Packed Product',
+            'available_in_pos': True,
+            'taxes_id': False,
+        })
+        self.env['product.uom'].create({
+            'barcode': 'STORAGE-PACK',
+            'product_id': packed_product.product_variant_id.id,
+            'uom_id': self.env.ref('uom.product_uom_pack_6').id,
+        })
+        self.env['res.partner'].create({'name': 'Storage Scanned Partner', 'barcode': '042STORAGE'})
         pricelist = self.env['product.pricelist'].create({
             'name': 'Storage Pricelist',
             'item_ids': [

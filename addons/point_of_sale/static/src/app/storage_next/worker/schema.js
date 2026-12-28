@@ -66,12 +66,14 @@ const COLUMN_TYPES = {
 };
 
 /**
- * Columns with an index, by table: those that point to a product. The product does not list
- * these records, they are found by this column (see findRecords in records.js).
+ * Columns with an index, by table (see findRecords in records.js): those that point to a
+ * product, which does not list these records, and the barcodes that are scanned.
  */
 const INDEXED_COLUMNS = {
     product_pricelist_item: ["product_tmpl_id", "product_id"],
-    product_uom: ["product_id"],
+    product_product: ["barcode"],
+    product_uom: ["product_id", "barcode"],
+    res_partner: ["barcode"],
 };
 
 // Table and column names are written into the SQL, they cannot be bound: only plain names

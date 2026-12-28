@@ -5,7 +5,7 @@ import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as OfflineUtil from "@point_of_sale/../tests/generic_helpers/offline_util";
 import * as PartnerList from "@point_of_sale/../tests/pos/tours/utils/partner_list_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
-import { refresh, run } from "@point_of_sale/../tests/generic_helpers/utils";
+import { refresh, run, scan_barcode } from "@point_of_sale/../tests/generic_helpers/utils";
 import { registry } from "@web/core/registry";
 
 // In the "new" storage engine (storage_next): an order in progress survives a reload of the page
@@ -105,11 +105,18 @@ registry.category("web_tour.tours").add("StorageNextServerCacheTour", {
         ].flat(),
 });
 
+/** Drops these records from memory only: the local database does not follow */
+async function dropFromMemory(records) {
+    const cache = posmodel.data.serverCache;
+    await cache.flush();
+    cache._mark = () => {};
+    records.forEach((record) => record.delete());
+    delete cache._mark;
+}
+
 /** Drops a product and its pricelist rules from memory only, then has it loaded again */
 async function reloadStoragePricedProduct() {
     const { data, models } = posmodel;
-    const cache = data.serverCache;
-    await cache.flush();
     const pricelist = models["product.pricelist"].find((p) => p.name === "Storage Pricelist");
     const find = () => models["product.template"].find((p) => p.name === "Storage Priced Product");
     const prices = () => {
@@ -119,16 +126,11 @@ async function reloadStoragePricedProduct() {
     const variantId = find().product_variant_ids[0].id;
     const before = prices();
 
-    // In memory only: the local database does not follow
-    const mark = cache._mark;
-    cache._mark = () => {};
     const rules = models["product.pricelist.item"].filter(
         (rule) => rule.raw.product_tmpl_id === find().id
     );
-    const dropped = [...rules, find().product_variant_ids[0], find()];
-    dropped.forEach((record) => record.delete());
-    delete cache._mark;
-    if (cache._mark !== mark || rules.length !== 3 || find()) {
+    await dropFromMemory([...rules, find().product_variant_ids[0], find()]);
+    if (rules.length !== 3 || find()) {
         throw new Error(`not dropped: ${rules.length} rules`);
     }
     pricelist.rulesByProductId = {};
@@ -159,8 +161,39 @@ registry.category("web_tour.tours").add("StorageNextMissingRecordsTour", {
                 await reloadStoragePricedProduct();
                 posmodel.data.network.offline = false;
             }, "also offline"),
-            ProductScreen.clickDisplayedProduct("Storage Priced Product"),
+            // Scanned: the product by its barcode, then by the one of its packaging, a customer
+            run(async () => {
+                const refuse = () => {
+                    throw new Error("the server was asked");
+                };
+                posmodel.loadNewProducts = refuse;
+                posmodel.data.searchRead = refuse;
+                const { models } = posmodel;
+                const named = (model, name) => models[model].find((r) => r.name === name);
+                const templates = ["Storage Priced Product", "Storage Packed Product"].map((name) =>
+                    named("product.template", name)
+                );
+                const variants = templates.flatMap((template) => [...template.product_variant_ids]);
+                await dropFromMemory([
+                    ...models["product.uom"].filter((uom) => variants.includes(uom.product_id)),
+                    ...variants,
+                    ...templates,
+                    named("res.partner", "Storage Scanned Partner"),
+                ]);
+                if (
+                    models["product.uom"].getBy("barcode", "STORAGE-PACK") ||
+                    models["product.product"].getBy("barcode", "STORAGE-PRODUCT") ||
+                    models["res.partner"].getBy("barcode", "042STORAGE")
+                ) {
+                    throw new Error("still in memory");
+                }
+            }, "drop the scanned records from memory"),
+            scan_barcode("STORAGE-PRODUCT"),
             ProductScreen.orderLineHas("Storage Priced Product", "1"),
+            scan_barcode("STORAGE-PACK"),
+            ProductScreen.orderLineHas("Storage Packed Product", "6"),
+            scan_barcode("042STORAGE"),
+            ProductScreen.customerIsSelected("Storage Scanned Partner"),
         ].flat(),
 });
 
