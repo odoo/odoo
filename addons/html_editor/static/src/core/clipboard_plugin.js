@@ -82,6 +82,7 @@ export const CLIPBOARD_WHITELISTS = {
         "img-thumbnail",
         "rounded",
         "rounded-circle",
+        "rounded-pill",
         // Odoo tables
         "o_table",
         "table",
@@ -97,11 +98,19 @@ export const CLIPBOARD_WHITELISTS = {
         "oe-nested",
         // Miscellaneous
         /^btn/,
+        "flat",
         ...iconClasses.map((cls) => new RegExp(`^${cls}`)),
     ],
     attributes: ["class", "href", "src", "target", "colspan", "rowspan", "data-icon"],
     styledTags: ["SPAN", "B", "STRONG", "I", "S", "U", "FONT", "TD", "COL", "TR", "TH"],
 };
+
+/** @param {string} className */
+export function isWhitelistedClass(className) {
+    return CLIPBOARD_WHITELISTS.classes.some((okClass) =>
+        okClass instanceof RegExp ? okClass.test(className) : okClass === className
+    );
+}
 
 const ONLY_LINK_REGEX = new RegExp(
     `^(https?:\\/\\/)?([\\w-]+\\.)+[\\w-]+(\\/[\\w-./?%&=]*)?$|${EMAIL_REGEX.source}`,
@@ -113,6 +122,7 @@ const ONLY_LINK_REGEX = new RegExp(
  * @typedef {(() => void)[]} on_pasted_handlers
  * @typedef {(() => void)[]} on_will_paste_handlers
  *
+ * @typedef {((el: HTMLElement) => boolean | undefined)[]} clean_pasted_attributes_overrides
  * @typedef {((selection: EditorSelection, text: string) => boolean)[]} paste_text_overrides
  * @typedef {((selection: EditorSelection, clipboardData: DataTransfer) => boolean | undefined)[]} should_paste_as_text_predicates
  *
@@ -587,6 +597,12 @@ export class ClipboardPlugin extends Plugin {
                     node = checklist;
                 }
             }
+            if (this.delegateTo("clean_pasted_attributes_overrides", node)) {
+                for (const child of childNodes(node)) {
+                    this.cleanForPaste(child);
+                }
+                return;
+            }
             // Remove all illegal attributes and classes from the node, then
             // clean its children.
             for (const attribute of [...node.attributes]) {
@@ -646,9 +662,7 @@ export class ClipboardPlugin extends Plugin {
         if (item.nodeType === Node.ATTRIBUTE_NODE) {
             return CLIPBOARD_WHITELISTS.attributes.includes(item.name);
         } else if (typeof item === "string") {
-            return CLIPBOARD_WHITELISTS.classes.some((okClass) =>
-                okClass instanceof RegExp ? okClass.test(item) : okClass === item
-            );
+            return isWhitelistedClass(item);
         } else {
             return isTextNode(item) || item.matches?.(CLIPBOARD_WHITELISTS.nodes.join(","));
         }

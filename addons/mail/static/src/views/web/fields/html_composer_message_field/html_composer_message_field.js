@@ -5,6 +5,7 @@ import { useBus, useService } from "@web/core/utils/hooks";
 import { isHtmlEmpty } from "@web/core/utils/html";
 import { renderToMarkup } from "@web/core/utils/render";
 import { HtmlMailField, htmlMailField } from "../html_mail_field/html_mail_field";
+import { cleanComposerPastedAttributes } from "@mail/core/common/plugin/composer_paste";
 import { MENTION_SELECTOR } from "@mail/core/common/plugin/mention_plugin";
 import { CannedResponseSuggestionPlugin } from "@mail/core/common/plugin/suggestion/canned_response_suggestion_plugin";
 import { PartnerSuggestionPlugin } from "@mail/core/common/plugin/suggestion/partner_suggestion_plugin";
@@ -136,6 +137,14 @@ export class HtmlComposerMessageField extends HtmlMailField {
         };
         config.resources = {
             ...config.resources,
+            clean_pasted_attributes_overrides: (el) => {
+                if (!el.matches(MENTION_SELECTOR)) {
+                    return false;
+                }
+                cleanComposerPastedAttributes(el);
+                el.setAttribute("contenteditable", "false");
+                return true;
+            },
             selectors_for_feff_providers: () => `${MENTION_SELECTOR}, a.o_channel_redirect`,
         };
         return config;

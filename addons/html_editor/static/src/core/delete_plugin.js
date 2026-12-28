@@ -1256,15 +1256,16 @@ export class DeletePlugin extends Plugin {
             // TODO ABD: add test
             return true;
         }
-        // Return true for FEFFs to the right of a button, such that the user
+        // Return true for FEFFs to the right of an editable button, such that the user
         // can backspace the cursor into the button without deleting its first
         // character. Return true for FEFFs to the left of an *empty* button,
         // such that the user can delete the empty button without deleting also
         // the first visible character to its left.
+        const isEditableButton = (node) => isButton(node) && isContentEditable(node);
         const isEmptyButton = (node) => isButton(node) && /^\ufeff*$/.test(node.textContent);
         if (
             isZwnbsp(textNode) &&
-            (isButton(textNode.previousSibling) || isEmptyButton(textNode.nextSibling))
+            (isEditableButton(textNode.previousSibling) || isEmptyButton(textNode.nextSibling))
         ) {
             return true;
         }

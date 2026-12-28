@@ -1,6 +1,12 @@
-import { pasteHtml, pasteOdooEditorHtml } from "@html_editor/../tests/_helpers/user_actions";
+import {
+    deleteBackward,
+    insertText,
+    pasteHtml,
+    pasteOdooEditorHtml,
+} from "@html_editor/../tests/_helpers/user_actions";
 
 import {
+    click,
     contains,
     defineMailModels,
     openDiscuss,
@@ -33,6 +39,20 @@ test("pasted HTML loses its inline formatting", async () => {
     expect(".o-mail-Composer-html .o-paragraph").toHaveInnerHTML("Hello dear old World");
 });
 
+test("clicking a button or a mention puts the cursor after it", async () => {
+    await openComposer();
+    const editor = getEditorFromComposerEl(".o-mail-Composer");
+    pasteOdooEditorHtml(
+        editor,
+        `<a class="o_mail_redirect" href="#" data-oe-id="3" data-oe-model="res.partner">@Mitchell Admin</a> and <a class="btn btn-primary" href="https://www.odoo.com">Open</a> end`
+    );
+    await click(".o-mail-Composer-html a.btn");
+    await insertText(editor, "1");
+    await click(".o-mail-Composer-html a.o_mail_redirect");
+    await insertText(editor, "2");
+    expect(".o-mail-Composer-html .o-paragraph").toHaveText("@Mitchell Admin 2 and Open 1 end");
+});
+
 test("pasted HTML lists become lines", async () => {
     await openComposer();
     pasteHtml(
@@ -52,13 +72,19 @@ test("pasted HTML lists become lines", async () => {
     expect(".o-mail-Composer-html .o-paragraph").toHaveText("Fruits:\nApples\nPears\nGreen\nDone");
 });
 
-test("pasted editor HTML loses its inline formatting and its links, but keeps its mentions", async () => {
+test("pasted editor HTML loses its inline formatting and its links, but keeps its mentions and buttons", async () => {
     await openComposer();
+    const editor = getEditorFromComposerEl(".o-mail-Composer");
     pasteOdooEditorHtml(
-        getEditorFromComposerEl(".o-mail-Composer"),
-        `<b>Hello</b> <a href="https://www.odoo.com">Odoo</a> <a class="o_mail_redirect" href="#" data-oe-id="3" data-oe-model="res.partner">@Mitchell Admin</a>`
+        editor,
+        `<b>Hello</b> <a href="https://www.odoo.com">Odoo</a> <a class="o_mail_redirect" href="#" data-oe-id="3" data-oe-model="res.partner">@Mitchell Admin</a> <a class="btn btn-primary rounded-pill" style="font-size: 14px;" href="https://www.odoo.com">Open</a>`
     );
     await contains(".o-mail-Composer-html .o-paragraph a.o_mail_redirect:text('@Mitchell Admin')");
+    expect(".o-mail-Composer-html a.btn").toHaveOuterHTML(
+        `<a class="btn btn-primary rounded-pill" href="https://www.odoo.com" target="_blank" contenteditable="false">Open</a>`
+    );
+    // the button is deleted as a whole
+    deleteBackward(editor);
     // the mention is the only element left
     expect(".o-mail-Composer-html .o-paragraph :is(a, b)").toHaveCount(1);
     expect(".o-mail-Composer-html .o-paragraph").toHaveText("Hello Odoo @Mitchell Admin");
