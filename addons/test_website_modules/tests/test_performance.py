@@ -331,8 +331,6 @@ class TestWebsiteAllPerformance(TestWebsitePerformanceCommon, TestWebsitePriceLi
             queries['product_product'] += 2
             queries['product_ribbon'] += 1
             queries['res_company'] += 1
-            # Demo data has the automatically assigned out of stock ribbon, so the stock is fetched
-            queries['product_template'] += 1
 
         if self.env['res.groups']._is_feature_enabled('uom.group_uom'):
             queries['uom_uom'] = 1
@@ -387,5 +385,7 @@ class TestWebsiteAllPerformanceShop(TestWebsiteAllPerformance):
 
         if self._has_demo_data():
             queries['product_template_attribute_value'] = 2
+            # Demo data has the automatically assigned out of stock ribbon, so the stock is fetched
+            queries['product_template'] += 1
 
         self._check_url_hot_query('/shop', sum(queries.values()), queries)
