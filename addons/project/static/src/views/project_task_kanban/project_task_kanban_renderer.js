@@ -30,4 +30,8 @@ export class ProjectTaskKanbanRenderer extends KanbanRenderer {
                 this.props.list.groupByField.name === "personal_stage_type_id")
         );
     }
+
+    get canResequenceGroups() {
+        return super.canResequenceGroups && (this.isProjectManager || !this.props.list.isGroupedByStage);
+    }
 }

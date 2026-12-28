@@ -7,13 +7,21 @@ export class ProjectTaskGroupConfigMenu extends GroupConfigMenu {
     setup() {
         super.setup();
         this.action = useService("action");
-
+        this.orm = useService("orm");
         this.isProjectManager = false;
+        this.canEditStage = false;
         onWillStart(async () => {
-            if (this.props.list.isGroupedByStage) {
-                this.isProjectManager = await user.hasGroup("project.group_project_manager");
+            if (!this.props.list.isGroupedByStage || !this.group.value) {
+                return;
             }
+            const [isProjectManager, [stage]] = await Promise.all([
+                user.hasGroup("project.group_project_manager"),
+                this.orm.read("project.task.type", [this.group.value], ["user_can_edit"]),
+            ]);
+            this.isProjectManager = isProjectManager;
+            this.canEditStage = stage.user_can_edit;
         });
+
     }
 
     async deleteGroup() {
@@ -21,7 +29,7 @@ export class ProjectTaskGroupConfigMenu extends GroupConfigMenu {
     }
 
     canEditGroup() {
-        return super.canEditGroup() && (!this.props.list.isGroupedByStage || this.isProjectManager);
+        return super.canEditGroup() && (!this.props.list.isGroupedByStage || this.canEditStage);
     }
 
     canDeleteGroup() {
