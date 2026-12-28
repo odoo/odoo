@@ -38,7 +38,7 @@ class ResCompany(models.Model):
             - We use the credentials of the parent company, if no credentials are set on the child one.
             - We store the access token on the appropriate company, based on which holds the credentials.
         """
-        if self.l10n_vn_edi_username and self.l10n_vn_edi_password:
+        if self.sudo().l10n_vn_edi_username and self.sudo().l10n_vn_edi_password:
             return self
 
         return self.sudo().parent_ids.filtered(
@@ -48,7 +48,7 @@ class ResCompany(models.Model):
     def _l10n_vn_edi_get_access_token(self):
         """ Return an access token to be used to contact the API. Either take a valid stored one or get a new one. """
         self.ensure_one()
-        credentials_company = self._l10n_vn_edi_get_credentials_company()
+        credentials_company = self._l10n_vn_edi_get_credentials_company().sudo()
         # First, check if we have a token stored and if it is still valid.
         if credentials_company.l10n_vn_edi_token and credentials_company.l10n_vn_edi_token_expiry > datetime.now():
             return credentials_company.l10n_vn_edi_token, ""
