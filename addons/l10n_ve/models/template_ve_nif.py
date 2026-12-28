@@ -14,6 +14,15 @@ class AccountChartTemplate(models.AbstractModel):
             'sequence': 20,
         }
 
+    def _get_account_parent_xmlid(self, code_prefix, template_code):
+        if template_code == 've_nif':
+            return {
+                '1013': 've_nif_group_1013',
+                '1014': 've_nif_group_1014',
+                '1015': 've_nif_group_1015',
+            }.get(code_prefix)
+        return super()._get_account_parent_xmlid(code_prefix, template_code)
+
     @template('ve_nif', 'res.company')
     def _get_ve_nif_res_company(self):
         return {
@@ -23,6 +32,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'cash_account_code_prefix': '1015',
                 'transfer_account_code_prefix': '1013',
                 'account_journal_suspense_account_id': 've_nif_101201',
+                'transfer_account_id': 've_nif_101301',
                 'account_journal_early_pay_discount_gain_account_id': 've_nif_430104',
                 'account_journal_early_pay_discount_loss_account_id': 've_nif_650106',
                 'default_cash_difference_income_account_id': 've_nif_430103',
