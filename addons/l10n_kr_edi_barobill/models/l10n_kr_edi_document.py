@@ -451,7 +451,7 @@ class L10n_Kr_EdiDocument(models.Model):
         return {
             'MgtNum': '',
             'CorpNum': partner._l10n_kr_edi_get_corp_num(),
-            'TaxRegID': '',
+            'TaxRegID': contact._l10n_kr_edi_get_sub_business_number(),
             'CorpName': (partner.name or '').replace('㈜', '(주)'),
             'CEOName': partner.l10n_kr_representative_name or '',
             'Addr': ' '.join(filter(None, [partner.state_id.name, partner.city, partner.street, partner.street2])),
