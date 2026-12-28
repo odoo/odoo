@@ -2906,14 +2906,20 @@ export class Rtc extends Record {
             await this.refreshMicAudioStatus();
             return;
         }
+        const abortController = new AbortController();
+        this.disconnectAudioMonitor = () => abortController.abort();
         try {
-            this.disconnectAudioMonitor = await monitorAudio(this.micAudioTrack, {
+            await monitorAudio(this.micAudioTrack, {
                 onThreshold: this.store.settings.usePushToTalk
                     ? undefined
                     : async (isAboveThreshold) => this.setTalking(isAboveThreshold),
                 onTic: (volume) => this.updateTalkingVolume(this.localSession, volume),
                 volumeThreshold: this.store.settings.voiceActivationThreshold,
+                signal: abortController.signal,
             });
+            if (abortController.signal.aborted) {
+                return;
+            }
         } catch {
             /**
              * The browser is probably missing audioContext,
