@@ -38,8 +38,6 @@ export class FeffPlugin extends Plugin {
         normalize_processors: withSequence(Infinity, this.updateFeffs.bind(this)),
         // Must be after link selection plugin's clean for save
         clean_for_save_processors: withSequence(20, this.cleanForSave.bind(this)),
-        on_will_merge_adjacent_siblings_handlers:
-            this.onWillMergeAdjacentSiblingsHandler.bind(this),
         on_merged_adjacent_siblings_handlers: this.onMergedAdjacentSiblingsHandler.bind(this),
         is_char_tangible_for_keyboard_navigation_predicates: (ev, char, lastSkipped) => {
             // Skip first FEFF, but not the second one (unless shift is pressed).
@@ -62,11 +60,6 @@ export class FeffPlugin extends Plugin {
         return root;
     }
 
-    onWillMergeAdjacentSiblingsHandler(root) {
-        const cursors = this.getCursors();
-        this.removeFeffs(root, cursors);
-        cursors.restore();
-    }
     onMergedAdjacentSiblingsHandler(root) {
         this.updateFeffs(root);
     }
