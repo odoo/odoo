@@ -156,6 +156,33 @@ class TestFlexibleResourceCalendar(TransactionCase):
         }, "week 31 (27/07 -> 02/08): 2 days off 31 & 01 (-16 hours), half day on 28 and 30 (-8 hours), 5 hours off on day 29 / hours = 40-(16+8+5) = 11 hours, no timeoff on week 32")
         self.assertTrue(self.fully_flex_resource.id not in hours_per_week)
 
+    def test_flexible_resource_hours_per_week_custom_week_start(self):
+        """ The leaves are deducted from the week of the language, not of its locale. """
+        self.env['res.lang']._lang_get(self.env.user.lang or 'en_US').week_start = '1'
+        leave_types = self.env['hr.work.entry.type'].create([{
+            'name': unit,
+            'count_as': 'absence',
+            'code': unit,
+            'requires_allocation': False,
+            'request_unit': unit,
+            'unit_of_measure': 'hour',
+        } for unit in ('hour', 'half_day')])
+        self.env['hr.leave'].create([{
+            'work_entry_type_id': leave_type.id,
+            'employee_id': self.flex_employee.id,
+            'request_date_from': sunday,
+            'request_date_to': sunday,
+            **vals,
+        } for leave_type, sunday, vals in (
+            (leave_types[0], date(2025, 8, 3), {'request_hour_from': 8.0, 'request_hour_to': 12.0}),
+            (leave_types[1], date(2025, 8, 10), {'request_duration': 'am'}),
+        )])
+
+        hours_per_week = self.flex_resource._get_flexible_resource_valid_work_intervals(
+            datetime(2025, 7, 28, tzinfo=UTC), datetime(2025, 8, 10, 23, tzinfo=UTC),
+        )[2]
+        self.assertDictEqual(hours_per_week[self.flex_resource.id], {(2025, 31): 36.0, (2025, 32): 36.0})
+
     def test_leave_duration_flexible_employee_without_hours_per_day(self):
         """ A flexible employee with 40h/week but no hours per day must still get a
         day count for their time off.

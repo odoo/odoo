@@ -4,7 +4,7 @@ from datetime import UTC, datetime, time
 from zoneinfo import ZoneInfo
 
 from odoo import fields, models
-from odoo.tools import babel_locale_parse
+from odoo.tools import babel_locale_parse, get_lang
 from odoo.tools.date_utils import weeknumber
 
 
@@ -35,7 +35,7 @@ class ResourceResource(models.Model):
                 # only days inside the original period
                 if start_day <= leave_day <= end_day:
                     resource_hours_per_day[self.id][leave_day] -= holiday_id.number_of_hours
-                week = weeknumber(babel_locale_parse(locale), leave_day)
+                week = weeknumber(babel_locale_parse(locale), leave_day, int(get_lang(self.env).week_start) - 1)
                 resource_hours_per_week[self.id][week] -= holiday_id.number_of_hours
         elif holiday_id.work_entry_type_request_unit == 'hour':
             # Custom leaves are limited to a specific number of hours within a single day
@@ -48,7 +48,7 @@ class ResourceResource(models.Model):
                 # only days inside the original period
                 if start_day <= leave_day <= end_day:
                     resource_hours_per_day[self.id][leave_day] -= holiday_id.number_of_hours
-                week = weeknumber(babel_locale_parse(locale), leave_day)
+                week = weeknumber(babel_locale_parse(locale), leave_day, int(get_lang(self.env).week_start) - 1)
                 resource_hours_per_week[self.id][week] -= holiday_id.number_of_hours
         else:
             super()._format_leave(leave, resource_hours_per_day, resource_hours_per_week, ranges_to_remove, start_day, end_day, locale)
