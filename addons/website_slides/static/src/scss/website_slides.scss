@@ -1186,77 +1186,25 @@ li.o_wslides_fs_sidebar_list_item.active {
     }
 }
 
-.o_wslides_quiz_modal {
-    @media (min-width: 576px) {
-        height: 461px;
+.o_wslides_quiz_rank_progress {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: o_wslides_quiz_rank_gain .8s ease .3s backwards;
 
-        .modal-body {
-            overflow: visible!important;
-
-            .o_wslides_quiz_modal_close_btn {
-                top: 5px;
-                right: 5px;
-            }
-
-            .o_wslides_quiz_success_image {
-                width: 42%;
-            }
-        }
-
-        .o_wslides_quiz_modal_hero {
-            margin-left: -30px;
-            position: absolute;
-            margin-top: -45px;
+        &.o_wslides_quiz_level_up {
+            animation-name: o_wslides_quiz_level_up;
+            animation-duration: 1.6s;
         }
     }
+}
 
-    .progress {
-        border-radius:0;
-        overflow:visible;
-        height: 8px;
+@keyframes o_wslides_quiz_rank_gain {
+    from { width: var(--previous-progress); }
+}
 
-        .progress-bar {
-            transition: width 0.8s ease;
-            &.level-up {
-                transition: none;
-                animation: 0.8s ease 0s progress-bar-level-complete, 0.9s ease 0.8s progress-bar-level-up
-            }
-        }
-        @keyframes progress-bar-level-complete {
-            to {width: 100%;}
-        }
-        @keyframes progress-bar-level-up {
-            0% {width: 0%;}
-            11% {transition: width;}
-        }
-    }
-
-    .tooltip.bs-tooltip-top {
-        transform: translate(-50%, -100%);
-        transition: left 0.8s ease;
-        &.level-up {
-            transition: none;
-            animation: 0.8s ease 0s tooltip-level-complete, 0.9s ease 0.8s tooltip-level-up
-        }
-        .tooltip-inner {
-            background-color: #875A7B;
-            padding:5px 15px;
-            font-weight:bold;
-            font-size: 0.8125rem;
-        }
-        .tooltip-arrow {
-            position: absolute;
-            left: 50%;
-            transform: translate(-50%, 0px);
-        }
-        @keyframes tooltip-level-complete {
-            to {left: 100%;}
-        }
-        @keyframes tooltip-level-up {
-            0% {left: 0%;}
-            11% {transition: left;}
-        }
-    }
+@keyframes o_wslides_quiz_level_up {
+    from { width: var(--previous-progress); }
+    50% { width: 100%; }
+    50.01% { width: 0; }
 }
 
 .o_wslides_body .form-control::-webkit-input-placeholder {
