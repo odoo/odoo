@@ -2529,7 +2529,11 @@ class Lead(models.Model):
             To avoid sql injections when using this config param,
             we ensure the date string can be effectively a date."""
         str_date = self.env['ir.config_parameter'].sudo().get_param('crm.pls_start_date')
-        if not fields.Date.to_date(str_date):
+        try:
+            if not fields.Date.to_date(str_date):
+                return False
+        except ValueError:
+            _logger.warning("Invalid crm.pls_start_date %r, predictive lead scoring is disabled", str_date)
             return False
         return str_date
 
