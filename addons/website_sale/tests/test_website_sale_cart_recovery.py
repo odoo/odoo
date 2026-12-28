@@ -49,6 +49,23 @@ class TestWebsiteSaleCartMerge(HttpCase, WebsiteSaleCommon):
         self.assertEqual(self.cart.cart_quantity, cart_quantity)
         self.assertEqual(len(self.cart.order_line.filtered('is_delivery')), 1)
 
+    def test_merge_cart_with_itself(self):
+        """The abandoned cart is kept if it is already the current one."""
+        self._merge_with_current_cart(self.cart)
+
+        self.assertEqual(self.cart.state, 'draft')
+
+    def test_merge_with_confirmed_cart(self):
+        """The abandoned cart is kept if the current one was confirmed in the meantime."""
+        abandoned_cart = self._create_so()
+        abandoned_lines = abandoned_cart.order_line
+        self.cart.action_confirm()
+
+        self._merge_with_current_cart(abandoned_cart)
+
+        self.assertEqual(abandoned_cart.state, 'draft')
+        self.assertEqual(abandoned_cart.order_line, abandoned_lines)
+
 
 @tagged('post_install', '-at_install')
 class TestWebsiteSaleCartRecoveryServer(TransactionCase):
