@@ -741,7 +741,7 @@ class ProductProduct(models.Model):
                 products = products - products_with_incremental_recompute
 
             if cost_method == 'fifo':
-                for product in products:
+                for product in products.with_context(allowed_company_ids=self.env.company.ids):
                     qty_available = product._with_valuation_context().qty_available
                     if product.uom_id.compare(qty_available, 0) > 0:
                         product.sudo().with_context(disable_auto_revaluation=True).standard_price = product.total_value / qty_available

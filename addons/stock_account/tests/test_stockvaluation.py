@@ -3458,7 +3458,8 @@ class TestStockValuation(TestStockValuationCommon):
 
     def test_multi_company_fifo_stack_isolation(self):
         """ Check that when multiple companies are selected, the fifo logic only uses moves
-        from the main company to compute the value of the outgoing move
+        from the main company to compute the value of the outgoing move, also when moves
+        of both companies are validated together
         """
         self.product_fifo.categ_id.with_company(self.other_company).property_cost_method = 'fifo'
 
@@ -3481,6 +3482,17 @@ class TestStockValuation(TestStockValuationCommon):
         out_move_with_comp._action_done()
 
         self.assertEqual(out_move_with_comp.value, 100)
+
+        self._make_in_move(product=self.product_fifo, quantity=10.0, unit_cost=50.0, company=self.other_company)
+        out_moves = self._make_out_move(self.product_fifo, 9, company=self.company, auto_validate=False)
+        out_moves |= self._make_out_move(self.product_fifo, 9, company=self.other_company, auto_validate=False)
+        out_moves.with_context(allowed_company_ids=[self.company.id, self.other_company.id])._action_done()
+        self.assertRecordValues(out_moves, [
+            {'company_id': self.company.id, 'value': 1800},
+            {'company_id': self.other_company.id, 'value': 900},
+        ])
+        self.assertEqual(self.product_fifo.standard_price, 200)
+        self.assertEqual(self.product_fifo.with_company(self.other_company).standard_price, 50)
 
     def test_standard_price_in_qty_history_report_after_recount(self):
         """Ensure the quantity history report reflects the product's standard price
