@@ -77,6 +77,7 @@ registry.category("web_tour.tours").add("PayementScreenQRISFetchQR", {
                 trigger: ".button.send_payment_request.highlight",
                 run: "click",
             },
+            isQRDisplayedinDialog(),
         ].flat(),
 });
 
@@ -103,5 +104,6 @@ registry.category("web_tour.tours").add("PayementScreenQRISChangeAmount", {
                 trigger: ".button.send_payment_request.highlight",
                 run: "click",
             },
+            isQRDisplayedinDialog(),
         ].flat(),
 });
