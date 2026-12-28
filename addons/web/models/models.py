@@ -1566,6 +1566,7 @@ class Base(models.AbstractModel):
                         year, week = date_utils.weeknumber(
                             babel.Locale.parse(locale),
                             value,  # provide date or datetime without UTC conversion
+                            int(get_lang(self.env).week_start) - 1,
                         )
                         label = f"W{week} {year:04}"
 
@@ -1673,11 +1674,16 @@ class Base(models.AbstractModel):
                     start = date_utils.start_of(value, func)
                 end = start + interval
 
-                label = babel.dates.format_date(
-                    value,
-                    format=READ_GROUP_DISPLAY_FORMAT[func],
-                    locale=get_lang(self.env).code,
-                )
+                lang = get_lang(self.env)
+                if func == 'week':
+                    year, week = date_utils.weeknumber(babel.Locale.parse(lang.code), value, int(lang.week_start) - 1)
+                    label = f"W{week} {year:04}"
+                else:
+                    label = babel.dates.format_date(
+                        value,
+                        format=READ_GROUP_DISPLAY_FORMAT[func],
+                        locale=lang.code,
+                    )
                 return (value.strftime(fmt), label), Domain(fullname, '>=', start.strftime(fmt)) & Domain(fullname, '<', end.strftime(fmt))
 
             return formatter_property_datetime

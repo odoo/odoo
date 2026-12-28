@@ -379,17 +379,17 @@ class TestFormattedReadGroup(common.TransactionCase):
                 {
                     '__count': 2,
                     '__extra_domain': ['&', ('date', '>=', '2022-01-23'), ('date', '<', '2022-01-30')],
-                    'date:week': ('2022-01-23', 'W5 2022'),
+                    'date:week': ('2022-01-23', 'W4 2022'),
                 },
                 {
                     '__count': 3,
                     '__extra_domain': ['&', ('date', '>=', '2022-01-30'), ('date', '<', '2022-02-06')],
-                    'date:week': ('2022-01-30', 'W6 2022'),
+                    'date:week': ('2022-01-30', 'W5 2022'),
                 },
                 {
                     '__count': 1,
                     '__extra_domain': ['&', ('date', '>=', '2022-05-29'), ('date', '<', '2022-06-05')],
-                    'date:week': ('2022-05-29', 'W23 2022'),
+                    'date:week': ('2022-05-29', 'W22 2022'),
                 },
                 {
                     '__count': 1,
@@ -733,20 +733,34 @@ class TestFormattedReadGroup(common.TransactionCase):
             ]
         )
 
+    def test_groupby_week_label_custom_week_start(self):
+        """ The label follows the week start of the language, as the groups do. """
+        Model = self.env['test_read_group.fill_temporal']
+        Model.create({'date': '2027-01-03'})  # Sunday
+        lang = self.env['res.lang']._lang_get('en_US')
+        for week_start, expected in (
+            ('7', ('2027-01-03', 'W1 2027')),
+            ('1', ('2026-12-28', 'W53 2026')),
+        ):
+            with self.subTest(week_start=week_start):
+                lang.week_start = week_start
+                groups = Model.formatted_read_group([], ['date:week'], ['__count'])
+                self.assertEqual([group['date:week'] for group in groups], [expected])
+
     def test_groupby_date_week_timezone(self):
         Model = self.env['test_read_group.fill_temporal']
         records = Model.create(
             [  # BE,  SY,  US
-                {'date': '2022-01-01'},  # W52, W01, W01
-                {'date': '2022-01-02'},  # W52, W01, W02
-                {'date': '2022-01-03'},  # W01, W01, W02
-                {'date': '2022-05-27'},  # W21, W21, W22
-                {'date': '2022-05-28'},  # W21, W22, W22
-                {'date': '2022-05-29'},  # W21, W22, W23
-                {'date': '2022-05-30'},  # W22, W22, W23
-                {'date': '2022-06-18'},  # W24, W25, W25
-                {'date': '2022-06-19'},  # W24, W25, W26
-                {'date': '2022-06-20'},  # W25, W25, W26
+                {'date': '2022-01-01'},  # W52, W01, W52
+                {'date': '2022-01-02'},  # W52, W01, W01
+                {'date': '2022-01-03'},  # W01, W01, W01
+                {'date': '2022-05-27'},  # W21, W21, W21
+                {'date': '2022-05-28'},  # W21, W22, W21
+                {'date': '2022-05-29'},  # W21, W22, W22
+                {'date': '2022-05-30'},  # W22, W22, W22
+                {'date': '2022-06-18'},  # W24, W25, W24
+                {'date': '2022-06-19'},  # W24, W25, W25
+                {'date': '2022-06-20'},  # W25, W25, W25
             ],
         )
 
@@ -835,32 +849,32 @@ class TestFormattedReadGroup(common.TransactionCase):
             ],
             'en_US': [   # non-iso, start of week = sun
                 {
-                    'date:week': ('2021-12-26', 'W1 2022'),
+                    'date:week': ('2021-12-26', 'W52 2021'),
                     '__extra_domain': ['&', ('date', '>=', '2021-12-26'), ('date', '<', '2022-01-02')],
                     '__count': 1,
                 },
                 {
-                    'date:week': ('2022-01-02', 'W2 2022'),
+                    'date:week': ('2022-01-02', 'W1 2022'),
                     '__extra_domain': ['&', ('date', '>=', '2022-01-02'), ('date', '<', '2022-01-09')],
                     '__count': 2,
                 },
                 {
-                    'date:week': ('2022-05-22', 'W22 2022'),
+                    'date:week': ('2022-05-22', 'W21 2022'),
                     '__extra_domain': ['&', ('date', '>=', '2022-05-22'), ('date', '<', '2022-05-29')],
                     '__count': 2,
                 },
                 {
-                    'date:week': ('2022-05-29', 'W23 2022'),
+                    'date:week': ('2022-05-29', 'W22 2022'),
                     '__extra_domain': ['&', ('date', '>=', '2022-05-29'), ('date', '<', '2022-06-05')],
                     '__count': 2,
                 },
                 {
-                    'date:week': ('2022-06-12', 'W25 2022'),
+                    'date:week': ('2022-06-12', 'W24 2022'),
                     '__extra_domain': ['&', ('date', '>=', '2022-06-12'), ('date', '<', '2022-06-19')],
                     '__count': 1,
                 },
                 {
-                    'date:week': ('2022-06-19', 'W26 2022'),
+                    'date:week': ('2022-06-19', 'W25 2022'),
                     '__extra_domain': ['&', ('date', '>=', '2022-06-19'), ('date', '<', '2022-06-26')],
                     '__count': 2,
                 },

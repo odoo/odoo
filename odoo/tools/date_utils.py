@@ -460,44 +460,17 @@ def weeknumber(locale: babel.Locale, date: date, first_week_day: int | None = No
     """Computes the year and weeknumber of `date`. The week number is 1-indexed
     (so the first week is week number 1).
 
-    For ISO locales (first day of week = monday, min week days = 4) the concept
-    is clear and the Python stdlib implements it directly.
-
-    For other locales, it's basically nonsensical as there is no actual
-    definition. For now we will implement non-split first-day-of-year, that is
-    the first week of the year is the one which contains the first day of the
-    year (taking first day of week in account), and the days of the previous
-    year which are part of that week are considered to be in the next year for
-    calendaring purposes.
-
-    That is December 27, 2015 is in the first week of 2016.
-
-    An alternative is to split the week in two, so the week from December 27,
-    2015 to January 2, 2016 would be *both* W53/2015 and W01/2016.
+    This is the ISO week of the monday nearest to the first day of the week, as
+    `getLocalYearAndWeek` does in the web client: December 28, 2026 is in W53
+    2026, whether the week starts on saturday, sunday or monday.
 
     :param first_week_day: Optional override for the first day of the week
         (0 = Monday, ..., 6 = Sunday). If None, derived from the locale.
     """
     if first_week_day is None:
         first_week_day = locale.first_week_day
-    if first_week_day == 0 and locale.min_week_days == 4:
-        # woohoo nothing to do
-        return date.isocalendar()[:2]
-
-    delta = relativedelta(weekday=weekdays[first_week_day](-1))
-    # first find the first day of the first week of the next year, if the
-    # reference date is after that then it must be in the first week of the next
-    # year, remove this if we decide to implement split weeks instead
-    fdny = date.replace(year=date.year + 1, month=1, day=1) - delta
-    if date >= fdny:
-        return date.year + 1, 1
-
-    # otherwise get the number of periods of 7 days between the first day of the
-    # first week and the reference
-    fdow = date.replace(month=1, day=1) - delta
-    doy = (date - fdow).days
-
-    return date.year, (doy // 7 + 1)
+    week_start = date + relativedelta(weekday=weekdays[first_week_day](-1))
+    return (week_start + timedelta(days=3)).isocalendar()[:2]
 
 
 def weekstart(locale: babel.Locale, date: date):

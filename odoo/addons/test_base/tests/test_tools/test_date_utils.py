@@ -283,6 +283,19 @@ class TestDateUtils(TransactionCase):
         self.assertEqual(weeknumber(locale, date(2026, 8, 30)), (2026, 36))
         self.assertEqual(weeknumber(locale, date(2026, 8, 30), 0), (2026, 35))
 
+    def test_weeknumber_year_boundary(self):
+        for code, last_week_start in (
+            ('en_US', date(2026, 12, 27)),
+            ('en_GB', date(2026, 12, 28)),
+            ('ar_SY', date(2026, 12, 26)),
+        ):
+            locale = babel.Locale.parse(code)
+            with self.subTest(locale=code):
+                self.assertEqual(weeknumber(locale, last_week_start - timedelta(days=1)), (2026, 52))
+                self.assertEqual(weeknumber(locale, last_week_start), (2026, 53))
+                self.assertEqual(weeknumber(locale, last_week_start + timedelta(days=6)), (2026, 53))
+                self.assertEqual(weeknumber(locale, last_week_start + timedelta(days=7)), (2027, 1))
+
     def test_override_keeps_week_together(self):
         for code in ('en_US', 'en_GB', 'ar_SA', 'ja_JP'):
             locale = babel.Locale.parse(code)

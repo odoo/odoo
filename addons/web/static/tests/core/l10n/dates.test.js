@@ -51,6 +51,19 @@ test("getLocalYearAndWeek", async () => {
     }
 });
 
+test("getLocalYearAndWeek: week starting on sunday", async () => {
+    patchWithCleanup(localization, { weekStart: 7 });
+    const weekOf = (isoDate) => {
+        const { year, week, startDate } = getLocalYearAndWeek(DateTime.fromISO(isoDate));
+        return [year, week, startDate.toISODate()];
+    };
+    // same numbers as `weeknumber` in odoo/tools/date_utils.py
+    expect(weekOf("2026-12-26")).toEqual([2026, 52, "2026-12-20"]);
+    expect(weekOf("2026-12-28")).toEqual([2026, 53, "2026-12-27"]);
+    expect(weekOf("2027-01-02")).toEqual([2026, 53, "2026-12-27"]);
+    expect(weekOf("2027-01-03")).toEqual([2027, 1, "2027-01-03"]);
+});
+
 test("formatLocalWeekRange", async () => {
     mockDate("2026-08-07T13:00:00");
     patchWithCleanup(localization, { weekStart: 1 });
