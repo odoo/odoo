@@ -21,6 +21,75 @@ class TestAccessRights(TestProjectCommon):
         values = dict(name=name, project_id=self.project_pigs.id, **kwargs)
         return self.env['project.task'].with_user(with_user or self.env.user).create(values)
 
+    def test_private_project_access_of_administrators(self):
+        task = self.env['project.task'].create({'name': 'Private task', 'project_id': self.project_goats.id})
+        self.user.group_ids += self.env.ref('base.group_system')
+        for user, has_access in [
+            (self.user_projectmanager, False),
+            (self.env.ref('base.user_admin'), True),
+            (self.user, False),
+        ]:
+            with self.subTest(user=user.name):
+                self.assertEqual(
+                    self.project_goats.with_user(user).has_access('read'),
+                    has_access,
+                    "Only project administrators who are also system administrators should access this private project."
+                )
+                self.assertEqual(
+                    task.with_user(user).has_access('read'),
+                    has_access,
+                    "The access to a task should follow the access to its private project."
+                )
+
+    def test_restrict_visibility_in_form_adds_current_user(self):
+        with Form(self.project_pigs.with_user(self.user_projectmanager)) as project_form:
+            project_form.privacy_visibility = 'followers'
+            self.assertIn(
+                self.user_projectmanager,
+                project_form.allowed_internal_user_ids,
+                "The current user should be shown as a team member before saving."
+            )
+        self.assertTrue(
+            self.project_pigs.with_user(self.user_projectmanager).has_access('read'),
+            "The current user should still access the project after restricting its visibility."
+        )
+
+    def test_current_user_kept_as_team_member(self):
+        project = self.env['project.project'].with_user(self.user_projectmanager).create({
+            'name': 'Private project',
+            'privacy_visibility': 'followers',
+            'user_id': False,
+        })
+        self.assertIn(
+            self.user_projectmanager,
+            project.allowed_internal_user_ids,
+            "Creating a private project should add the current user as a team member."
+        )
+
+        self.project_pigs.with_user(self.user_projectmanager).privacy_visibility = 'followers'
+        self.assertIn(
+            self.user_projectmanager,
+            self.project_pigs.allowed_internal_user_ids,
+            "Restricting the visibility should add the current user as a team member."
+        )
+
+        template = self.env['project.project'].create({
+            'name': 'Private template',
+            'privacy_visibility': 'followers',
+            'is_template': True,
+            'user_id': False,
+        })
+        self.assertFalse(
+            template.with_context(active_test=False).allowed_internal_user_ids,
+            "The superuser should not be added as a team member."
+        )
+        template.with_user(self.user_projectmanager).action_undo_convert_to_template()
+        self.assertIn(
+            self.user_projectmanager,
+            template.allowed_internal_user_ids,
+            "Converting a private template back to a project should add the current user as a team member."
+        )
+
 
 class TestCRUDVisibilityFollowers(TestAccessRights):
 
