@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
         <field name="arch" type="xml">
             <page name="preferences_page" position="inside">
-                <group string="E-Fapiao" groups="account.group_account_invoice">
+                <group string="E-Fapiao" groups="account.group_account_invoice" invisible="l10n_cn_edi_company_country_code != 'CN'">
                     <field name="l10n_cn_edi_yunshui_username" readonly="0"/>
                 </group>
             </page>

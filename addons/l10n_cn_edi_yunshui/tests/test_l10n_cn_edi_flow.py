@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import json
+import re
 from datetime import datetime
 from unittest.mock import patch
 
@@ -1080,6 +1081,28 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         with self.assertRaisesRegex(UserError, 'can only be confirmed once its red fapiao is issued'):
             credit_note.action_post()
+
+    # ------------------------------------------------------------------
+    # Outside China
+    # ------------------------------------------------------------------
+
+    def test_nothing_shows_outside_china(self):
+        def shown(company):
+            env = self.env(context={'allowed_company_ids': company.ids})
+            arch = env['account.move'].get_view(self.env.ref('account.view_out_invoice_tree').id, 'list')['arch']
+            return 'column_invisible="1"' not in re.search(r'<field name="l10n_cn_edi_state"[^>]*>', arch)[0]
+
+        belgian_company = self.env['res.company'].create({'name': "Belgian Company", 'country_id': self.env.ref('base.be').id})
+        self.env.user.company_ids += belgian_company
+        self.assertTrue(shown(self.company_data['company']))
+        self.assertTrue(shown(belgian_company + self.company_data['company']))
+        self.assertFalse(shown(belgian_company))
+
+        menu = self.env.ref('l10n_cn_edi_yunshui.l10n_cn_edi_document_menu')
+        belgian_user = self._create_user('account.group_account_manager')
+        belgian_user.write({'company_id': belgian_company.id, 'company_ids': belgian_company.ids})
+        self.assertNotIn(menu.id, self.env['ir.ui.menu']._load_menus_blacklist())
+        self.assertIn(menu.id, self.env['ir.ui.menu'].with_user(belgian_user)._load_menus_blacklist())
 
     # ------------------------------------------------------------------
     # Red forms, buyer side

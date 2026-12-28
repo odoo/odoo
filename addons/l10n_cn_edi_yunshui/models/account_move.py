@@ -157,6 +157,21 @@ class AccountMove(models.Model):
         compute_sudo=True,
     )
 
+    @api.model
+    def _get_view_cache_key(self, view_id=None, view_type='form', **options):
+        # EXTENDS 'base'
+        key = super()._get_view_cache_key(view_id, view_type, **options)
+        return key + ('CN' in self.env.companies.account_fiscal_country_id.mapped('code'),)
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        # EXTENDS 'base'
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == 'list' and 'CN' not in self.env.companies.account_fiscal_country_id.mapped('code'):
+            for node in arch.xpath("//field[@name='l10n_cn_edi_state']"):
+                node.set('column_invisible', '1')
+        return arch, view
+
     # ------------------------------------------------------------------
     # Computes
     # ------------------------------------------------------------------

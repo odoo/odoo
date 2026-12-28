@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//group[@name='group_standard_price']" position="inside">
                 <field name="l10n_cn_tax_category_id"
+                       invisible="'CN' not in fiscal_country_codes"
                        options="{'no_create': True, 'no_open': True}"
                        placeholder="Search tax category..."/>
             </xpath>
