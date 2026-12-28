@@ -117,6 +117,17 @@ export class HtmlComposerMessageField extends HtmlMailField {
         config.composerType = this.props.record.data.subtype_is_log
             ? COMPOSER_TYPES.NOTE
             : COMPOSER_TYPES.MESSAGE;
+        config.resources = {
+            ...config.resources,
+            clean_pasted_attributes_overrides: (el) => {
+                if (!el.matches("a.o_mail_redirect, a.o-discuss-mention")) {
+                    return false;
+                }
+                el.removeAttribute("style");
+                el.setAttribute("contenteditable", "false");
+                return true;
+            },
+        };
         return config;
     }
 

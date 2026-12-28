@@ -83,6 +83,7 @@ export const CLIPBOARD_WHITELISTS = {
         "img-thumbnail",
         "rounded",
         "rounded-circle",
+        "rounded-pill",
         // Odoo tables
         "o_table",
         "table",
@@ -98,6 +99,7 @@ export const CLIPBOARD_WHITELISTS = {
         "oe-nested",
         // Miscellaneous
         /^btn/,
+        "flat",
         ...iconClasses.map((cls) => new RegExp(`^${cls}`)),
     ],
     attributes: ["class", "href", "src", "target", "colspan", "rowspan", "data-icon"],
@@ -119,6 +121,7 @@ const ONLY_LINK_REGEX = new RegExp(
  * @typedef {(() => void)[]} on_pasted_handlers
  * @typedef {(() => void)[]} on_will_paste_handlers
  *
+ * @typedef {((el: HTMLElement) => boolean | undefined)[]} clean_pasted_attributes_overrides
  * @typedef {((selection: EditorSelection, text: string) => boolean)[]} paste_text_overrides
  * @typedef {((selection: EditorSelection, clipboardData: DataTransfer) => boolean | undefined)[]} should_paste_as_text_predicates
  *
@@ -592,6 +595,12 @@ export class ClipboardPlugin extends Plugin {
                     node.remove();
                     node = checklist;
                 }
+            }
+            if (this.delegateTo("clean_pasted_attributes_overrides", node)) {
+                for (const child of childNodes(node)) {
+                    this.cleanForPaste(child);
+                }
+                return;
             }
             // Remove all illegal attributes and classes from the node, then
             // clean its children.

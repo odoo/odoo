@@ -1,5 +1,5 @@
 import { getContent, setSelection } from "@html_editor/../tests/_helpers/selection";
-import { insertText } from "@html_editor/../tests/_helpers/user_actions";
+import { insertText, pasteHtml } from "@html_editor/../tests/_helpers/user_actions";
 import { FileSelector } from "@html_editor/main/media/media_dialog/file_selector";
 import { uploadService } from "@html_editor/main/media/media_dialog/upload_progress_toast/upload_service";
 import { HtmlComposerMessageField } from "@mail/views/web/fields/html_composer_message_field/html_composer_message_field";
@@ -148,7 +148,7 @@ test("media dialog: upload", async function () {
     await expect.waitForSteps(["web_save"]);
 });
 
-test("mention a partner", async () => {
+test("mention a partner, from the suggestions or pasted", async () => {
     onRpc("res.partner", "get_mention_suggestions", ({ kwargs }) => {
         expect.step(`get_mention_suggestions: ${kwargs.search}`);
     });
@@ -187,6 +187,14 @@ test("mention a partner", async () => {
     await animationFrame();
     expect(getContent(editable)).toBe(
         `<p>\uFEFF<a href="/odoo/res.partner/${serverState.partnerId}" class="o_mail_redirect" data-oe-id="${serverState.partnerId}" data-oe-model="res.partner" target="_blank" contenteditable="false">@Mitchell Admin</a>\uFEFF[]</p>`
+    );
+    pasteHtml(
+        htmlEditor,
+        `<a class="o_mail_redirect" style="font-size: 14px;" href="#pasted" data-oe-id="${serverState.partnerId}" data-oe-model="res.partner">@Mitchell Admin</a> <a class="btn btn-primary rounded-pill" href="https://www.odoo.com">Open</a>`
+    );
+    await waitFor(".odoo-editor-editable a.btn.btn-primary.rounded-pill:contains('Open')");
+    expect(".odoo-editor-editable a[href='#pasted']").toHaveOuterHTML(
+        `<a class="o_mail_redirect" href="#pasted" data-oe-id="${serverState.partnerId}" data-oe-model="res.partner" contenteditable="false">@Mitchell Admin</a>`
     );
 });
 
