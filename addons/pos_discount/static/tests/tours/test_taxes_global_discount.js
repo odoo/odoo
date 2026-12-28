@@ -82,6 +82,7 @@ registry
                 ...ProductScreen.clickRefund(),
                 TicketScreen.filterIs("Paid"),
                 TicketScreen.selectOrder("001"),
+                TicketScreen.clickOrderline("product_1_1"),
                 ProductScreen.clickNumpad("1"),
                 TicketScreen.confirmRefund(),
                 PaymentScreen.totalIs("-17.95"), // -18.32 (product_1_1) + 0.37 (discount)

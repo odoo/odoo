@@ -36,6 +36,7 @@ test("test_refund_line_keep_attributes: refund keeps variant attributes", async 
 
     await contains('.ticket-screen .order-row:contains("001")').click();
     await animationFrame();
+    await Utils.clickTicketOrderline("Cake");
 
     await Utils.sendBufferKeys("1");
 
@@ -130,6 +131,7 @@ test("test_combo_refund_different_qty: refund combo with different quantities", 
 
     await contains('.ticket-screen .order-row:contains("001")').click();
     await animationFrame();
+    await Utils.clickTicketOrderline("Office Combo");
 
     await Utils.sendBufferKeys("1");
     await animationFrame();
@@ -181,6 +183,7 @@ test("RefundFewQuantities: refund with quantities less than 0.5", async () => {
 
     await contains('.ticket-screen .order-row:contains("001")').click();
     await animationFrame();
+    await Utils.clickTicketOrderline("TEST");
 
     await Utils.sendBufferKeys("0", ".", "0", "2");
     await animationFrame();

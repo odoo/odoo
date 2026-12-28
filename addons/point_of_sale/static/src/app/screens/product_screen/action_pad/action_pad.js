@@ -7,11 +7,12 @@ import { PosOrder } from "@point_of_sale/app/models/pos_order";
 export const actionpadWidgetProps = {
     order: t.instanceOf(PosOrder),
     onClickMore: t.function().optional(),
-    actionName: t.string(),
+    actionName: t.string().optional(),
     actionToTrigger: t.function(),
     showActionButton: t.boolean().optional(true),
     fastValidate: t.function().optional(),
     buttonClasses: t.string().optional(""),
+    slots: t.object().optional(),
 };
 
 export class ActionpadWidget extends Component {

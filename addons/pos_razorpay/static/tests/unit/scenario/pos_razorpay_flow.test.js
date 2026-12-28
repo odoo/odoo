@@ -114,6 +114,7 @@ test("PosRazorpayRefundTour: a paid order is refunded through the terminal", asy
     await animationFrame();
     await contains('.ticket-screen .order-row:contains("001")').click();
     await animationFrame();
+    await Utils.clickTicketOrderline("TEST");
 
     await Utils.sendBufferKeys("1");
     await animationFrame();

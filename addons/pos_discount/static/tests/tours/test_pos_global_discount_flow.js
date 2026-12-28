@@ -55,6 +55,7 @@ registry.category("web_tour.tours").add("test_pos_global_discount_sell_and_refun
             FeedbackScreen.clickNextOrder(),
             ...ProductScreen.clickRefund(),
             TicketScreen.selectOrder("001"),
+            TicketScreen.clickOrderline("Desk Pad"),
             ProductScreen.clickNumpad("1"),
             TicketScreen.toRefundTextContains("1"),
             ProductScreen.clickLine("discount"),

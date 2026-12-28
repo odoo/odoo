@@ -47,6 +47,30 @@ test("TicketScreen.setOrder keeps the reward line and triggers pos.updateRewards
     expect(rewardLines[0].reward_id.id).toBe(reward.id);
 });
 
+test("Refund Order leaves out gift card and eWallet top-ups", async () => {
+    const store = await setupPosEnv();
+    const models = store.models;
+    deactivateAllProgramsExcept(store, [3]);
+    const topUpProduct = models["product.product"].get(6);
+
+    const order = store.addNewOrder();
+    const productLine = await store.addLineToOrder(
+        { product_tmpl_id: models["product.template"].get(5) },
+        order
+    );
+    await store.addLineToOrder({ product_tmpl_id: topUpProduct.product_tmpl_id }, order);
+    order.state = "paid";
+    models["loyalty.program"].get(3).trigger_product_ids = [topUpProduct];
+
+    const comp = await mountWithCleanup(TicketScreen, {});
+    comp.onClickOrder(order);
+    await comp.onClickRefund();
+
+    const refund = store.getOrder();
+    expect(refund.is_refund).toBe(true);
+    expect(refund.lines.map((line) => line.refunded_orderline_id.id)).toEqual([productLine.id]);
+});
+
 test("openExistingOrder does not update the rewards when the order is syncing", async () => {
     const store = await setupPosEnv();
     const currentOrder = store.addNewOrder();
