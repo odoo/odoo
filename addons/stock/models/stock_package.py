@@ -202,20 +202,23 @@ class StockPackage(models.Model):
                 weight += quant.quantity * quant.product_id.weight
             package.weight = weight
 
+    @api.depends_context('company')
     def _compute_weight_uom_name(self):
-        self.weight_uom_name = self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+        self.weight_uom_name = self.env['product.template']._get_weight_uom_name()
 
+    @api.depends_context('company')
     def _compute_weight_is_kg(self):
         self.weight_is_kg = False
-        uom_id = self.env['product.template']._get_weight_uom_id_from_ir_config_parameter()
+        uom_id = self.env['product.template']._get_weight_uom_id()
         if uom_id == self.env.ref('uom.product_uom_kgm', raise_if_not_found=False):
             self.weight_is_kg = True
         digits = self.env.ref("product.decimal_stock_weight").digits
         self.weight_uom_rounding = 10 ** -digits
 
     @api.depends('quant_ids.product_id.volume', 'package_type_id.packaging_length', 'package_type_id.width', 'package_type_id.height', 'child_package_ids.volume')
+    @api.depends_context('company')
     def _compute_volume(self):
-        volume_uom_id = self.env['product.template']._get_volume_uom_id_from_ir_config_parameter()
+        volume_uom_id = self.env['product.template']._get_volume_uom_id()
         volume_factor = 1e-9 if volume_uom_id == self.env.ref('uom.product_uom_cubic_meter', raise_if_not_found=False) else 1.0
         for package in self:
             if package_type := package.package_type_id:
@@ -227,8 +230,9 @@ class StockPackage(models.Model):
             volume += sum(quant.quantity * quant.product_id.volume for quant in package.quant_ids)
             package.volume = volume
 
+    @api.depends_context('company')
     def _compute_volume_uom_name(self):
-        self.volume_uom_name = self.env['product.template']._get_volume_uom_name_from_ir_config_parameter()
+        self.volume_uom_name = self.env['product.template']._get_volume_uom_name()
 
     @api.depends('quant_ids.owner_id')
     def _compute_owner_id(self):
@@ -550,7 +554,7 @@ class StockPackage(models.Model):
 
     @api.model
     def _get_defined_volume_per_package(self, package_ids):
-        volume_uom_id = self.env['product.template']._get_volume_uom_id_from_ir_config_parameter()
+        volume_uom_id = self.env['product.template']._get_volume_uom_id()
         volume_factor = 1e-9 if volume_uom_id == self.env.ref('uom.product_uom_cubic_meter', raise_if_not_found=False) else 1.0
 
         volume_per_pack = defaultdict(float)

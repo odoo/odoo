@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.tools import format_list
 
 
@@ -24,8 +24,10 @@ class FleetVehicleModelCategory(models.Model):
                 additional_info = format_list(self.env, additional_info, "unit-short")
                 record.display_name = _("%(display_name)s (%(load_capacity)s)", display_name=record.display_name, load_capacity=additional_info)
 
+    @api.depends_context('company')
     def _compute_weight_capacity_uom_name(self):
-        self.weight_capacity_uom_name = self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+        self.weight_capacity_uom_name = self.env['product.template']._get_weight_uom_name()
 
+    @api.depends_context('company')
     def _compute_volume_capacity_uom_name(self):
-        self.volume_capacity_uom_name = self.env['product.template']._get_volume_uom_name_from_ir_config_parameter()
+        self.volume_capacity_uom_name = self.env['product.template']._get_volume_uom_name()

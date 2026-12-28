@@ -8,6 +8,16 @@ _IMPERIAL_COUNTRY_CODES = {"US", "GB", "MM", "LR"}  # Countries measuring distan
 class ResCompany(models.Model):
     _inherit = "res.company"
 
+    product_weight_in_lbs = fields.Selection([
+        ('0', 'Kilograms (kg)'),
+        ('1', 'Pounds (lb)'),
+    ], string="Weight unit of measure", default='0', required=True)
+
+    product_volume_volume_in_cubic_feet = fields.Selection([
+        ('0', 'Cubic Meters (m³)'),
+        ('1', 'Cubic Feet (ft³)'),
+    ], string="Volume unit of measure", default='0', required=True)
+
     distance_unit = fields.Selection(
         string="Distance Unit",
         selection=[("km", "km"), ("mi", "mi")],

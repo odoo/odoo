@@ -494,11 +494,13 @@ class StockPicking(models.Model):
 
         return package_weights
 
+    @api.depends_context('company')
     def _compute_weight_uom_name(self):
-        self.weight_uom_name = self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+        self.weight_uom_name = self.env['product.template']._get_weight_uom_name()
 
+    @api.depends_context('company')
     def _compute_volume_uom_name(self):
-        self.volume_uom_name = self.env['product.template']._get_volume_uom_name_from_ir_config_parameter()
+        self.volume_uom_name = self.env['product.template']._get_volume_uom_name()
 
     @api.depends('move_ids.date_deadline', 'move_ids.state', 'move_type')
     def _compute_date_deadline(self):

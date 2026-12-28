@@ -7,7 +7,7 @@ class StockPickingType(models.Model):
     _inherit = "stock.picking.type"
 
     def _get_default_weight_uom(self):
-        return self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+        return self.env['product.template']._get_weight_uom_name()
 
     auto_print_carrier_labels = fields.Boolean(
         "Auto Print Carrier Labels",
@@ -26,9 +26,10 @@ class StockPickingType(models.Model):
                                            "Leave this value as '0' if no weight limit.")
     weight_uom_name = fields.Char(string='Weight unit of measure label', compute='_compute_weight_uom_name', readonly=True, default=_get_default_weight_uom)
 
+    @api.depends_context('company')
     def _compute_weight_uom_name(self):
         for picking_type in self:
-            picking_type.weight_uom_name = self.env['product.template']._get_weight_uom_name_from_ir_config_parameter()
+            picking_type.weight_uom_name = self.env['product.template']._get_weight_uom_name()
 
     @api.model
     def _get_batch_group_by_keys(self):

@@ -246,15 +246,13 @@ class DeliveryCarrier(models.Model):
         for carrier in self:
             carrier.prod_environment = not carrier.support_test_environment
 
+    @api.depends_context("company")
     def _compute_weight_uom_name(self):
-        self.weight_uom_name = self.env[
-            "product.template"
-        ]._get_weight_uom_name_from_ir_config_parameter()
+        self.weight_uom_name = self.env["product.template"]._get_weight_uom_name()
 
+    @api.depends_context("company")
     def _compute_volume_uom_name(self):
-        self.volume_uom_name = self.env[
-            "product.template"
-        ]._get_volume_uom_name_from_ir_config_parameter()
+        self.volume_uom_name = self.env["product.template"]._get_volume_uom_name()
 
     @api.depends("company_id.distance_unit")
     @api.depends_context("company")

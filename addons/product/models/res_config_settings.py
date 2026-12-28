@@ -13,14 +13,14 @@ class ResConfigSettings(models.TransientModel):
     module_product_barcodelookup = fields.Boolean("Barcode Database")
     group_product_pricelist = fields.Boolean("Pricelists",
         implied_group='product.group_product_pricelist')
-    product_weight_in_lbs = fields.Selection([
-        ('0', 'Kilograms (kg)'),
-        ('1', 'Pounds (lb)'),
-    ], 'Weight unit of measure', config_parameter='product.weight_in_lbs', default='0')
-    product_volume_volume_in_cubic_feet = fields.Selection([
-        ('0', 'Cubic Meters (m³)'),
-        ('1', 'Cubic Feet (ft³)'),
-    ], 'Volume unit of measure', config_parameter='product.volume_in_cubic_feet', default='0')
+    product_weight_in_lbs = fields.Selection(
+        related='company_id.product_weight_in_lbs',
+        readonly=False,
+    )
+    product_volume_volume_in_cubic_feet = fields.Selection(
+        related='company_id.product_volume_volume_in_cubic_feet',
+        readonly=False,
+    )
     distance_unit = fields.Selection(
         related='company_id.distance_unit',
         readonly=False,
