@@ -173,6 +173,7 @@ class AccountJournal(models.Model):
             ('journal_id.type', 'in', ('bank', 'cash', 'credit')),
             ('date', '>=', date_from),
             ('account_type', 'in', ('asset_cash', 'liability_credit_card')),
+            ('parent_state', '=', 'posted'),
         ])
         table = query.table
 

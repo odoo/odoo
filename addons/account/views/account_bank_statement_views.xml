@@ -179,6 +179,8 @@
                     <filter string="Date" name="date" date="date"/>
                     <filter string="Last 12 Months" name="last_12_months"
                         domain="[('date', '&gt;=', 'today -12m')]"/>
+                    <separator/>
+                    <filter string="Posted" name="posted" domain="[('state', '=', 'posted')]"/>
                     <group>
                         <filter string="Currency" name="group_by_currency_id" context="{'group_by': 'currency_id'}"/>
                         <filter string="Company" name="group_by_company_id" context="{'group_by': 'company_id'}"/>
@@ -215,7 +217,7 @@
             <field name="view_mode">graph,pivot</field>
             <field name="path">cashflow-analysis</field>
             <field name="domain">[('journal_id.type', 'in', ('bank', 'cash', 'credit'))]</field>
-            <field name="context">{'search_default_last_12_months': 1, 'fill_temporal': False}</field>
+            <field name="context">{'search_default_last_12_months': 1, 'search_default_posted': 1, 'fill_temporal': False}</field>
             <field name="search_view_id" ref="account_bank_statement_line_view_search_cashflow"/>
             <field name="view_ids" eval="[
                 Command.clear(),

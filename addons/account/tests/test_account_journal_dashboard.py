@@ -665,6 +665,33 @@ class TestAccountJournalDashboard(TestAccountJournalDashboardCommon):
         kpi_amount = self.env['account.journal']._get_cashflow_kpi_amount()
         self.assertEqual(kpi_amount, -800.0)
 
+    def test_cashflow_kpi_only_consider_posted_entries(self):
+        bank_journal = self.company_data['default_journal_bank']
+        payable_account = self.company_data['default_account_payable']
+
+        statement = self.env['account.bank.statement.line'].create({
+            'journal_id': bank_journal.id,
+            'amount': 5000,
+            'date': '2026-12-28',
+            'line_ids': [
+                Command.create({
+                    'name': 'Bank line',
+                    'account_id': bank_journal.default_account_id.id,
+                    'balance': 5000,
+                }),
+                Command.create({
+                    'name': 'Invoice counterpart',
+                    'account_id': payable_account.id,
+                    'balance': -5000,
+                }),
+            ],
+        })
+
+        statement.move_id.button_cancel()
+
+        kpi_amount = self.env['account.journal']._get_cashflow_kpi_amount()
+        self.assertEqual(kpi_amount, 0)
+
     def test_to_check_purchase_journal(self):
         """Vendor bills marked To Review must appear as positive on the dashboard, like To Pay and Late."""
         journal = self.company_data['default_journal_purchase']
