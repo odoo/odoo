@@ -1309,10 +1309,7 @@ class SaleOrder(models.Model):
                 ("id", "not in", self.applied_coupon_ids.ids),
                 ("partner_id", "=", self.partner_id.id),
                 ("points", ">", 0),
-                "|",
-                ("program_id.program_type", "=", "ewallet"),
-                "&",
-                ("program_id.program_type", "=", "loyalty"),
+                ("program_id.program_type", "in", ("ewallet", "loyalty")),
                 ("program_id.applies_on", "!=", "current"),
             ])
             if loyalty_cards:

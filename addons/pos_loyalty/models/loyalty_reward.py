@@ -15,6 +15,29 @@ class LoyaltyReward(models.Model):
     reward_product_uom_id = fields.Many2one(
         comodel_name='uom.uom', compute='_compute_reward_product_uom_id'
     )
+    all_discount_product_ids = fields.Many2many(
+        comodel_name='product.product', compute='_compute_all_discount_product_ids'
+    )
+
+    @api.depends(
+        'discount_product_ids',
+        'discount_product_category_id',
+        'discount_product_tag_id',
+        'discount_product_domain',
+    )
+    def _compute_all_discount_product_ids(self):
+        compute_all_discount_product = (
+            self.env['ir.config_parameter']
+            .sudo()
+            .get_bool('loyalty.compute_all_discount_product_ids', True)
+        )
+        for reward in self:
+            if compute_all_discount_product:
+                reward.all_discount_product_ids = self.env['product.product'].search(
+                    reward._get_discount_product_domain()
+                )
+            else:
+                reward.all_discount_product_ids = self.env['product.product']
 
     @api.depends('reward_product_id.product_tmpl_id.uom_id', 'reward_product_tag_id')
     def _compute_reward_product_uom_id(self):
