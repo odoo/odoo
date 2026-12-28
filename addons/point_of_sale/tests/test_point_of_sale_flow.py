@@ -396,6 +396,24 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.assertEqual(refund.account_move.move_type, 'out_refund')
         self.assertEqual(refund.account_move.reversed_entry_id, order.account_move)
 
+    def test_backend_refund_of_globally_invoiced_order(self):
+        """The refund of an order only covered by its session's closing entry
+        must not require an invoice: such an order may have no customer."""
+        order = self.create_pos_order(
+            [[self.twenty_dollars_with_15_incl.product_variant_id]],
+            payments=[[self.bank_pm, 20]],
+        )
+        self.close_pos_session()
+        self.assertTrue(order.is_globally_invoiced)
+
+        self.open_new_session()
+        refund = self.env['pos.order'].browse(order.refund()['res_id'])
+        self.assertFalse(refund.to_invoice)
+        self.make_payment(refund, self.bank_pm)
+
+        self.assertEqual(refund.state, 'paid')
+        self.assertFalse(refund.account_move)
+
     def test_load_data_omits_pricelist_when_disabled(self):
         """Should not have default_pricelist if use_pricelist is false."""
 
