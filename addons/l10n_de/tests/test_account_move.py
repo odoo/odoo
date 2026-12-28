@@ -69,3 +69,11 @@ class TestAccountMoveDE(AccountTestInvoicingCommon):
             'invoice_line_ids': [Command.create({'product_id': self.product_a.id})],
         })
         self.assertTrue(move)
+
+    def test_eu_service_fiscal_position(self):
+        """ Services to businesses in other EU countries are reported without VAT (Kz 21). """
+        chart = self.env['account.chart.template'].with_company(self.company_data['company'])
+        fiscal_position = chart.ref('fiscal_position_eu_vat_id_partner_service_skr03')
+        taxes = chart.ref('tax_ust_19_skr03') + chart.ref('tax_ust_7_skr03')
+        self.assertEqual(fiscal_position.map_tax(taxes), chart.ref('tax_free_eu_skr03'))
+        self.assertEqual(fiscal_position.map_account(chart.ref('account_8400')), chart.ref('account_8336'))
