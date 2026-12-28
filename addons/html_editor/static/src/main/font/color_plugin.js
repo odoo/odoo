@@ -187,7 +187,10 @@ export class ColorPlugin extends Plugin {
         const backgroundImage = elStyle.backgroundImage;
         const gradient = backgroundImageCssToParts(backgroundImage).gradient;
         const hasGradient = isColorGradient(gradient);
-        const hasTextGradientClass = el.classList.contains("text-gradient");
+        // The style of the page can also use a gradient as the color of a text
+        // (e.g. the headings of a website) without the "text-gradient" class.
+        const isTextGradient =
+            el.classList.contains("text-gradient") || elStyle.webkitBackgroundClip === "text";
 
         const backgroundColor = this.processThrough(
             "background_color_processors",
@@ -195,12 +198,9 @@ export class ColorPlugin extends Plugin {
         );
 
         return {
-            color:
-                hasGradient && hasTextGradientClass ? gradient : normalizeCSSColor(elStyle.color),
+            color: hasGradient && isTextGradient ? gradient : normalizeCSSColor(elStyle.color),
             backgroundColor:
-                hasGradient && !hasTextGradientClass
-                    ? gradient
-                    : normalizeCSSColor(backgroundColor),
+                hasGradient && !isTextGradient ? gradient : normalizeCSSColor(backgroundColor),
         };
     }
 

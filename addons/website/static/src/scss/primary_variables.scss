@@ -2515,6 +2515,106 @@ $o-offcanvas-horizontal-width: var(--Offcanvas-horizontal-width, #{$o-offcanvas-
     }
 }
 
+// Returns whether at least one color preset has a gradient for its headings.
+// This avoids generating useless rules on websites which do not use any.
+@function o-has-heading-gradient() {
+    @for $index from 1 through 5 {
+        @each $-element in ('headings', 'h2', 'h3', 'h4', 'h5', 'h6') {
+            @if o-website-value('o-cc#{$index}-#{$-element}-gradient') {
+                @return true;
+            }
+        }
+    }
+    @return false;
+}
+
+// Returns the given margin of a heading, reduced by the space which is added
+// around the headings with a gradient (see `o-heading-gradient`).
+@function o-heading-margin($margin) {
+    @if not o-has-heading-gradient() {
+        @return $margin;
+    }
+    @return calc(#{if($margin == 0, 0px, $margin)} - var(--o-heading-extra-space, 0px));
+}
+
+// Colors a heading with a gradient or, if there is none, with a solid color.
+@mixin o-heading-gradient($gradient, $color) {
+    @if $gradient {
+        // Browsers do not print backgrounds by default: headings would be blank.
+        @media screen {
+            --o-heading-gradient: #{$gradient};
+            --o-heading-color: #{$color or $body-color};
+            // The gradient is drawn behind a transparent text. This does not use
+            // `-webkit-text-fill-color`, as everything which has its own color in
+            // the heading (link, button...) would become transparent too.
+            background-image: var(--o-heading-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            caret-color: var(--o-heading-color);
+
+            // The gradient must be as wide as the text: a short heading would
+            // otherwise only show the beginning of it. As the box no longer takes
+            // the full width, it has to be aligned like the text it contains.
+            width: fit-content;
+            margin-inline: var(--o-heading-margin-start, 0) var(--o-heading-margin-end, 0);
+
+            // The gradient cannot be drawn outside of the box, which cuts the
+            // bottom of letters like "g" or "p" if the line height is small. This
+            // space is removed from the margins (see `o-heading-margin`).
+            --o-heading-extra-space: #{'max(0px, (1.3em - 1lh) / 2)'};
+            padding-block: var(--o-heading-extra-space);
+
+            &:where([class*="m-"], [class*="mt-"], [class*="mb-"], [class*="my-"], [class*="p-"], [class*="pt-"], [class*="pb-"], [class*="py-"], [class*="title"]) {
+                // The margins or paddings of those headings are set by another
+                // rule (e.g. `.mb-0`, `.card-title`): they cannot be reduced.
+                --o-heading-extra-space: 0px;
+            }
+            &:where([class*="flex"], [class*="border"], .s_social_media_title) {
+                // The size of those boxes is used by their layout or is visible.
+                width: auto;
+            }
+        }
+    } @else {
+        // Cancel the gradient of the preset in which this one is nested, or the
+        // one of the main headings for a level which has its own color.
+        --o-heading-gradient: none;
+        --o-heading-color: currentcolor;
+        background-image: none;
+        color: $color or inherit;
+    }
+}
+
+// Colors all the headings of a color preset. Like solid colors, a level which
+// does not have its own color uses the one of the main headings.
+@mixin o-preset-headings-gradient($index) {
+    // Those headings keep their solid color: the button of an accordion has its
+    // own color, the gradient would replace the background of the others, and
+    // the hint of the editor is only displayed in empty headings.
+    $-filter: ':where(:not(.accordion-header, .badge, .card-header, .dropdown-header, .popover-header, [class*="bg-"], [data-oe-translation-state], .o-we-hint))';
+
+    // The `.h1` to `.h6` classes are not colored on other elements than headings,
+    // as they are also used on buttons, badges or whole blocks. This is why this
+    // uses `:is()`: Bootstrap extends the rules of `h1` to `.h1`. On a heading,
+    // like for solid colors, the class defines the level (e.g. `<h1 class="h3">`).
+    $-headings: ':is(h1, h2, h3, h4, h5, h6)';
+
+    #{$-headings}#{$-filter},
+    #{$-headings}:is(.h1, .h2, .h3, .h4, .h5, .h6)#{$-filter} {
+        @include o-heading-gradient(o-website-value('o-cc#{$index}-headings-gradient'), o-color('o-cc#{$index}-headings'));
+    }
+    @for $-level from 2 through 6 {
+        $-key: 'o-cc#{$index}-h#{$-level}';
+        $-gradient: o-website-value('#{$-key}-gradient');
+        @if $-gradient or o-color($-key) {
+            :is(h#{$-level})#{$-filter},
+            #{$-headings}:is(.h#{$-level})#{$-filter} {
+                @include o-heading-gradient($-gradient, o-color($-key));
+            }
+        }
+    }
+}
+
 // Replaces 'NULL' string values in a map by the sass null value (this is useful
 // as a "hack" to allow users to define null values in their custom palette as
 // normal null values are immediately removed to act as "removing the user custo

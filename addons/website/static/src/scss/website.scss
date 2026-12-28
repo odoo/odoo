@@ -65,6 +65,18 @@ $o-theme-navbar-fixed-logo-height: $nav-link-height !default;
         }
     }
 
+    /* A level of heading which does not have its own color uses the one of the
+       main headings: show their gradient in its color picker too. */
+    @for $index from 1 through 5 {
+        $-gradient: o-website-value('o-cc#{$index}-headings-gradient');
+        @for $-level from 2 through 6 {
+            $-key: 'o-cc#{$index}-h#{$-level}';
+            @if $-gradient and not o-website-value('#{$-key}-gradient') and not o-color($-key) {
+                @include print-variable('#{$-key}-gradient', $-gradient);
+            }
+        }
+    }
+
     /* 5) Use final value used by the theme */
     @include print-variable('logo-height', $o-theme-navbar-logo-height);
     @include print-variable('fixed-logo-height', $o-theme-navbar-fixed-logo-height);
@@ -410,6 +422,80 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
+@if o-has-heading-gradient() {
+    /* A heading with a gradient is as wide as its text (see
+       `o-heading-gradient`). Give its alignment to its box: like `text-align`,
+       those variables come from the closest parent which defines them. */
+    @each $-breakpoint in map-keys($grid-breakpoints) {
+        $-infix: breakpoint-infix($-breakpoint, $grid-breakpoints);
+        @include media-breakpoint-up($-breakpoint) {
+            .text#{$-infix}-start {
+                --o-heading-margin-start: 0;
+                --o-heading-margin-end: 0;
+            }
+            .text#{$-infix}-center {
+                --o-heading-margin-start: auto;
+                --o-heading-margin-end: auto;
+            }
+            .text#{$-infix}-end {
+                --o-heading-margin-start: auto;
+                --o-heading-margin-end: 0;
+            }
+        }
+    }
+    @each $-align, $-margins in (
+        'start': (0, 0),
+        'justify': (0, 0),
+        'center': (auto, auto),
+        'end': (auto, 0),
+        /* Those are not flipped in right-to-left languages */
+        'left': (0 #{"/*rtl:auto*/"}, 0),
+        'right': (auto #{"/*rtl:0*/"}, 0),
+    ) {
+        [style*="text-align: #{$-align}"], [style*="text-align:#{$-align}"] {
+            --o-heading-margin-start: #{nth($-margins, 1)};
+            --o-heading-margin-end: #{nth($-margins, 2)};
+        }
+    }
+
+    /* The solid color of the headings which are not inside a color preset is the
+       one of the first preset: use its gradient too. */
+    @include o-preset-headings-gradient(1);
+
+    /* Parts of a heading which would not be visible with a transparent text. The
+       variables are not defined if the heading does not have a gradient. */
+    :is(h1, h2, h3, h4, h5, h6) {
+        /* The text of those headings is not transparent, they have a color which
+           takes precedence over the one of the preset: use it for their parts. */
+        $-own-color-selector: '.text-muted, .text-white, .text-black, .text-reset, [class*="text-o-color-"], [style^="color:"], [style*=" color:"]';
+        @each $-name in map-keys($theme-colors) {
+            $-own-color-selector: '#{$-own-color-selector}, .text-#{$-name}';
+        }
+        &:is(#{$-own-color-selector}) {
+            --o-heading-color: currentcolor !important;
+        }
+
+        .o_animated_text {
+            /* Chrome does not draw the gradient of the heading on the words which
+               are transformed: they need their own one. */
+            background-image: var(--o-heading-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        /* Elements in a colored text (`<font>`) already have a visible color. */
+        .o_text_highlight:not(font *) {
+            --text-highlight-color: var(--o-heading-color, currentcolor);
+        }
+        :is(u, s):not(font *) {
+            text-decoration-color: var(--o-heading-color);
+        }
+        font[style*="background"]:not(.text-gradient):not(font *),
+        span[data-oe-translation-state], .o_translation_state_inner_span {
+            color: var(--o-heading-color);
+        }
+    }
+}
+
 /* The position of this rule is important: it ensures that manually set
    background gradients on elements take precedence over the color preset
    gradients. */
@@ -420,6 +506,14 @@ h1, h2, h3, h4, h5, h6,
         /* Adaptive focus ring */
         --o-focus-ring-inner-color: var(--o-cc#{$index}-bg);
         --o-focus-ring-outer-color: var(--o-cc#{$index}-text);
+
+        @if o-has-heading-gradient() {
+            /* This is also done for the presets without gradient: they would
+               otherwise use the one of the preset in which they are nested. */
+            #{$o-color-extras-nesting-selector} {
+                @include o-preset-headings-gradient($index);
+            }
+        }
 
         @each $-type in ('primary', 'secondary') {
             @if o-has-btn-gradient($-type) {
@@ -898,8 +992,8 @@ $heading-margin-bottoms: map-merge((
 
 h1, h2, h3, h4, h5, h6 {
     line-height: var(--o-bs-headings-line-height);
-    margin-top: $headings-margin-top;
-    margin-bottom: var(--o-bs-headings-margin-bottom);
+    margin-top: o-heading-margin($headings-margin-top);
+    margin-bottom: o-heading-margin(var(--o-bs-headings-margin-bottom));
 }
 @each $selector, $map-key in
 ("h2" "h2", "h3" "h3", "h4" "h4", "h5" "h5", "h6" "h6", ".display-1" "display-1",
@@ -912,10 +1006,10 @@ h1, h2, h3, h4, h5, h6 {
             line-height: map-get($heading-line-heights, $map-key);
         }
         @if ($headings-margin-top != map-get($heading-margin-tops, $map-key)) {
-            margin-top: map-get($heading-margin-tops, $map-key);
+            margin-top: o-heading-margin(map-get($heading-margin-tops, $map-key));
         }
         @if ($headings-margin-bottom != map-get($heading-margin-bottoms, $map-key)) {
-            margin-bottom: map-get($heading-margin-bottoms, $map-key);
+            margin-bottom: o-heading-margin(map-get($heading-margin-bottoms, $map-key));
         }
     }
 }

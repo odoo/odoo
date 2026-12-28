@@ -296,3 +296,42 @@ test("Setting a gradient also saves its average color with `saveGradientAverage`
         "asset reload",
     ]);
 });
+
+test("The average color of a gradient supports theme colors and color names", async () => {
+    addBuilderOption({
+        selector: ".test-average-target",
+        template: xml`
+            <BuilderColorPicker
+                enabledTabs="['solid', 'gradient']"
+                preview="false"
+                action="'customizeWebsiteColor'"
+                actionParam="{
+                    mainParam: 'test-custom',
+                    gradientColor: 'test-gradient',
+                    saveGradientAverage: true,
+                }"
+            />
+        `,
+    });
+    class WebsiteAssets extends models.Model {
+        _name = "website.assets";
+        make_scss_customization(location, changes) {
+            expect.step(changes);
+        }
+    }
+    defineModels([WebsiteAssets]);
+    onRpc("/website/theme_customize_bundle_reload", () => "");
+    // The gradients which are used in the page are the first ones of the tab.
+    const gradient = "linear-gradient(90deg, var(--test-color), blue)";
+    await setupWebsiteBuilder(
+        `<div class="test-average-target">b</div>
+        <p><font class="text-gradient" style="background-image: ${gradient};">c</font></p>`,
+        { styleContent: ":root { --test-color: #ff0000; }" }
+    );
+    await contains(":iframe .test-average-target").click();
+
+    await contains("button.o_we_color_preview").click();
+    await contains("button.gradient-tab").click();
+    await contains("button.o_gradient_color_button:first").click();
+    await expect.waitForSteps([{ "test-custom": "#800080" }, { "test-gradient": gradient }]);
+});

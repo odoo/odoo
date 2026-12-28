@@ -10,12 +10,7 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
-import {
-    extractGradientData,
-    isColorGradient,
-    isCSSColor,
-    mixCssColors,
-} from "@web/core/utils/colors";
+import { isColorGradient, isCSSColor, mixCssColors } from "@web/core/utils/colors";
 import { debounce } from "@web/core/utils/timing";
 import { withSequence } from "@html_editor/utils/resource";
 import { BuilderAction } from "@html_builder/core/builder_action";
@@ -1167,14 +1162,24 @@ export class CustomizeWebsiteColorAction extends BuilderAction {
     }
     /**
      * @param {string} gradient
-     * @returns {string} the average color of the given gradient, in hexadecimal
+     * @returns {string} the average color of the given gradient, in hexadecimal,
+     *   or an empty string if its colors cannot be read
      */
     getGradientAverage(gradient) {
-        const { colors } = extractGradientData(gradient);
+        // Let the browser compute the colors, as they can also be names or
+        // variables of the theme (e.g. `var(--o-color-1)`).
+        const el = this.document.createElement("div");
+        el.style.backgroundImage = gradient;
+        this.document.body.append(el);
+        const { backgroundImage } = this.document.defaultView.getComputedStyle(el);
+        el.remove();
+        const colors = backgroundImage.match(/rgba?\([^)]+\)/g);
         // Each new color weighs as much as every color which is already mixed.
-        return colors
-            .map(({ hex }) => hex)
-            .reduce((average, hex, index) => mixCssColors(hex, average, 1 / (index + 1)));
+        return (
+            colors?.reduce((average, color, index) =>
+                mixCssColors(color, average, 1 / (index + 1))
+            ) || ""
+        );
     }
 }
 

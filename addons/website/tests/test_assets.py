@@ -114,10 +114,12 @@ class TestWebsiteAssets(odoo.tests.HttpCase):
 
     def test_palette_change_resets_preset_gradients(self):
         """Changing the color palette resets the colors of the presets: their
-        gradients must be reset too, including the ones of the buttons."""
+        gradients must be reset too, including the ones of the buttons and of the
+        headings."""
         Assets = self.env['website.assets'].with_context(website_id=self.ref('base.default_website'))
         values_url = '/website/static/src/scss/options/user_values.scss'
-        gradient_keys = [f'o-cc{cc}-{element}-gradient' for cc in (1, 5) for element in ('bg', 'btn-primary', 'btn-secondary')]
+        elements = ('bg', 'btn-primary', 'btn-secondary', 'headings', 'h2', 'h6')
+        gradient_keys = [f'o-cc{cc}-{element}-gradient' for cc in (1, 5) for element in elements]
         gradient = 'linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)'
 
         def get_gradients():
@@ -129,6 +131,41 @@ class TestWebsiteAssets(odoo.tests.HttpCase):
         self.assertEqual(get_gradients(), [gradient] * len(gradient_keys))
         Assets.make_scss_customization(values_url, {'color-palettes-name': "'default-3'"})
         self.assertEqual(get_gradients(), ['null'] * len(gradient_keys))
+
+    def test_headings_gradient(self):
+        """Like a solid color, the gradient of the headings of a color preset is
+        used by the levels which do not have their own color, and only in that
+        preset."""
+        website_id = self.ref('base.default_website')
+        Assets = self.env['website.assets'].with_context(website_id=website_id)
+        gradient = 'linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)'
+        Assets.make_scss_customization('/website/static/src/scss/options/user_values.scss', {
+            'o-cc1-headings-gradient': gradient,
+        })
+        Assets.make_scss_customization('/website/static/src/scss/options/colors/user_color_palette.scss', {
+            'o-cc1-headings': '#F18099',
+            'o-cc1-h2': '#FF0000',
+        })
+        bundle = self.env['ir.qweb'].with_context(website_id=website_id)._get_asset_bundle(
+            'web.assets_frontend', js=False, assets_params={'website_id': website_id},
+        )
+        css = bundle.preprocess_css()
+        self.assertFalse(bundle.css_errors)
+
+        def get_rule(selector):
+            return re.search(rf'(?:^|[}}{{,]\s*){re.escape(selector)}:where\([^{{]*{{([^}}]*)}}', css, re.MULTILINE)[1]
+
+        headings = ':is(h1, h2, h3, h4, h5, h6)'
+        # The headings which are not in a preset are colored like the first one.
+        for preset in ('', '.o_cc1 '):
+            self.assertIn('--o-heading-gradient: linear-gradient', get_rule(f'{preset}{headings}'))
+            self.assertIn('color: transparent', get_rule(f'{preset}{headings}'))
+            self.assertIn('--o-heading-gradient: none', get_rule(f'{preset}:is(h2)'))
+            self.assertIn('color: #FF0000', get_rule(f'{preset}:is(h2)'))
+            # On a heading, the class defines the level (e.g. `<h1 class="h2">`).
+            self.assertIn('color: #FF0000', get_rule(f'{preset}{headings}:is(.h2)'))
+        # This allows to nest a preset without gradient in one which has a gradient.
+        self.assertIn('--o-heading-gradient: none', get_rule(f'.o_cc5 {headings}'))
 
     def test_invalid_unlink(self):
         self.env['ir.attachment'].search([('url', '=like', '/web/assets/%')]).unlink()

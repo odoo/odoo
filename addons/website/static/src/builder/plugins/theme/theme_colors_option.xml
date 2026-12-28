@@ -129,17 +129,27 @@
                                                     enabledTabs="['solid', 'custom']"/>
                                             </BuilderRow>
                                             <BuilderRow label.translate="Headings">
+                                                <!-- Also save the average color of a gradient: it is used where
+                                                     the gradient cannot be displayed (e.g. the text cursor). -->
                                                 <BuilderColorPicker
                                                     action="'customizeWebsiteColor'"
-                                                    actionParam="`o-cc${preset.id}-headings`"
-                                                    enabledTabs="['solid', 'custom']"/>
+                                                    actionParam="{
+                                                        mainParam: `o-cc${preset.id}-headings`,
+                                                        gradientColor: `o-cc${preset.id}-headings-gradient`,
+                                                        saveGradientAverage: true,
+                                                    }"
+                                                    enabledTabs="['solid', 'custom', 'gradient']"/>
                                                 <t t-set-slot="collapse">
                                                     <t t-foreach="[2, 3, 4, 5, 6]" t-as="j" t-key="j">
                                                         <BuilderRow label="`Headings ${j}`">
                                                             <BuilderColorPicker
                                                                 action="'customizeWebsiteColor'"
-                                                                actionParam="`o-cc${preset.id}-h${j}`"
-                                                                enabledTabs="['solid', 'custom']"/>
+                                                                actionParam="{
+                                                                    mainParam: `o-cc${preset.id}-h${j}`,
+                                                                    gradientColor: `o-cc${preset.id}-h${j}-gradient`,
+                                                                    saveGradientAverage: true,
+                                                                }"
+                                                                enabledTabs="['solid', 'custom', 'gradient']"/>
                                                         </BuilderRow>
                                                     </t>
                                                 </t>
