@@ -160,13 +160,26 @@ class LoyaltyCard(models.Model):
                     # provide author_id & email_from values to ensure the email gets sent
                     author = coupon._get_mail_author()
                     email_values.update(author_id=author.id, email_from=author.email_formatted)
+<<<<<<< b0215cfd8e9824d75b8a51322e5e9db27fe1bf45
                 mail_ids.append(mail_template.send_mail(
+||||||| 80d7b0de5d49f53f880a9d788a4b5d51b67ddd0e
+                mail_template.send_mail(
+=======
+                mail_id = mail_template.send_mail(
+>>>>>>> 62391da1b8027b10424e5d70800e289760687234
                     res_id=coupon.id,
-                    force_send=force_send,
                     email_layout_xmlid='mail.mail_notification_light',
                     email_values=email_values,
+<<<<<<< b0215cfd8e9824d75b8a51322e5e9db27fe1bf45
                 ))
         return mail_ids
+||||||| 80d7b0de5d49f53f880a9d788a4b5d51b67ddd0e
+                )
+=======
+                )
+                if force_send:
+                    self.env['mail.mail'].sudo().browse(mail_id).send_after_commit()
+>>>>>>> 62391da1b8027b10424e5d70800e289760687234
 
     def _send_points_reach_communication(self, points_changes):
         """
