@@ -3367,6 +3367,31 @@ test("meeting ready banner is hidden in chat but shown in channel", async () => 
     await waitFor(".o-mail-MeetingReadyBanner button:text('Add Others'):count(1)");
 });
 
+test("outdated voice activation setups release the microphone", async () => {
+    patch(AudioWorklet.prototype, { addModule: () => new Promise(() => {}) });
+    const micClones = [];
+    patch(MediaStreamTrack.prototype, {
+        clone() {
+            const track = super.clone();
+            micClones.push(track);
+            return track;
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await contains("[title='Start Call']:count(1)").click();
+    await waitUntil(() => micClones.length === 1);
+    getService("discuss.rtc").linkVoiceActivation();
+    await waitUntil(() => micClones.length === 2);
+    expect(micClones[0].readyState).toBe("ended");
+    expect(micClones[1].readyState).toBe("live");
+    await contains("[title='Disconnect']:count(1)").click();
+    await waitForNone(".o-discuss-Call");
+    expect(micClones[1].readyState).toBe("ended");
+});
+
 test("remote audio monitors are closed when replaced or when the remote leaves", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
