@@ -1550,6 +1550,27 @@ class TestBoM(TestMrpCommon):
         self.assertEqual(bom_from_mo_3.byproduct_ids.product_id, by_product)
         self.assertEqual(bom_from_mo_3.byproduct_ids.product_qty, 6)
 
+    def test_bom_generated_from_mo_partially_reserved(self):
+        """ The BoM generated from a MO must use the needed quantities, not the reserved ones. """
+        finished_product, component = self.env['product.product'].create([
+            {'name': 'Desk', 'is_storable': True},
+            {'name': 'Screw', 'is_storable': True},
+        ])
+        self.env['stock.quant']._update_available_quantity(component, self.stock_location, 4)
+        mo = self.env['mrp.production'].create({
+            'product_id': finished_product.id,
+            'product_qty': 1,
+            'move_raw_ids': [Command.create({'product_id': component.id, 'product_uom_qty': 10})],
+        })
+        mo.action_confirm()
+        mo.action_assign()
+        self.assertEqual(mo.move_raw_ids.quantity, 4)
+        action = mo.action_generate_bom()
+        bom = Form(self.env['mrp.bom'].with_context(action['context'])).save()
+        self.assertEqual(bom.bom_line_ids.product_qty, 10)
+        self.assertEqual(mo.move_raw_ids.product_uom_qty, 10)
+        self.assertEqual(mo.reservation_state, 'confirmed')
+
     def test_bom_generated_from_mo_with_different_uom(self):
         """ Creates a Manufacturing Order without BoM and using different UoM for its raw moves,
         then to generate a new BoM from this MO.
