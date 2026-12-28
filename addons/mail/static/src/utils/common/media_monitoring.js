@@ -17,10 +17,10 @@ const HUMAN_VOICE_FREQUENCY_RANGE = [80, 1000];
  * @param {function(boolean):void} [processorOptions.onThreshold] a function to be called when the threshold is passed
  * @param {function(number):void} [processorOptions.onTic] a function to be called at each tics
  * @param {number} [processorOptions.volumeThreshold] the normalized minimum value for audio detection
- * @returns {Object} returnValue
- * @returns {function} returnValue.disconnect callback to cleanly end the monitoring
+ * @param {AbortSignal} [processorOptions.signal] ends the monitoring, even while its setup is pending
+ * @returns {Promise<function>} callback to cleanly end the monitoring
  */
-export async function monitorAudio(track, processorOptions) {
+export async function monitorAudio(track, { signal, ...processorOptions } = {}) {
     // cloning the track so it is not affected by the enabled change of the original track.
     const monitoredTrack = track.clone();
     monitoredTrack.enabled = true;
@@ -33,15 +33,8 @@ export async function monitorAudio(track, processorOptions) {
     const source = audioContext.createMediaStreamSource(stream);
 
     let processor;
-    try {
-        processor = await _loadAudioWorkletProcessor(source, audioContext, processorOptions);
-    } catch {
-        // In case Worklets are not supported by the browser (eg: Safari)
-        processor = _loadScriptProcessor(source, audioContext, processorOptions);
-    }
-
-    return async () => {
-        processor.disconnect();
+    const disconnect = async () => {
+        processor?.disconnect();
         source.disconnect();
         monitoredTrack.stop();
         try {
@@ -53,6 +46,19 @@ export async function monitorAudio(track, processorOptions) {
             throw e;
         }
     };
+    signal?.addEventListener("abort", disconnect, { once: true });
+    try {
+        processor = await _loadAudioWorkletProcessor(source, audioContext, processorOptions);
+    } catch {
+        if (!signal?.aborted) {
+            // In case Worklets are not supported by the browser (eg: Safari)
+            processor = _loadScriptProcessor(source, audioContext, processorOptions);
+        }
+    }
+    if (signal?.aborted) {
+        processor?.disconnect();
+    }
+    return disconnect;
 }
 
 //------------------------------------------------------------------------------
