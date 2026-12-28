@@ -38,7 +38,7 @@ test("clicking a mention in the draft opens the partner's avatar card or the rol
     await setupRole();
     await start();
     await openFormView("res.partner", serverState.partnerId);
-    await contains("button:text('Log note')").click();
+    await contains("button:text('Log note'):enabled:count(1)").click();
     await insertTextInComposer(".o-mail-Composer", "@Zoe");
     await contains(".o-mail-Composer-suggestion strong:text('Zoe')").click();
     await insertTextInComposer(".o-mail-Composer", "@discuss");
@@ -85,7 +85,7 @@ test("closing the mention preview gives the focus back to the draft", async () =
     await setupRole();
     await start();
     await openFormView("res.partner", serverState.partnerId);
-    await contains("button:text('Log note')").click();
+    await contains("button:text('Log note'):enabled:count(1)").click();
     await insertTextInComposer(".o-mail-Composer", "@Zoe");
     await contains(".o-mail-Composer-suggestion strong:text('Zoe')").click();
     await contains(".o-mail-Composer-html a.o_mail_redirect:text('@Zoe')").click();
