@@ -7,7 +7,13 @@
     <cbc:IssueDate>2025-03-05</cbc:IssueDate>
     <cbc:DueDate>2025-03-05</cbc:DueDate>
     <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
-    <cbc:DocumentCurrencyCode>AED</cbc:DocumentCurrencyCode>
+    <cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode>
+    <cbc:TaxCurrencyCode>AED</cbc:TaxCurrencyCode>
+    <cac:AdditionalDocumentReference>
+        <cbc:ID>aedtotal-incl-vat</cbc:ID>
+        <cbc:DocumentTypeCode>aedtotal-incl-vat</cbc:DocumentTypeCode>
+        <cbc:DocumentDescription>3663.32</cbc:DocumentDescription>
+    </cac:AdditionalDocumentReference>
     <cac:AdditionalDocumentReference>
         <cbc:ID>INV_2025_00001.pdf</cbc:ID>
         <cbc:DocumentTypeCode>380</cbc:DocumentTypeCode>
@@ -98,11 +104,17 @@
         <cbc:PaymentMeansCode name="Instrument not defined">1</cbc:PaymentMeansCode>
         <cbc:PaymentID>INV/2025/00001</cbc:PaymentID>
     </cac:PaymentMeans>
+    <cac:TaxExchangeRate>
+        <cbc:SourceCurrencyCode>USD</cbc:SourceCurrencyCode>
+        <cbc:TargetCurrencyCode>AED</cbc:TargetCurrencyCode>
+        <cbc:CalculationRate>3.6725</cbc:CalculationRate>
+        <cbc:Date>2025-03-05</cbc:Date>
+    </cac:TaxExchangeRate>
     <cac:TaxTotal>
-        <cbc:TaxAmount currencyID="AED">47.50</cbc:TaxAmount>
+        <cbc:TaxAmount currencyID="USD">47.50</cbc:TaxAmount>
         <cac:TaxSubtotal>
-            <cbc:TaxableAmount currencyID="AED">950.00</cbc:TaxableAmount>
-            <cbc:TaxAmount currencyID="AED">47.50</cbc:TaxAmount>
+            <cbc:TaxableAmount currencyID="USD">950.00</cbc:TaxableAmount>
+            <cbc:TaxAmount currencyID="USD">47.50</cbc:TaxAmount>
             <cac:TaxCategory>
                 <cbc:ID>S</cbc:ID>
                 <cbc:Percent>5.0</cbc:Percent>
@@ -112,23 +124,26 @@
             </cac:TaxCategory>
         </cac:TaxSubtotal>
     </cac:TaxTotal>
+    <cac:TaxTotal>
+        <cbc:TaxAmount currencyID="AED">174.44</cbc:TaxAmount>
+    </cac:TaxTotal>
     <cac:LegalMonetaryTotal>
-        <cbc:LineExtensionAmount currencyID="AED">950.00</cbc:LineExtensionAmount>
-        <cbc:TaxExclusiveAmount currencyID="AED">950.00</cbc:TaxExclusiveAmount>
-        <cbc:TaxInclusiveAmount currencyID="AED">997.50</cbc:TaxInclusiveAmount>
-        <cbc:PayableAmount currencyID="AED">997.50</cbc:PayableAmount>
+        <cbc:LineExtensionAmount currencyID="USD">950.00</cbc:LineExtensionAmount>
+        <cbc:TaxExclusiveAmount currencyID="USD">950.00</cbc:TaxExclusiveAmount>
+        <cbc:TaxInclusiveAmount currencyID="USD">997.50</cbc:TaxInclusiveAmount>
+        <cbc:PayableAmount currencyID="USD">997.50</cbc:PayableAmount>
     </cac:LegalMonetaryTotal>
     <cac:InvoiceLine>
         <cbc:ID>___ignore___</cbc:ID>
         <cbc:InvoicedQuantity unitCode="C62">10.0</cbc:InvoicedQuantity>
-        <cbc:LineExtensionAmount currencyID="AED">900.00</cbc:LineExtensionAmount>
+        <cbc:LineExtensionAmount currencyID="USD">900.00</cbc:LineExtensionAmount>
         <cac:AllowanceCharge>
             <cbc:ChargeIndicator>false</cbc:ChargeIndicator>
             <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>
             <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>
             <cbc:MultiplierFactorNumeric>10.0</cbc:MultiplierFactorNumeric>
-            <cbc:Amount currencyID="AED">100.00</cbc:Amount>
-            <cbc:BaseAmount currencyID="AED">1000.00</cbc:BaseAmount>
+            <cbc:Amount currencyID="USD">100.00</cbc:Amount>
+            <cbc:BaseAmount currencyID="USD">1000.00</cbc:BaseAmount>
         </cac:AllowanceCharge>
         <cac:Item>
             <cbc:Description>product_a</cbc:Description>
@@ -148,25 +163,25 @@
             </cac:ClassifiedTaxCategory>
         </cac:Item>
         <cac:Price>
-            <cbc:PriceAmount currencyID="AED">100.0</cbc:PriceAmount>
+            <cbc:PriceAmount currencyID="USD">100.0</cbc:PriceAmount>
             <cbc:BaseQuantity unitCode="C62">1</cbc:BaseQuantity>
             <cac:AllowanceCharge>
                 <cbc:ChargeIndicator>false</cbc:ChargeIndicator>
-                <cbc:Amount currencyID="AED">0.00</cbc:Amount>
-                <cbc:BaseAmount currencyID="AED">100.0</cbc:BaseAmount>
+                <cbc:Amount currencyID="USD">0.00</cbc:Amount>
+                <cbc:BaseAmount currencyID="USD">100.0</cbc:BaseAmount>
             </cac:AllowanceCharge>
         </cac:Price>
         <cac:ItemPriceExtension>
-            <cbc:Amount currencyID="AED">945.00</cbc:Amount>
+            <cbc:Amount currencyID="AED">3470.51</cbc:Amount>
             <cac:TaxTotal>
-                <cbc:TaxAmount currencyID="AED">45.00</cbc:TaxAmount>
+                <cbc:TaxAmount currencyID="AED">165.26</cbc:TaxAmount>
             </cac:TaxTotal>
         </cac:ItemPriceExtension>
     </cac:InvoiceLine>
     <cac:InvoiceLine>
         <cbc:ID>___ignore___</cbc:ID>
         <cbc:InvoicedQuantity unitCode="C62">1.0</cbc:InvoicedQuantity>
-        <cbc:LineExtensionAmount currencyID="AED">50.00</cbc:LineExtensionAmount>
+        <cbc:LineExtensionAmount currencyID="USD">50.00</cbc:LineExtensionAmount>
         <cac:Item>
             <cbc:Description>product_a</cbc:Description>
             <cbc:Name>product_a</cbc:Name>
@@ -185,18 +200,18 @@
             </cac:ClassifiedTaxCategory>
         </cac:Item>
         <cac:Price>
-            <cbc:PriceAmount currencyID="AED">50.0</cbc:PriceAmount>
+            <cbc:PriceAmount currencyID="USD">50.0</cbc:PriceAmount>
             <cbc:BaseQuantity unitCode="C62">1</cbc:BaseQuantity>
             <cac:AllowanceCharge>
                 <cbc:ChargeIndicator>false</cbc:ChargeIndicator>
-                <cbc:Amount currencyID="AED">0.00</cbc:Amount>
-                <cbc:BaseAmount currencyID="AED">50.0</cbc:BaseAmount>
+                <cbc:Amount currencyID="USD">0.00</cbc:Amount>
+                <cbc:BaseAmount currencyID="USD">50.0</cbc:BaseAmount>
             </cac:AllowanceCharge>
         </cac:Price>
         <cac:ItemPriceExtension>
-            <cbc:Amount currencyID="AED">52.50</cbc:Amount>
+            <cbc:Amount currencyID="AED">192.81</cbc:Amount>
             <cac:TaxTotal>
-                <cbc:TaxAmount currencyID="AED">2.50</cbc:TaxAmount>
+                <cbc:TaxAmount currencyID="AED">9.18</cbc:TaxAmount>
             </cac:TaxTotal>
         </cac:ItemPriceExtension>
     </cac:InvoiceLine>

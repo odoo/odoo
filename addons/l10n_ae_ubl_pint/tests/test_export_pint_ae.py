@@ -89,6 +89,16 @@ class TestExportPintAe(TestUblCiiCommon):
     def subfolders(cls):
         return 'pint_ae', 'invoice', 'ae'
 
+    def _set_company_in_usd(self):
+        company = self.company_data['company']
+        company.currency_id = self.env.ref('base.USD')
+        self.env['res.currency.rate'].create({
+            'name': '2025-01-01',
+            'rate': 3.6725,
+            'currency_id': self.env.ref('base.AED').id,
+            'company_id': company.id,
+        })
+
     def test_export_commercial_credit_note(self):
         """ The commercial invoice reversed: category 'O', with a reason and a BillingReference (ibr-055-ae). """
         invoice = self._create_invoice(
@@ -268,11 +278,13 @@ class TestExportPintAe(TestUblCiiCommon):
 
     def test_export_service_line(self):
         """ ibr-185-ae: a Services item carries its service accounting code (BTAE-17). """
+        self._set_company_in_usd()
         invoice = self._create_invoice(
             move_type='out_invoice',
             partner_id=self.partner_ae,
-            invoice_line_ids=[self._prepare_invoice_line(product_id=self.product_service, tax_ids=self.tax_sale_a)],
+            invoice_line_ids=[self._prepare_invoice_line(product_id=self.product_service, price_unit=100.0, tax_ids=self.tax_sale_a)],
             name='INV/2025/00001',
+            currency_id=self.env.ref('base.AED').id,
             post=True,
         )
         self._generate_invoice_ubl_file(invoice)
@@ -492,6 +504,7 @@ class TestExportPintAe(TestUblCiiCommon):
 
     def test_export_line_discount(self):
         """ A discount on a line is its allowance: the line net amount and the totals are the invoice's (ibr-147-ae). """
+        self._set_company_in_usd()
         invoice = self._create_invoice(
             move_type='out_invoice',
             partner_id=self.partner_ae,

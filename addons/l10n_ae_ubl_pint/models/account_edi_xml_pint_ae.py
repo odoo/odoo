@@ -447,8 +447,7 @@ class AccountEdiXmlPintAe(models.AbstractModel):
     def _ubl_add_tax_currency_code_node(self, vals):
         """ BTAE-04 exchange rate, and the AED total with VAT next to base's AED TaxTotal.
 
-        The rate is the inverse of invoice_currency_rate (company -> document), rounded to the
-        6 decimal places ibr-002-ae allows (1 / (1 / 3.67) is 3.6699999999999995).
+        The tax currency is always AED, whatever the company's currency (ibr-140-ae).
         https://docs.peppol.eu/poac/ae/pint-ae/trn-invoice/semantic-model/btae-04/
         https://docs.peppol.eu/poac/ae/pint-ae/trn-invoice/rule/ibr-002-ae/
         """
@@ -456,21 +455,40 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         super()._ubl_add_tax_currency_code_node(vals)
         invoice = vals['invoice']
         document_currency = vals['currency']
-        tax_currency = vals['company'].currency_id
+        tax_currency = self.env.ref('base.AED')
+        vals['document_node']['cbc:TaxCurrencyCode']['_text'] = tax_currency.name if document_currency != tax_currency else None
         if document_currency != tax_currency:
             vals['document_node']['cac:TaxExchangeRate'] = {
                 'cbc:SourceCurrencyCode': {'_text': document_currency.name},
                 'cbc:TargetCurrencyCode': {'_text': tax_currency.name},
-                'cbc:CalculationRate': {'_text': invoice.invoice_currency_rate and round(1 / invoice.invoice_currency_rate, 6)},
+                'cbc:CalculationRate': {'_text': invoice._l10n_ae_get_aed_rate()},
                 'cbc:Date': {'_text': invoice.invoice_date},
             }
-            # The total as booked in AED: the same rate as the journal items, no conversion of its own.
-            total_company_ccy = abs(invoice.amount_total_signed)
+            total_aed = invoice._l10n_ae_get_aed_amount(abs(invoice.amount_total), abs(invoice.amount_total_signed))
             vals['document_node']['cac:AdditionalDocumentReference'] = [{
                 'cbc:ID': {'_text': 'aedtotal-incl-vat'},
                 'cbc:DocumentTypeCode': {'_text': 'aedtotal-incl-vat'},
-                'cbc:DocumentDescription': {'_text': f'{total_company_ccy:.2f}'},
+                'cbc:DocumentDescription': {'_text': f'{total_aed:.2f}'},
             }]
+
+    def _ubl_add_tax_totals_nodes(self, vals):
+        """ IBT-111: the second TaxTotal is in AED, not in the currency of a company in another one. """
+        # EXTENDS account.edi.ubl_pint
+        super()._ubl_add_tax_totals_nodes(vals)
+        aed = self.env.ref('base.AED')
+        company_currency = vals['company'].currency_id
+        if company_currency == aed:
+            return
+        document_currency = vals['currency']
+        nodes = [node for node in vals['document_node']['cac:TaxTotal'] if node['_currency'] == document_currency]
+        if document_currency != aed:
+            tax_amount = sum(node['cbc:TaxAmount']['_text'] for node in nodes)
+            nodes.append(self._ubl_get_tax_total_node(vals, {
+                'currency': aed,
+                'amount': aed.round(tax_amount * vals['invoice']._l10n_ae_get_aed_rate()),
+                'subtotals': {},
+            }))
+        vals['document_node']['cac:TaxTotal'] = nodes
 
     def _ubl_add_party_legal_entity_nodes(self, vals):
         """ https://docs.peppol.eu/poac/ae/pint-ae/trn-invoice/syntax/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/cbc-CompanyID/ """
@@ -663,13 +681,17 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         https://docs.peppol.eu/poac/ae/pint-ae/bis/#_vat_line_amount_btae_08_and_amount_payable_btae_10
         """
         base_line = vals['base_line']
-        currency = vals['company'].currency_id
+        currency = self.env.ref('base.AED')
         tax_details = base_line['tax_details']
-        tax_amount = sum(tax_data['tax_amount'] for tax_data in tax_details['taxes_data'])
+        tax_amount = vals['invoice']._l10n_ae_get_aed_amount(
+            sum(tax_data['tax_amount_currency'] for tax_data in tax_details['taxes_data']),
+            sum(tax_data['tax_amount'] for tax_data in tax_details['taxes_data']),
+        )
+        total_excluded = vals['invoice']._l10n_ae_get_aed_amount(tax_details['total_excluded_currency'], tax_details['total_excluded'])
         line_node['cac:ItemPriceExtension'] = {
             'cbc:Amount': {
                 '_text': FloatFmt(
-                    tax_details['total_excluded'] + tax_amount,
+                    total_excluded + tax_amount,
                     min_dp=currency.decimal_places,
                 ),
                 'currencyID': currency.name,

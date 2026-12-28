@@ -49,6 +49,34 @@ class AccountMove(models.Model):
             self.l10n_ae_uuid = str(uuid.uuid4())
         return self.l10n_ae_uuid
 
+    def _l10n_ae_get_aed_rate(self):
+        """ The exchange rate of the document's currency to AED (BTAE-04), with the 6 decimals ibr-002-ae allows. """
+        self.ensure_one()
+        aed = self.env.ref('base.AED')
+        if self.currency_id == aed:
+            return 1.0
+        if not self.invoice_currency_rate:
+            return 0.0
+        company_to_aed_rate = self.env['res.currency']._get_conversion_rate(
+            from_currency=self.company_currency_id,
+            to_currency=aed,
+            company=self.company_id,
+            date=self._get_invoice_currency_rate_date(),
+        )
+        return round(company_to_aed_rate / self.invoice_currency_rate, 6)
+
+    def _l10n_ae_get_aed_amount(self, amount_currency, balance):
+        """ An amount of the document in AED: as booked when the company is in AED, else converted.
+
+        :param amount_currency: the amount in the document's currency.
+        :param balance: the same amount in the company's currency.
+        """
+        self.ensure_one()
+        aed = self.env.ref('base.AED')
+        if self.company_currency_id == aed:
+            return balance
+        return aed.round(amount_currency * self._l10n_ae_get_aed_rate())
+
     def _l10n_ae_is_sent_by_peppol(self):
         """ A simplified invoice or credit note of a UAE company isn't sent by Peppol. """
         self.ensure_one()
