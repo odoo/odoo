@@ -1,3 +1,3 @@
 from . import authentication
-from . import portal
+from . import address
 from . import webhooks

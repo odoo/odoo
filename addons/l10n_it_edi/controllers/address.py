@@ -4,10 +4,10 @@ from odoo import _
 from odoo.exceptions import UserError
 from odoo.http import request
 
-from odoo.addons.account.controllers.portal import PortalAccount
+from odoo.addons.account.controllers import address
 
 
-class L10nITPortalAccount(PortalAccount):
+class AccountAddress(address.AccountAddress):
 
     def _validate_address_values(self, address_values, *args, **kwargs):
         invalid_fields, missing_fields, error_messages = super()._validate_address_values(

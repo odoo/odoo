@@ -2,10 +2,10 @@
 
 from odoo.http import request
 
-from odoo.addons.portal.controllers.portal import CustomerPortal
+from odoo.addons.portal.controllers import address
 
 
-class CustomerPortalProfile(CustomerPortal):
+class Address(address.Address):
 
     def _validate_address_values(self, address_values, partner_sudo, *args, **kwargs):
         """Overide to hide email validated button if changed on current partner."""

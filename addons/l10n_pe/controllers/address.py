@@ -2,10 +2,10 @@
 
 from odoo.http import request, route
 
-from odoo.addons.account.controllers.portal import PortalAccount
+from odoo.addons.account.controllers import address
 
 
-class L10nPEPortalAccount(PortalAccount):
+class AccountAddress(address.AccountAddress):
 
     def _prepare_address_form_values(self, partner_sudo, *args, **kwargs):
         rendering_values = super()._prepare_address_form_values(partner_sudo, *args, **kwargs)

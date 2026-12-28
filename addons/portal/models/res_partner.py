@@ -66,6 +66,45 @@ class ResPartner(models.Model):
             '|', ('type', 'in', ['delivery', 'other']), ('id', '=', self.id),
         ])
 
+    def _prepare_address_data(self, **kwargs):
+        """Provide the data of the customer addresses.
+
+        Gives the addresses the customer can use, including:
+            * his own addresses
+            * the addresses belonging to his commercial partner, if complete because
+              he cannot edit those addresses.
+
+        :param dict kwargs: Forwarded to underlying methods and available for potential overrides.
+        :return: A dictionary holding the customer billing and delivery addresses.
+        :rtype: dict
+        """
+        self.ensure_one()
+        partner = self.with_context(show_address=1)
+        commercial_partner = partner.commercial_partner_id
+        billing_partners = partner.search([
+            ('id', 'child_of', commercial_partner.ids),
+            '|',
+            ('type', 'in', ['invoice', 'other']),
+            ('id', '=', commercial_partner.id),
+        ], order='id desc') | partner
+        delivery_partners = partner.search(
+            commercial_partner._get_delivery_address_domain(),
+            order='id desc',
+        ) | partner
+
+        if partner != commercial_partner:  # Child of the commercial partner.
+            # Don't display the commercial partner's addresses if they are not complete, as its
+            # children can't edit them.
+            if not commercial_partner._check_billing_address(**kwargs):
+                billing_partners -= commercial_partner
+            if not commercial_partner._check_delivery_address(**kwargs):
+                delivery_partners -= commercial_partner
+
+        return {
+            'billing_addresses': billing_partners,
+            'delivery_addresses': delivery_partners,
+        }
+
     def _check_billing_address(self, **kwargs):
         """Check that all mandatory billing fields are filled for the given partner.
 

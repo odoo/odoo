@@ -6,6 +6,7 @@ from odoo.tests.common import HttpCase, tagged
 from odoo.exceptions import UserError
 
 CALL_API_METHOD = 'odoo.addons.l10n_tw_edi_ecpay_website_sale.controllers.main.call_ecpay_api'
+ADDRESS_CALL_API_METHOD = 'odoo.addons.l10n_tw_edi_ecpay_website_sale.controllers.address.call_ecpay_api'
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
@@ -32,7 +33,7 @@ class TestUi(HttpCase):
         website.company_id.country_id.enforce_cities = False
 
     def test_validate_customer_info_error(self):
-        with patch(CALL_API_METHOD, new=self._test_validation_mock):
+        with patch(ADDRESS_CALL_API_METHOD, new=self._test_validation_mock):
             self.start_tour("/shop", "test_validate_customer_info_error")
 
     def test_checkout_b2c_carrier(self):
@@ -55,7 +56,7 @@ class TestUi(HttpCase):
         }])
 
     def test_checkout_b2b(self):
-        with patch(CALL_API_METHOD, new=self._test_checkout_b2b_mock):
+        with patch(ADDRESS_CALL_API_METHOD, new=self._test_checkout_b2b_mock):
             self.start_tour("/shop", "test_checkout_b2b")
         # Check the invoice info is updated on the sale order
         sale_order = self.env['sale.order'].search([], limit=1, order="create_date desc")

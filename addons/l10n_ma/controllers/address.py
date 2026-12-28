@@ -1,7 +1,7 @@
-from odoo.addons.account.controllers.portal import PortalAccount
+from odoo.addons.account.controllers import address
 
 
-class L10nMAPortalAccount(PortalAccount):
+class AccountAddress(address.AccountAddress):
 
     def _is_morocco_fiscal_country(self):
         return self.env.company.account_fiscal_country_id.code == "MA"

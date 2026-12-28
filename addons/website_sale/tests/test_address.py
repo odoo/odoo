@@ -8,6 +8,7 @@ from werkzeug.exceptions import Forbidden
 from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
 
+from odoo.addons.website_sale.controllers.address import WebsiteSaleAddress
 from odoo.addons.website_sale.controllers.main import WebsiteSale
 from odoo.addons.website_sale.models.website import CART_SESSION_CACHE_KEY
 from odoo.addons.website_sale.tests.common import MockRequest, WebsiteSaleCommon
@@ -34,6 +35,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
     def setUp(self):
         super().setUp()
         self.WebsiteSaleController = WebsiteSale()
+        self.AddressController = WebsiteSaleAddress()
         self.default_address_values = {
             "name": "a res.partner address",
             "email": "email@email.email",
@@ -61,7 +63,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
         with self.mock_request(sale_order_id=so.id) as req:
             req.httprequest.method = "POST"
-            self.WebsiteSaleController.shop_address_submit(**self.default_address_values)
+            self.AddressController.shop_address_submit(**self.default_address_values)
             self.assertFalse(
                 self._get_last_address(p).website_id,
                 "New shipping address should not have a website set on it"
@@ -70,7 +72,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
             self.website.specific_user_account = True
 
-            self.WebsiteSaleController.shop_address_submit(**self.default_address_values)
+            self.AddressController.shop_address_submit(**self.default_address_values)
             self.assertEqual(
                 self._get_last_address(p).website_id,
                 self.website,
@@ -117,7 +119,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             req.httprequest.method = "POST"
 
             # 1. Logged in user, new shipping
-            self.WebsiteSaleController.shop_address_submit(**self.default_address_values)
+            self.AddressController.shop_address_submit(**self.default_address_values)
             new_shipping = self._get_last_address(self.demo_partner)
             self.assertTrue(
                 new_shipping.company_id != self.env.user.company_id,
@@ -130,7 +132,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
             # 2. Logged in user/internal user, should not edit name or email address of billing
             self.default_address_values["partner_id"] = self.demo_partner.id
-            self.WebsiteSaleController.shop_address_submit(**self.default_billing_address_values)
+            self.AddressController.shop_address_submit(**self.default_billing_address_values)
             self.assertEqual(
                 self.demo_partner.company_id,
                 self.company_b,
@@ -157,7 +159,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
             # 1. Public user, new billing
             self.default_address_values["partner_id"] = -1
-            self.WebsiteSaleController.shop_address_submit(**self.default_address_values)
+            self.AddressController.shop_address_submit(**self.default_address_values)
             new_partner = so.partner_id
             self.assertNotEqual(
                 new_partner,
@@ -172,7 +174,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
             # 2. Public user, edit billing
             self.default_address_values["partner_id"] = new_partner.id
-            self.WebsiteSaleController.shop_address_submit(**self.default_billing_address_values)
+            self.AddressController.shop_address_submit(**self.default_billing_address_values)
             self.assertEqual(
                 new_partner.company_id,
                 self.website.company_id,
@@ -186,7 +188,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
         with self.mock_request(sale_order_id=so.id) as req:
             req.httprequest.method = "POST"
-            self.WebsiteSaleController.shop_address_submit(**self.default_address_values)
+            self.AddressController.shop_address_submit(**self.default_address_values)
 
         self.assertEqual(so.partner_id.user_id, self.user_internal)
         self.assertFalse(self.env["mail.message"].search([
@@ -214,7 +216,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
         ):
             # Change a shipping address of the order in the checkout.
             shipping_partner2 = shipping_partner.copy()
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=shipping_partner2.id, address_type="delivery"
             )
             self.assertGreaterEqual(
@@ -316,7 +318,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             req.httprequest.method = "POST"
 
             # 1. Portal user, new shipping, same with the log in user
-            self.WebsiteSaleController.shop_address_submit(**self.default_address_values)
+            self.AddressController.shop_address_submit(**self.default_address_values)
             new_shipping = self._get_last_address(self.portal_partner)
             self.assertTrue(
                 new_shipping.company_id != self.env.user.company_id,
@@ -329,7 +331,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
             # 2. Portal user, edit billing
             self.default_address_values["partner_id"] = self.portal_partner.id
-            self.WebsiteSaleController.shop_address_submit(**self.default_billing_address_values)
+            self.AddressController.shop_address_submit(**self.default_billing_address_values)
             # Name cannot be changed if there are issued invoices
             self.assertNotEqual(
                 self.portal_partner.name,
@@ -473,14 +475,14 @@ class TestCheckoutAddress(WebsiteSaleCommon):
         with self.mock_request(sale_order_id=so.id) as req:
             req.httprequest.method = "POST"
 
-            self.WebsiteSaleController.shop_address_submit(**be_address_POST)
+            self.AddressController.shop_address_submit(**be_address_POST)
             self.assertEqual(so.fiscal_position_id, fpos_be)
             self.assertEqual(
                 [so.amount_untaxed, so.amount_tax, so.amount_total],
                 [90.91, 18.18, 109.09],  # (100 : (1 + 10%)) * (1 + 20%) = 109.09
             )
 
-            self.WebsiteSaleController.shop_address_submit(**nl_address_POST)
+            self.AddressController.shop_address_submit(**nl_address_POST)
             self.assertEqual(so.fiscal_position_id, fpos_nl)
             self.assertEqual(
                 [so.amount_untaxed, so.amount_tax, so.amount_total],
@@ -500,13 +502,13 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             self.assertEqual(self.demo_partner, so.partner_shipping_id)
 
             # 1. Logged-in user, new shipping
-            self.WebsiteSaleController.shop_address_submit(**self.default_address_values)
+            self.AddressController.shop_address_submit(**self.default_address_values)
             new_shipping = self._get_last_address(self.demo_partner)
             msg = "New shipping address should have its type set as 'delivery'"
             self.assertTrue(new_shipping.type == "delivery", msg)
 
             # 2. Logged-in user, new billing
-            self.WebsiteSaleController.shop_address_submit(**self.default_billing_address_values)
+            self.AddressController.shop_address_submit(**self.default_billing_address_values)
             new_billing = self._get_last_address(self.demo_partner)
             msg = "New billing should have its type set as 'invoice'"
             self.assertTrue(new_billing.type == "invoice", msg)
@@ -520,7 +522,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             use_delivery_as_billing = self.default_address_values | {
                 "use_delivery_as_billing": "true"
             }
-            self.WebsiteSaleController.shop_address_submit(**use_delivery_as_billing)
+            self.AddressController.shop_address_submit(**use_delivery_as_billing)
             new_delivery_use_same = self._get_last_address(self.demo_partner)
             msg = "New delivery use same should have its type set as 'other'"
             self.assertTrue(new_delivery_use_same.type == "other", msg)
@@ -532,11 +534,11 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
             # 6. forbid address page opening with wrong partners:
             with self.assertRaises(Forbidden):
-                self.WebsiteSaleController.shop_address_submit(
+                self.AddressController.shop_address_submit(
                     partner_id=self.env.user.partner_id.id, address_type="billing"
                 )
             with self.assertRaises(Forbidden):
-                self.WebsiteSaleController.shop_address_submit(
+                self.AddressController.shop_address_submit(
                     partner_id=self.env.user.partner_id.id, address_type="delivery"
                 )
 
@@ -615,31 +617,31 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             # Invalid addresses unaccessible to current customer
             with self.assertRaises(Forbidden):
                 # cannot use contact type addresses
-                self.WebsiteSaleController.shop_update_address(partner_id=colleague.id)
+                self.AddressController.shop_update_address(partner_id=colleague.id)
             with self.assertRaises(Forbidden):
                 # unrelated partner
-                self.WebsiteSaleController.shop_update_address(
+                self.AddressController.shop_update_address(
                     partner_id=self.env.user.partner_id.id
                 )
 
             # Good addresses
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=colleague_shipping.id, address_type="delivery"
             )
             self.assertEqual(so.partner_shipping_id, colleague_shipping)
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=shipping.id, address_type="delivery"
             )
             self.assertEqual(so.partner_shipping_id, shipping)
 
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=invoicing.id, address_type="billing"
             )
             self.assertEqual(so.partner_shipping_id, shipping)
             self.assertEqual(so.partner_invoice_id, invoicing)
 
             # Using invalid addresses --> change and the customer is forced to update the address
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=bad_invoicing.id, address_type="billing"
             )
             self.assertEqual(so.partner_invoice_id, bad_invoicing)
@@ -650,11 +652,11 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             )
 
             # reset to valid one
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=invoicing.id, address_type="billing"
             )
 
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=bad_shipping.id, address_type="delivery"
             )
             self.assertEqual(so.partner_shipping_id, bad_shipping)
@@ -665,16 +667,16 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             )
 
             # reset to valid one
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=shipping.id, address_type="delivery"
             )
 
             # Using commercial partner address
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=partner_company.id, address_type="billing"
             )
             self.assertEqual(so.partner_invoice_id, partner_company)
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=partner_company.id, address_type="delivery"
             )
             self.assertEqual(so.partner_shipping_id, partner_company)
@@ -731,7 +733,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             req.httprequest.method = "POST"
 
             self.default_address_values["partner_id"] = self.portal_partner.id
-            self.WebsiteSaleController.shop_address_submit(**self.default_billing_address_values)
+            self.AddressController.shop_address_submit(**self.default_billing_address_values)
             self.assertTrue(
                 so.payment_term_id, "A payment term should still be set on the sale order"
             )
@@ -805,7 +807,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
         ])
 
         with self.mock_request(user=user, sale_order_id=so.id):
-            self.WebsiteSaleController.shop_update_address(
+            self.AddressController.shop_update_address(
                 partner_id=user_address.id, address_type="delivery", use_delivery_as_billing=True
             )
             self.assertEqual(so.partner_shipping_id, user_address)
@@ -837,7 +839,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
                 "address_type": "delivery",
                 "use_delivery_as_billing": "true",
             }
-            res = self.WebsiteSaleController.shop_address_submit(**values).data
+            res = self.AddressController.shop_address_submit(**values).data
             self.assertIsNotNone(
                 json.loads(res).get("redirectUrl"), "We should get a 'redirectUrl' in the response"
             )
@@ -884,7 +886,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
         with MockRequest(website.env, website=website, sale_order_id=so.id) as req:
             rendering_values = {}
             req.render = lambda template, values: rendering_values.update(values) or ""
-            self.WebsiteSaleController.shop_address()
+            self.AddressController.shop_address()
         self.assertEqual(rendering_values["partner_id"], self.partner.id)
         self.assertEqual(rendering_values["address_type"], "billing")
 

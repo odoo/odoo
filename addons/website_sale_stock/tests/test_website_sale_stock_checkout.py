@@ -43,5 +43,5 @@ class TestWebsiteSaleStockCheckout(WebsiteSaleStockCommon, HttpCase):
             "pickup_delivery_method_id": self.carrier.id,
         })
         with self.mock_request():
-            address_data = CheckoutController()._prepare_address_data(self.partner)
+            address_data = self.partner._prepare_address_data()
         self.assertNotIn(pickup_address, address_data["delivery_addresses"])

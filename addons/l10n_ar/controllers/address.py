@@ -2,10 +2,10 @@
 
 from odoo.http import request
 
-from odoo.addons.portal.controllers.portal import CustomerPortal
+from odoo.addons.account.controllers import address
 
 
-class L10nARPortalAccount(CustomerPortal):
+class AccountAddress(address.AccountAddress):
 
     def _is_argentinean_company(self):
         return request.env.company.account_fiscal_country_id.code == 'AR'

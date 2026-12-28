@@ -8,14 +8,14 @@ from odoo.fields import Domain
 from odoo.http import request
 from odoo.http.session import touch
 from odoo.tools import format_amount, file_open
-from odoo.addons.account.controllers.portal import PortalAccount
+from odoo.addons.account.controllers.address import AccountAddress
 from odoo.exceptions import UserError
 from datetime import timedelta, datetime
 
 _logger = logging.getLogger(__name__)
 
 
-class PosController(PortalAccount):
+class PosController(AccountAddress):
 
     @http.route('/pos/service-worker.js', type='http', auth='user')
     def pos_web_service_worker(self):

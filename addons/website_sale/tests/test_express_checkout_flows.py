@@ -5,9 +5,9 @@ from unittest.mock import Mock, patch
 from odoo.tests import HttpCase, tagged
 from odoo.tools import urls
 
+from odoo.addons.website_sale.controllers.address import WebsiteSaleAddress
 from odoo.addons.website_sale.controllers.cart import Cart
 from odoo.addons.website_sale.controllers.delivery import Delivery as WebsiteSaleDeliveryController
-from odoo.addons.website_sale.controllers.main import WebsiteSale
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 
 
@@ -129,7 +129,7 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
         self.authenticate(None, None, session_extra={"sale_order_id": self.sale_order.id})
 
         self.make_jsonrpc_request(
-            urls.urljoin(self.base_url(), WebsiteSale._express_checkout_route),
+            urls.urljoin(self.base_url(), WebsiteSaleAddress._express_checkout_route),
             params={"billing_address": dict(self.express_checkout_billing_values)},
         )
 
@@ -143,7 +143,7 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
         self.authenticate(None, None, session_extra={"sale_order_id": self.sale_order.id})
 
         self.make_jsonrpc_request(
-            urls.urljoin(self.base_url(), WebsiteSale._express_checkout_route),
+            urls.urljoin(self.base_url(), WebsiteSaleAddress._express_checkout_route),
             params={"billing_address": dict(self.express_checkout_billing_values)},
         )
 
@@ -173,7 +173,7 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
         )
 
         self.make_jsonrpc_request(
-            urls.urljoin(self.base_url(), WebsiteSale._express_checkout_route),
+            urls.urljoin(self.base_url(), WebsiteSaleAddress._express_checkout_route),
             params={
                 "billing_address": {
                     "name": self.user_demo.partner_id.name,
@@ -227,7 +227,7 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
         )
 
         self.make_jsonrpc_request(
-            urls.urljoin(self.base_url(), WebsiteSale._express_checkout_route),
+            urls.urljoin(self.base_url(), WebsiteSaleAddress._express_checkout_route),
             params={"billing_address": dict(self.express_checkout_billing_values)},
         )
 
@@ -247,7 +247,7 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
         )
 
         self.make_jsonrpc_request(
-            urls.urljoin(self.base_url(), WebsiteSale._express_checkout_route),
+            urls.urljoin(self.base_url(), WebsiteSaleAddress._express_checkout_route),
             params={"billing_address": dict(self.express_checkout_billing_values)},
         )
 

@@ -2,12 +2,12 @@ import re
 
 from odoo.http import request
 
-from odoo.addons.account.controllers.portal import PortalAccount
+from odoo.addons.account.controllers import address
 
 L10N_SA_COMPANY_SCHEMES = {'CRN', 'MOM', 'MLS', '700', 'SAG', 'OTH'}
 
 
-class L10nSAPortalAccount(PortalAccount):
+class AccountAddress(address.AccountAddress):
 
     def _is_sa_company(self):
         return request.env.company.account_fiscal_country_id.code == 'SA'

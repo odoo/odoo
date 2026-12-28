@@ -2,10 +2,10 @@
 
 from odoo import _
 
-from odoo.addons.account.controllers.portal import PortalAccount as CustomerPortal
+from odoo.addons.account.controllers import address
 
 
-class PortalAccount(CustomerPortal):
+class AccountAddress(address.AccountAddress):
 
     def _prepare_my_account_rendering_values(self, *args, **kwargs):
         rendering_values = super()._prepare_my_account_rendering_values(*args, **kwargs)
