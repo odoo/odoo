@@ -579,6 +579,13 @@
     <template id="website_sale.products_categories_top" active="True" name="Categories in top-nav"/>
     <template id="website_sale.products_attributes_top" active="False" name="Attributes in top-nav"/>
 
+    <template id="website_sale.products_no_theme_animation" inherit_id="website_sale.products"
+        name="Shop: No Theme Animation" active="False">
+        <xpath expr="//div[@id='wrap']" position="attributes">
+            <attribute name="class" add="o_animate_none" separator=" "/>
+        </xpath>
+    </template>
+
     <template id="website_sale.products_shop_title" active="True" name="Show Shop Title"/>
     <template id="website_sale.products_shop_title_align" active="False" name="Align Shop Title"/>
 

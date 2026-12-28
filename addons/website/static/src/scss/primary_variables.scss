@@ -45,6 +45,10 @@ $o-user-theme-color-palette: () !default;
 
 $o-theme-figcaption-opacity: 0.6;
 
+// Selectors of the elements that follow the theme animation outside of blocks,
+// e.g. in the pages of other modules.
+$o-theme-animation-targets: () !default;
+
 @function o-make-dark-palette($primary, $secondary: null) {
     $palette: o-make-palette($primary, $secondary);
     $dark-background: map-get($palette, 'o-color-5');

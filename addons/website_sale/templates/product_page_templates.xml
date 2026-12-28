@@ -887,6 +887,14 @@
         </div>
     </template>
 
+    <!-- Product options: Theme Animation -->
+    <template id="website_sale.product_no_theme_animation" inherit_id="website_sale.product"
+        name="Product: No Theme Animation" active="False">
+        <xpath expr="//div[@id='wrap']" position="attributes">
+            <attribute name="class" add="o_animate_none" separator=" "/>
+        </xpath>
+    </template>
+
     <!-- Product options: Zoom -->
     <template
         id="website_sale.product_picture_magnify_click"

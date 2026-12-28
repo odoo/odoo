@@ -1,5 +1,6 @@
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { useDomState } from "@html_builder/core/utils";
+import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 import { registry } from "@web/core/registry";
 
 export const PRODUCT_PAGE_OPTION_SELECTOR = "main:has(.o_wsale_product_page)";
@@ -36,6 +37,10 @@ export class ProductPageOption extends BaseOptionComponent {
                 isGrid,
                 hasCarousel,
                 hasGrid,
+                hasThemeAnimation: !!getCSSVariableValue(
+                    "wanim-theme-target",
+                    getHtmlStyle(el.ownerDocument)
+                ),
             };
         });
     }

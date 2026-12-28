@@ -3047,9 +3047,11 @@ ul.o_checklist > li.o_checked::after {
 /* The theme animation is applied through selectors only, so that it also works
    on the blocks that are already in the pages:
    - $-theme-target-selector: the outermost columns, containers without columns,
-     images and animable elements of a block, except inside the components which
-     already control how their content appears. In a carousel, only the first
-     slide is animated.
+     images and animable elements of a block, and the elements that other modules
+     add to $o-theme-animation-targets. Not inside the components which already
+     control how their content appears, nor inside "o_animate_none". Outside of
+     the editor, not inside "o_theme_animation_done" either. In a carousel, only
+     the first slide is animated.
    - $-theme-animated-selector: the targets following the theme animation, i.e.
      without an animation of their own and not opted out with "o_animate_none".
    ":where()" lets any other rule override the theme animation. */
@@ -3058,8 +3060,9 @@ $-has-theme-animation: $-theme-animation and $-theme-animation != 'none';
 $-snippet-selector: '[data-website-id] section[data-snippet]';
 $-animable-selector: ':is(section > :is(.container, .container-fluid, .o_container_small):not(:has(.row:not(.s_website_form *), .carousel-item, .tab-pane)), .row > div:not(.o_snippet_not_selectable), img:not([style*="transform:"]), .o_animable)';
 $-excluded-selector: '.o_not_editable, .o_not-animable, .s_col_no_resize, .s_col_no_resize > div, .social_media_img, .s_animated_number';
-$-excluded-containers-selector: ':is(header#top, .carousel-item:not(:first-child), .o_carousel_controllers, .modal, .dropdown, .tab-pane, .collapse, .s_floating_blocks, .s_website_form, .dynamic_snippet_template)';
-$-theme-target-selector: ':where(#{$-snippet-selector} #{$-animable-selector}:not(#{$-excluded-selector}, #{$-snippet-selector} #{$-animable-selector} *, #{$-excluded-containers-selector} *))';
+$-excluded-containers-selector: ':is(.o_animate_none, body:not(.editor_enable) .o_theme_animation_done, header#top, .carousel-item:not(:first-child), .o_carousel_controllers, .modal, .dropdown, .tab-pane, .collapse, .s_floating_blocks, .s_website_form, .dynamic_snippet_template)';
+$-theme-targets: join('#{$-snippet-selector} #{$-animable-selector}', $o-theme-animation-targets, comma);
+$-theme-target-selector: ':where(:is(#{$-theme-targets}):not(#{$-excluded-selector}, #{$-snippet-selector} #{$-animable-selector} *, #{$-excluded-containers-selector} *))';
 $-theme-animated-selector: '#{$-theme-target-selector}:where(:not(.o_animate, .o_animate_on_hover, .o_animate_none))';
 
 .o_animate#{if($-has-theme-animation, ', #{$-theme-animated-selector}', '')} {
