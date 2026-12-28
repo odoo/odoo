@@ -186,7 +186,7 @@ class StockRule(models.Model):
         if not buy_rule:
             return delays, delay_description
         seller_info = ('supplierinfo' in values and values['supplierinfo']._get_seller_info()) or \
-            self.env['stock.rule']._pick_supplier(buy_rule.company_id, product)
+            self.env['stock.rule']._pick_supplier(buy_rule.company_id, product, partner=values.get('supplier_partner', False))
         if not seller_info:
             delays['total_delay'] += 365
             delays['no_vendor_found_delay'] += 365
