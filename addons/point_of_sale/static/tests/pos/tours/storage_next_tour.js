@@ -105,6 +105,65 @@ registry.category("web_tour.tours").add("StorageNextServerCacheTour", {
         ].flat(),
 });
 
+/** Drops a product and its pricelist rules from memory only, then has it loaded again */
+async function reloadStoragePricedProduct() {
+    const { data, models } = posmodel;
+    const cache = data.serverCache;
+    await cache.flush();
+    const pricelist = models["product.pricelist"].find((p) => p.name === "Storage Pricelist");
+    const find = () => models["product.template"].find((p) => p.name === "Storage Priced Product");
+    const prices = () => {
+        const variant = find().product_variant_ids[0];
+        return [1, 5].map((qty) => find().getPrice(pricelist, qty, 0, false, variant)).join();
+    };
+    const variantId = find().product_variant_ids[0].id;
+    const before = prices();
+
+    // In memory only: the local database does not follow
+    const mark = cache._mark;
+    cache._mark = () => {};
+    const rules = models["product.pricelist.item"].filter(
+        (rule) => rule.raw.product_tmpl_id === find().id
+    );
+    const dropped = [...rules, find().product_variant_ids[0], find()];
+    dropped.forEach((record) => record.delete());
+    delete cache._mark;
+    if (cache._mark !== mark || rules.length !== 3 || find()) {
+        throw new Error(`not dropped: ${rules.length} rules`);
+    }
+    pricelist.rulesByProductId = {};
+    pricelist.rulesByTmplId = {};
+
+    // The server is not asked
+    data.callRelated = () => {
+        throw new Error("the server was asked");
+    };
+    await data.missingRecursive({ "pos.order.line": [{ id: -1, product_id: variantId }] });
+    delete data.callRelated;
+    if (before !== "42,7" || prices() !== before) {
+        throw new Error(`prices: ${before}, then ${prices()}`);
+    }
+}
+
+// In the "new" storage engine: a product missing in memory comes from the local database, with
+// its pricelist rules, online and offline
+registry.category("web_tour.tours").add("StorageNextMissingRecordsTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            run(reloadStoragePricedProduct, "a missing product is read locally"),
+            run(async () => {
+                // Rather than the network of the page: the PoS only notices after 3 pings
+                posmodel.data.network.offline = true;
+                await reloadStoragePricedProduct();
+                posmodel.data.network.offline = false;
+            }, "also offline"),
+            ProductScreen.clickDisplayedProduct("Storage Priced Product"),
+            ProductScreen.orderLineHas("Storage Priced Product", "1"),
+        ].flat(),
+});
+
 // In the "new" storage engine: a call queued offline survives a reload, and is replayed once
 // back online
 registry.category("web_tour.tours").add("StorageNextOutboxTour", {

@@ -53,7 +53,9 @@ point_of_sale/
     │   │                      full-text indexes; the screen shows what it showed until
     │   │                      the worker answers; customers found are loaded from the
     │   │                      local database
-    │   └── records.js         to come: records missing from memory, read locally first
+    │   └── records.js         records missing from memory: read locally first, with what
+    │                          they need and the pricelist rules of the products, then
+    │                          asked to the server
     └── worker/            runs in the dedicated worker only, as native ES modules
         │                  (removed from the PoS bundle, `// @odoo-module ignore`):
         ├── db_worker.js       entry point; checks that the browser has synchronous OPFS
@@ -66,7 +68,8 @@ point_of_sale/
         │                      tables at each write; searched as the PoS finds and sorts
         │                      in memory
         └── records.js         writes records into those tables: what changed, in one
-                               transaction; reads them back, or only which ones it keeps
+                               transaction; reads them back, all, some, or only which
+                               ones it keeps
 ```
 
 Folders are created with their first real file; a file of this tree not written yet is

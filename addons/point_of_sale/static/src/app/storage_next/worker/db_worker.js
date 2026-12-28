@@ -17,12 +17,13 @@
  *               "bad_request" (missing or invalid parameters), "already_open" (the register
  *               is open in another tab), "storage_denied" (the browser denies OPFS to the
  *               site, e.g. private browsing), "open_failed" (unexpected)
- * Requests: "status", "sync_models", "write_records", "read_records", "read_ids", "pending",
- * "clear", "search_products", "search_partners"; "selftest" in check mode.
+ * Requests: "status", "sync_models", "write_records", "read_records", "find_records",
+ * "read_ids", "pending", "clear", "search_products", "search_partners"; "selftest" in check
+ * mode.
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
-import { countPending, readIds, readRecords } from "./records.js";
+import { countPending, findRecords, readIds, readRecords } from "./records.js";
 import { prepareSchema, syncModelTable } from "./schema.js";
 import {
     prepareSearchIndexes,
@@ -93,6 +94,8 @@ function handleRequests({ db, pool }, directory) {
     endpoint.handle("write_records", (changes) => writeIndexedRecords(db, changes));
     // The records kept, read once when the PoS starts (see flows/orders.js)
     endpoint.handle("read_records", ({ models }) => readRecords(db, models));
+    // Some records, those the PoS lacks in memory (see flows/records.js)
+    endpoint.handle("find_records", ({ requests }) => findRecords(db, requests));
     // Which records the cache keeps, to tell the server (see flows/boot.js)
     endpoint.handle("read_ids", ({ models }) => readIds(db, models));
     // What waits to be sent, before a reset of the database (see check/check.js)

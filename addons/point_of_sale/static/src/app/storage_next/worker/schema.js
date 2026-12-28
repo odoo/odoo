@@ -21,7 +21,7 @@ import { StorageError } from "../protocol/errors.js";
 import { SEARCH_TABLES } from "./search.js";
 
 /** Bumped on any change of FIXED_TABLES, or of the way the model tables are built */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /** Our own tables, at SCHEMA_VERSION */
 const FIXED_TABLES = [
@@ -65,8 +65,26 @@ const COLUMN_TYPES = {
     one2many: "TEXT",
 };
 
+/**
+ * Columns with an index, by table: those that point to a product. The product does not list
+ * these records, they are found by this column (see findRecords in records.js).
+ */
+const INDEXED_COLUMNS = {
+    product_pricelist_item: ["product_tmpl_id", "product_id"],
+    product_uom: ["product_id"],
+};
+
 // Table and column names are written into the SQL, they cannot be bound: only plain names
 const NAME = /^[a-z_][a-z0-9_]*$/;
+
+/** Creates the indexes of a table (see INDEXED_COLUMNS), of the columns it has */
+function createIndexes(db, table, fields) {
+    for (const column of INDEXED_COLUMNS[table] || []) {
+        if (column in fields) {
+            db.exec(`CREATE INDEX IF NOT EXISTS "${table}_${column}" ON "${table}" ("${column}")`);
+        }
+    }
+}
 
 /** Whether a reset keeps a table: what waits to be sent, keyed by uuid (see above) */
 function keepsTable(db, name) {
@@ -157,6 +175,7 @@ export function syncModelTable(db, { name, key, fields }) {
         // records the server sends have a text id (e.g. the templates of ir.ui.view)
         const keyColumn = key === "id" ? '"id" PRIMARY KEY' : '"uuid" TEXT PRIMARY KEY';
         db.exec(`CREATE TABLE "${table}" (${[keyColumn, ...columns.map(definition)].join(", ")})`);
+        createIndexes(db, table, fields);
         return { table, created: true, added: [] };
     }
     const missing = columns.filter(([field]) => !existing.includes(field));
@@ -165,6 +184,7 @@ export function syncModelTable(db, { name, key, fields }) {
         for (const column of missing) {
             db.exec(`ALTER TABLE "${table}" ADD COLUMN ${definition(column)}`);
         }
+        createIndexes(db, table, fields);
     });
     return { table, created: false, added: missing.map(([field]) => field) };
 }

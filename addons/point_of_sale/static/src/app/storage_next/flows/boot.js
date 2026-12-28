@@ -212,6 +212,27 @@ export class ServerCache {
     }
 
     /**
+     * Some of the records kept (see flows/records.js).
+     *
+     * @param {Array<{ model: string, field: string, values: number[] }>} requests the records
+     *     of a model whose field has one of these values
+     * @param {Promise<?Object>} [storage] see read
+     * @returns {Promise<Object[][]>} the records of each request
+     */
+    async find(requests, storage = this.storage) {
+        if (this.booted) {
+            // A record deleted meanwhile must not come back
+            await this.flush();
+        }
+        storage = await storage;
+        if (!storage) {
+            return requests.map(() => []);
+        }
+        const answers = await storage.request("find_records", { requests });
+        return answers.map((rows, index) => this.toRecords(requests[index].model, rows));
+    }
+
+    /**
      * Which records the cache keeps, for the server to send only what changed.
      *
      * @param {string[]} models

@@ -23,6 +23,7 @@ import {
 } from "@point_of_sale/app/storage_next/flows/orders";
 import { isServerModel, ServerCache } from "@point_of_sale/app/storage_next/flows/boot";
 import { afterFailedReplay, Outbox } from "@point_of_sale/app/storage_next/flows/outbox";
+import { findMissingRecords } from "@point_of_sale/app/storage_next/flows/records";
 import {
     createPartnerSearch,
     createProductSearch,
@@ -318,10 +319,11 @@ patch(PosDataPlugin.prototype, {
         storage?.stop();
     },
     /**
-     * Offline, nothing can be fetched: the records given come back as they are, rather than
-     * nothing. Each caller loads what this returns (the orders reloaded at boot, the answers
-     * of the server...): the legacy storage did not notice, as it loaded the orders through
-     * its cache too.
+     * The records missing in memory: from the local database first, then from the server, which
+     * is only asked for those not found. Offline, the records given come back as they are,
+     * rather than nothing. Each caller loads what this returns (the orders reloaded at boot,
+     * the answers of the server...): the legacy storage did not notice, as it loaded the
+     * orders through its cache too.
      *
      * @param {Object<string, Object[]>} recordMap records by model
      * @param {Object<string, Set>} [_idsMap] ids already asked to the server, by model (for
@@ -329,14 +331,51 @@ patch(PosDataPlugin.prototype, {
      * @param {Object<string, Object[]>} [acc] records gathered so far, by model
      * @returns {Promise<Object<string, Object[]>>} the records to load, by model
      */
-    async missingRecursive(recordMap, _idsMap = {}, acc = {}) {
-        if (getStorageEngine() !== "new" || !this.network.offline) {
+    missingRecursive(recordMap, _idsMap = {}, acc = {}) {
+        // Not async: the legacy mode keeps its exact timing
+        if (getStorageEngine() !== "new") {
             return super.missingRecursive(...arguments);
         }
-        for (const [model, records] of Object.entries(recordMap)) {
-            acc[model] = (acc[model] || []).concat(records);
+        return this.loadMissingFromCache(recordMap).then(() => {
+            if (!this.network.offline) {
+                return super.missingRecursive(...arguments);
+            }
+            for (const [model, records] of Object.entries(recordMap)) {
+                acc[model] = (acc[model] || []).concat(records);
+            }
+            return acc;
+        });
+    },
+    /**
+     * Loads in memory the records these ones need and the local database keeps.
+     *
+     * @param {Object<string, Object[]>} recordMap records by model
+     * @returns {Promise<void>} never rejects: the server is asked instead
+     */
+    async loadMissingFromCache(recordMap) {
+        const cache = this.serverCache;
+        // Online, the server is safer than a cache still being written, or that lacks a write
+        if (!cache || (!this.network.offline && (!cache.booted || cache.incomplete))) {
+            return;
         }
-        return acc;
+        try {
+            const found = await findMissingRecords(recordMap, {
+                models: this.models,
+                relations: this.relations,
+                opts: this.opts,
+                find: (requests) => cache.find(requests, this.bootStorage),
+            });
+            // Received from the server meanwhile: more recent
+            const missing = Object.entries(found).map(([model, records]) => [
+                model,
+                records.filter(({ id }) => !this.models[model].get(id)),
+            ]);
+            if (missing.some(([, records]) => records.length)) {
+                this.models.connectNewData(Object.fromEntries(missing));
+            }
+        } catch (error) {
+            console.warn("[PoS storage: new] The missing records could not be read:", error);
+        }
     },
     /**
      * Deletes the orders the server lost. Offline, the server cannot say which: checked at

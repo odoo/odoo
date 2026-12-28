@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import odoo
+from odoo.fields import Command
 from odoo.tests import HttpCase
 
 from odoo.addons.point_of_sale.controllers.storage import (
@@ -444,6 +445,35 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextServerCacheTour', login='pos_user')
 
+    def test_new_engine_missing_records(self):
+        """ A product missing in memory is read from the local database, at the same price """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        product = self.env['product.template'].create({
+            'name': 'Storage Priced Product',
+            'available_in_pos': True,
+            'list_price': 100,
+            'taxes_id': False,
+        })
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Storage Pricelist',
+            'item_ids': [
+                # Of two rules of the same quantity, the first one sent applies: the last created
+                Command.create({
+                    'applied_on': '1_product', 'product_tmpl_id': product.id,
+                    'compute_price': 'fixed', 'fixed_price': price,
+                }) for price in (41, 42)
+            ] + [Command.create({
+                'applied_on': '0_product_variant', 'product_tmpl_id': product.id,
+                'product_id': product.product_variant_id.id, 'min_quantity': 5,
+                'compute_price': 'fixed', 'fixed_price': 7,
+            })],
+        })
+        self.main_pos_config.write({
+            'use_pricelist': True,
+            'available_pricelist_ids': [Command.link(pricelist.id)],
+        })
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextMissingRecordsTour', login='pos_user')
+
     def test_new_engine_product_search(self):
         """ The products are searched by the worker, and found as in memory """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
@@ -789,6 +819,27 @@ const expectError = (fn, code) => {
         "pos.category": [],
     }), `ids: ${JSON.stringify(ids)}`);
     expectError(() => readIds(db, ["bad name;"]), "bad_request");
+
+    // Some records, by id or by the record they point to, in the order they were written
+    const { findRecords } = await import("/pos/storage/worker/records.js");
+    const itemFields = { name: { type: "char" }, product_tmpl_id: { type: "many2one" }, product_id: { type: "many2one" } };
+    syncModelTable(db, { name: "product.pricelist.item", key: "id", fields: itemFields });
+    writeRecords(db, { writes: { "product.pricelist.item": [
+        { id: 9, name: "ten", product_tmpl_id: 1 }, { id: 2, name: "one", product_tmpl_id: 1 },
+        { id: 5, name: "other", product_tmpl_id: 2 }, { id: 6, name: "all", product_tmpl_id: false },
+    ] } });
+    // Updated: it keeps its place
+    writeRecords(db, { writes: { "product.pricelist.item": [{ id: 9, name: "nine" }] } });
+    const find = (model, field, values) => findRecords(db, [{ model, field, values }])[0].map((r) => r.name).join();
+    check(find("product.product", "id", [4, 3, 99]) === "Desk,Chair", "found by id");
+    check(find("product.pricelist.item", "product_tmpl_id", [1]) === "nine,one", "found by product");
+    check(find("product.pricelist.item", "unknown", [1]) === "" && find("pos.category", "id", [1]) === "", "found nothing");
+    check(find("product.product", "id", Array.from({ length: 40000 }, (_, i) => i)) === "Desk,Chair", "many ids");
+    expectError(() => findRecords(db, [{ model: "product.product", field: "id;", values: [] }]), "bad_request");
+    // Without reading the whole table: through the index
+    const plan = db.selectObjects(`EXPLAIN QUERY PLAN SELECT * FROM product_pricelist_item
+        WHERE "product_tmpl_id" IN (SELECT value FROM json_each('[1]')) ORDER BY rowid`);
+    check(plan.some(({ detail }) => detail.includes("product_pricelist_item_product_tmpl_id")), `plan: ${JSON.stringify(plan)}`);
 
     // What waits to be sent: orders with lines, calls queued offline
     const { countPending } = await import("/pos/storage/worker/records.js");

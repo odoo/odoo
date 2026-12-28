@@ -141,6 +141,35 @@ export function readRecords(db, models) {
 }
 
 /**
+ * Some records, found by the value of a column: by id, or those that point to a record (e.g.
+ * the pricelist rules of a product). In the order they were first written, the one of the
+ * server: the PoS takes the first of two equal pricelist rules.
+ *
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @param {Array<{ model: string, field: string, values: number[] }>} requests
+ * @returns {Object[][]} the rows of each request, as the tables keep them; none for a model
+ *     without table, or without that column, yet
+ */
+export function findRecords(db, requests) {
+    return requests.map(({ model, field, values }) => {
+        const table = model.replaceAll(".", "_");
+        if (!NAME.test(table) || !NAME.test(field)) {
+            throw new StorageError("bad_request", `Invalid name "${model}" or "${field}"`);
+        }
+        const columns = db.selectValues(`SELECT name FROM pragma_table_info('${table}')`);
+        if (!columns.includes(field)) {
+            return [];
+        }
+        // One bound value, whatever the number of values: SQLite limits them
+        return db.selectObjects(
+            `SELECT * FROM "${table}" WHERE "${field}" IN (SELECT value FROM json_each(?))
+             ORDER BY rowid`,
+            [JSON.stringify(values)]
+        );
+    });
+}
+
+/**
  * Which records the tables keep, without reading them: what the PoS tells the server it has
  * already, so that the server only sends what changed.
  *
