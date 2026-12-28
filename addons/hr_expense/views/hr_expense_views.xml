@@ -216,7 +216,7 @@
                             <!-- CASE: product has no cost defined -> user input amount (in other currency if multi-currency) -->
                             <field name="total_amount_currency" string="Total"  widget='monetary' options="{'currency_field': 'currency_id'}"
                                 invisible="product_has_cost" readonly="not is_editable"/>
-                            <field name="currency_id" string="Currency"
+                            <field name="currency_id" string="Currency" invisible="product_has_cost"
                                 options="{'no_create': True, 'no_open': True}"
                                 readonly="not is_editable" groups="base.group_multi_currency"/>
 
