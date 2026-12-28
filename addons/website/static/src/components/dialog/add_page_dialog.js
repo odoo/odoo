@@ -44,6 +44,9 @@ export class AddPageConfirmDialog extends Component {
         close: t.function(),
         createPage: t.function(),
         name: t.string(),
+        showName: t.boolean().optional(true),
+        pageUrl: t.string().optional(),
+        showAddMenu: t.boolean().optional(true),
         sectionsArch: t.string(),
         templateId: t.string(),
     });
@@ -58,7 +61,7 @@ export class AddPageConfirmDialog extends Component {
         useAutofocus({ ref: this.autofocusRef });
 
         this.state = proxy({
-            addMenu: true,
+            addMenu: this.props.showAddMenu,
             name: this.props.name,
             sectionsArch: this.props.sectionsArch,
             templateId: this.props.templateId,
@@ -70,7 +73,12 @@ export class AddPageConfirmDialog extends Component {
     }
 
     async addPage() {
-        await this.props.createPage(this.state.sectionsArch, this.state.name, this.state.addMenu);
+        await this.props.createPage(
+            this.state.sectionsArch,
+            this.props.pageUrl || this.state.name,
+            this.state.addMenu,
+            this.state.name
+        );
     }
 }
 
@@ -516,6 +524,20 @@ export class AddPageDialog extends Component {
         this.dialogs = useService("dialog");
         this.http = useService("http");
         this.action = useService("action");
+        this.notification = useService("notification");
+        this.orm = useService("orm");
+
+        this.hasMenu = !!this.props.pageTitle;
+        onWillStart(async () => {
+            if (this.props.forcedURL && !this.hasMenu) {
+                const path = this.props.forcedURL.replace(/^\/*/, "");
+                this.hasMenu = !!(await this.orm.searchCount("website.menu", [
+                    ["url", "in", ["/" + path, path]],
+                    ["page_id", "=", false],
+                    ["website_id", "=", this.props.websiteId],
+                ]));
+            }
+        });
 
         this.cssLinkEls = undefined;
         this.lastTabName = "";
@@ -531,26 +553,72 @@ export class AddPageDialog extends Component {
         this.lastTabName = name;
     }
 
-    async addPage(sectionsArch, name, templateId) {
+    /**
+     * Turns a URL path into a page title.
+     *
+     * @param {string} url
+     * @returns {string}
+     */
+    normalizePageTitle(url) {
+        const title = url
+            .replace(/^\//, "")
+            .replace(/[\s+_-]+/g, " ")
+            .replace(
+                /(^|[\s/])(\p{L})/gu,
+                (_match, separator, letter) => separator + letter.toUpperCase()
+            )
+            .trim();
+        return title || _t("New Page");
+    }
+
+    /**
+     * @param {string} [name] the name of the chosen template, if any
+     * @returns {string} the title of the page to create
+     */
+    getPageTitle(name) {
+        if (this.props.pageTitle) {
+            return this.props.pageTitle;
+        }
         if (this.props.forcedURL) {
-            // We also skip the possibility to choose to add in menu in that
-            // case (e.g. in creation from 404 page button). The user can still
-            // create its menu afterwards if needed.
-            await this.createPage(sectionsArch, this.props.forcedURL, false, this.props.pageTitle);
+            return this.normalizePageTitle(this.props.forcedURL);
+        }
+        return name || this.lastTabName || _t("New Page");
+    }
+
+    shouldOpenConfirmDialog(_sectionsArch) {
+        return !this.hasMenu;
+    }
+
+    async addPage(sectionsArch, name, templateId) {
+        const pageTitle = this.getPageTitle(name);
+        if (this.shouldOpenConfirmDialog(sectionsArch)) {
+            this.openAddPageConfirmDialog(sectionsArch, pageTitle, templateId);
         } else {
-            this.dialogs.add(AddPageConfirmDialog, {
-                createPage: (...args) => this.createPage(...args),
-                name: name || this.lastTabName,
-                sectionsArch: sectionsArch || "",
-                templateId: templateId || "",
-            });
+            await this.createPage(
+                sectionsArch,
+                this.props.forcedURL || pageTitle,
+                false,
+                pageTitle
+            );
         }
     }
 
-    async createPage(sectionsArch, name = "", addMenu = false, pageTitle = "") {
+    openAddPageConfirmDialog(sectionsArch, name, templateId) {
+        this.dialogs.add(AddPageConfirmDialog, {
+            createPage: (...args) => this.createPage(...args),
+            name,
+            showName: !this.props.pageTitle,
+            pageUrl: this.props.forcedURL,
+            showAddMenu: !this.hasMenu,
+            sectionsArch: sectionsArch || "",
+            templateId: templateId || "",
+        });
+    }
+
+    async createPage(sectionsArch, pageUrl = "", addMenu = false, pageTitle = "") {
         // Remove any leading slash.
-        const pageName = name.replace(/^\/*/, "") || _t("New Page");
-        const data = await this.http.post(`/website/add/${encodeURIComponent(pageName)}`, {
+        const path = pageUrl.replace(/^\/*/, "") || _t("New Page");
+        const data = await this.http.post(`/website/add/${encodeURIComponent(path)}`, {
             // Needed to be passed as a (falsy) string because false would be
             // converted to 'false' with a POST.
             sections_arch: sectionsArch || "",
@@ -575,6 +643,15 @@ export class AddPageDialog extends Component {
                 websiteId: this.props.websiteId,
                 lang: "default",
             });
+        }
+
+        if (data.linked_menu_names?.length && !this.props.pageTitle) {
+            this.notification.add(
+                _t("The page was linked to the existing menu: '%(menus)s'", {
+                    menus: data.linked_menu_names.join(", "),
+                }),
+                { type: "info" }
+            );
         }
         this.props.onAddPage({ createdUrl: data.url });
         this.props.close();

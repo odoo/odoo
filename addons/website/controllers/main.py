@@ -1534,8 +1534,13 @@ class Website(Home):
         # towards files (with spaces, apostrophes, etc.).
         # When searching for a menu, we also match URLs with or without a
         # leading slash to prevent mismatches when records were created without
-        # a leading slash.
-        menu = request.env['website.menu'].search([('url', 'in', ['/' + path, path]), ('page_id', '=', False)])
+        # a leading slash. The final URL matches the menu `new_page` reused
+        # instead of creating one.
+        menu = request.env['website.menu'].search([
+            ('url', 'in', ['/' + path, path, url]),
+            ('page_id', '=', False),
+            ('website_id', '=', website.id),
+        ])
         if menu:
             menu.page_id = page['page_id']
 
@@ -1546,7 +1551,7 @@ class Website(Home):
 
         if ext_special_case:
             return json.dumps({'view_id': page.get('view_id')})
-        return json.dumps({'url': url})
+        return json.dumps({'url': url, 'linked_menu_names': menu.mapped('name')})
 
     @http.route('/website/get_new_page_templates', type='jsonrpc', auth='user', website=True, replica=True)
     def get_new_page_templates(self, **kw):
