@@ -44,7 +44,7 @@ class QRISTransaction(models.Model):
     @api.model
     def _get_latest_transaction(self, model, model_id):
         """ Find latest transaction associated to the model and model_id """
-        return self.search([('model', '=', model), ('model_id', '=', model_id)], order='qris_creation_datetime desc', limit=1)
+        return self.search([('model', '=', model), ('model_id', '=', model_id)], order='qris_creation_datetime desc, id desc', limit=1)
 
     def _l10n_id_get_qris_qr_statuses(self):
         """ Fetch the result of the transaction
