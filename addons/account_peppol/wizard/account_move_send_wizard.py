@@ -46,14 +46,21 @@ class AccountMoveSendWizard(models.TransientModel):
             if peppol_checkbox := wizard.sending_method_checkboxes.get('peppol'):
                 peppol_proxy_mode = wizard.company_id._get_peppol_edi_mode()
                 peppol_label = wizard._get_peppol_checkbox_label(peppol_checkbox['label'])
-                addendum_disable_reason = wizard._get_peppol_checkbox_addendum_disable_reason()
-                vals_not_valid = {'readonly': True, 'checked': False} if addendum_disable_reason else {}
+                report_only = wizard._is_peppol_reported_by_default(wizard.move_id)
+                if report_only:
+                    addendum_disable_reason = ''
+                    addendum_report_only = _(' (tax reporting only)')
+                    vals_not_valid = {'checked': True}
+                else:
+                    addendum_disable_reason = wizard._get_peppol_checkbox_addendum_disable_reason()
+                    addendum_report_only = ''
+                    vals_not_valid = {'readonly': True, 'checked': False} if addendum_disable_reason else {}
                 addendum_mode = ''
                 if peppol_proxy_mode == 'test':
                     addendum_mode = _(' (Test)')
                 elif peppol_proxy_mode == 'demo':
                     addendum_mode = _(' (Demo)')
-                if peppol_label != peppol_checkbox['label'] or addendum_disable_reason or addendum_mode:
+                if peppol_label != peppol_checkbox['label'] or addendum_disable_reason or addendum_report_only or addendum_mode:
                     wizard.sending_method_checkboxes = {
                         **wizard.sending_method_checkboxes,
                         'peppol': {
@@ -62,7 +69,7 @@ class AccountMoveSendWizard(models.TransientModel):
                             'label': _(
                                 '%(peppol_label)s%(disable_reason)s%(peppol_proxy_mode)s',
                                 peppol_label=peppol_label,
-                                disable_reason=addendum_disable_reason,
+                                disable_reason=addendum_disable_reason or addendum_report_only,
                                 peppol_proxy_mode=addendum_mode,
                             ),
                         }
@@ -74,7 +81,7 @@ class AccountMoveSendWizard(models.TransientModel):
         if self.sending_methods and 'peppol' in self.sending_methods:
             move = self.move_id.with_company(self.move_id.company_id)
             partner = move.partner_id.commercial_partner_id.with_company(move.company_id)
-            if partner.peppol_verification_state != 'valid':
+            if not move._is_peppol_report_only() and partner.peppol_verification_state != 'valid':
                 raise UserError(_(
                     "Partner doesn't have a valid configuration for %(network_name)s.",
                     network_name=move.company_id._get_einvoicing_network_name(),

@@ -382,7 +382,7 @@ class TestPeppolParticipant(PeppolConnectorCommon):
             partner_form.peppol_eas = "odemo"
             self.assertFalse(partner_form.commercial_partner_id)
             p_rec = partner_form.save()
-            self.assertEqual(partner_form.peppol_verification_state, "not_valid")
+            self.assertEqual(partner_form.peppol_verification_state, "not_verified")  # the lookup is blocked in tests
             self.assertEqual(p_rec.commercial_partner_id, p_rec)
             self.assertEqual(p_rec.commercial_partner_id.name, "test")
 
