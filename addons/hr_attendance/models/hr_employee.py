@@ -167,6 +167,15 @@ class HrEmployee(models.Model):
         for employee in self:
             employee.total_overtime = overtime_by_employee.get(employee, 0.0)
 
+    def _get_kiosk_total_overtime(self):
+        """Return the total extra hours shown to the employee on the kiosk check out: the overtime of
+        the validated attendances, negative when the employee worked less than expected.
+
+        :rtype: float
+        """
+        self.ensure_one()
+        return self.total_overtime
+
     @api.depends('attendance_ids', 'attendance_ids.check_in', 'attendance_ids.check_out', 'attendance_ids.worked_hours', 'attendance_ids.overtime_hours')
     def _compute_hours_last_month(self):
         """Compute the hours of the **current** month (despite the field names), in the

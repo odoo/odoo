@@ -135,7 +135,7 @@ test("checkout greeting can continue to break entry", async () => {
     expect.verifySteps(["continue break"]);
 });
 
-test("check-out greeting hides the extra hours without overtime", async () => {
+test("check-out greeting shows the extra hours without overtime of the day", async () => {
     const employeeData = {
         ...getEmployeeData({
             check_in: "2026-07-21 09:30:00",
@@ -143,12 +143,12 @@ test("check-out greeting hides the extra hours without overtime", async () => {
         }),
         display_overtime: true,
         overtime_today: 0,
-        total_overtime: 0,
+        total_overtime: -2,
     };
     await mountWithCleanup(KioskGreetings, {
         props: { employeeData, kioskReturn: () => {} },
     });
-    expect(".o_attendance_card").not.toHaveText(/extra hours/i);
+    expect(".o_attendance_card").toHaveText(/extra hours\s+Today: 0h\s+Total: -2h/i);
 });
 
 test("check-out greeting shows the extra hours of the day", async () => {
@@ -164,6 +164,5 @@ test("check-out greeting shows the extra hours of the day", async () => {
     await mountWithCleanup(KioskGreetings, {
         props: { employeeData, kioskReturn: () => {} },
     });
-    expect(".o_attendance_card").toHaveText(/extra hours/i);
-    expect(".o_attendance_card").not.toHaveText(/Total/);
+    expect(".o_attendance_card").toHaveText(/extra hours\s+Today: 2h\s+Total: 0h/i);
 });
