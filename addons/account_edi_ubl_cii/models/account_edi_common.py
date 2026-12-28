@@ -2010,8 +2010,8 @@ class AccountEdiCommon(models.AbstractModel):
                 'res_id': invoice.id,
             })
 
-        if originator_pdf := collected_values['file_data'].get('originator_pdf'):
-            invoice._message_set_main_attachment_id(originator_pdf)
+        if collected_values['file_data'].get('origin_import_file_type') == 'pdf':
+            invoice._message_set_main_attachment_id(collected_values['file_data']['origin_attachment'])
 
         # Collect the embedded documents.
         invoice = collected_values['invoice']
