@@ -1952,6 +1952,32 @@ test("show warning when blur hardware acceleration is not available", async () =
     await contains(".o-discuss-BlurPerformanceWarning-button", { count: 0 });
 });
 
+test("outdated voice activation setups release the microphone", async () => {
+    patchWithCleanup(window.AudioWorklet.prototype, { addModule: () => new Promise(() => {}) });
+    const micClones = [];
+    patchWithCleanup(MediaStreamTrack.prototype, {
+        clone() {
+            const track = super.clone();
+            micClones.push(track);
+            return track;
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const env = await start();
+    const rtc = env.services["discuss.rtc"];
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await waitUntil(() => micClones.length === 1);
+    rtc.linkVoiceActivation();
+    await waitUntil(() => micClones.length === 2);
+    expect(micClones[0].readyState).toBe("ended");
+    expect(micClones[1].readyState).toBe("live");
+    await click("[title='Disconnect']");
+    await contains(".o-discuss-Call", { count: 0 });
+    expect(micClones[1].readyState).toBe("ended");
+});
+
 test("camera turns on without blur when the blur model fails", async () => {
     patchWithCleanup(browser.navigator.mediaDevices, {
         getUserMedia(constraints) {
