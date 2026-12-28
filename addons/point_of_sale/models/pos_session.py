@@ -171,7 +171,8 @@ class PosSession(models.Model):
             'res.lang', 'product.category', 'product.pricelist', 'product.pricelist.item',
             'account.cash.rounding', 'account.fiscal.position', 'res.currency', 'pos.note',
             'product.tag', 'account.move', 'account.account',
-            'pos.snooze', 'pos.prep.order', 'pos.prep.line', 'ir.ui.view']
+            'pos.snooze', 'pos.prep.order', 'pos.prep.line', 'ir.ui.view',
+            'barcode.nomenclature', 'barcode.rule']
 
     @api.model
     def _load_pos_data_domain(self, data):
@@ -213,7 +214,12 @@ class PosSession(models.Model):
         }
         local_data = default_params | local_data
         models = self._load_pos_data_models(self.config_id)
-        metadata = self._load_metadata(models, local_data['search_params'])
+        search_params = local_data['search_params']
+        cached_templates = local_data['records'].get('product.template')
+        if cached_templates and not local_data['only_records']:
+            # Also check cached products for updates
+            search_params = {'product.template': {'cached_ids': list(map(int, cached_templates))}, **search_params}
+        metadata = self._load_metadata(models, search_params)
         to_read = metadata
         if local_data['models']:
             to_read = {model: data for model, data in metadata.items() if model in local_data['models']}

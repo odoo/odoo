@@ -12,6 +12,7 @@ from . import account_tax_group
 from . import account_move
 from . import account_move_line
 from . import pos_bus_mixin
+from . import barcode_nomenclature
 from . import barcode_rule
 from . import digest
 from . import ir_ui_view
