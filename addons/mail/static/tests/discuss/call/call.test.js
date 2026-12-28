@@ -3392,7 +3392,7 @@ test("outdated voice activation setups release the microphone", async () => {
     expect(micClones[1].readyState).toBe("ended");
 });
 
-test("remote audio monitors are closed when replaced or when the remote leaves", async () => {
+test("a remote is monitored only while it talks", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     const bobSessionId = pyEnv["discuss.channel.rtc.session"].create({
@@ -3409,33 +3409,48 @@ test("remote audio monitors are closed when replaced or when the remote leaves",
     await waitFor(".o-discuss-CallParticipantCard[aria-label='Bob']:count(1)");
     const getAudioTrack = async () =>
         (await navigator.mediaDevices.getUserMedia({ audio: true })).getAudioTracks()[0];
-    const [firstTrack, secondTrack, thirdTrack] = await Promise.all([
-        getAudioTrack(),
-        getAudioTrack(),
-        getAudioTrack(),
-    ]);
+    const [firstTrack, secondTrack] = await Promise.all([getAudioTrack(), getAudioTrack()]);
+    const rtc = getService("discuss.rtc");
+    // The monitor of the local microphone also creates an audio context.
+    await waitUntil(() => rtc.disconnectAudioMonitor);
     const audioContexts = [];
+    let isResumeBlocked = false;
     patch(window, {
         AudioContext: class extends window.AudioContext {
             constructor() {
                 super(...arguments);
                 audioContexts.push(this);
             }
+            resume() {
+                return isResumeBlocked ? new Promise(() => {}) : super.resume();
+            }
         },
     });
-    const rtc = getService("discuss.rtc");
+    const openMonitors = () => audioContexts.filter(({ state }) => state !== "closed");
     const bobSession = getService("mail.store")["discuss.channel.rtc.session"].get(bobSessionId);
-    const firstUpdate = rtc.updateStream(bobSession, firstTrack);
-    const replacedMonitor = audioContexts.at(-1);
-    const secondUpdate = rtc.updateStream(bobSession, secondTrack);
-    const currentMonitor = audioContexts.at(-1);
-    await Promise.all([firstUpdate, secondUpdate]);
-    await waitUntil(() => replacedMonitor.state === "closed");
-    expect(currentMonitor.state).toBe("running");
-    rtc.updateStream(bobSession, thirdTrack);
-    const lateMonitor = audioContexts.at(-1);
+    await rtc.updateStream(bobSession, firstTrack);
+    await animationFrame();
+    expect(openMonitors()).toHaveLength(0);
+    bobSession.isTalking = true;
+    await waitUntil(() => openMonitors().length === 1);
+    bobSession.talkingVolume = 0.5;
+    bobSession.is_muted = true;
+    await waitUntil(() => openMonitors().length === 0);
+    expect(bobSession.talkingVolume).toBe(0);
+    bobSession.is_muted = false;
+    await waitUntil(() => openMonitors().length === 1);
+    const [replacedMonitor] = openMonitors();
+    await rtc.updateStream(bobSession, secondTrack);
+    bobSession.isTalking = true;
+    await waitUntil(() => replacedMonitor.state === "closed" && openMonitors().length === 1);
+    bobSession.isTalking = false;
+    await waitUntil(() => openMonitors().length === 0);
+    // Without a user gesture, the browser keeps resume() pending.
+    isResumeBlocked = true;
+    bobSession.isTalking = true;
+    await waitUntil(() => openMonitors().length === 1);
     rtc.disconnect(bobSession);
-    await waitUntil(() => currentMonitor.state === "closed" && lateMonitor.state === "closed");
+    await waitUntil(() => openMonitors().length === 0);
 });
 
 test("camera turns on without blur when the blur model fails", async () => {
