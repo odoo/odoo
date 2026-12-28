@@ -29,6 +29,10 @@ export class StripPastedFormatPlugin extends Plugin {
     resources = {
         // Paste and drop both end up inserting through the dom plugin.
         fragment_to_insert_processors: (fragment) => {
+            if (this.checkPredicates("keep_inserted_format_predicates", fragment)) {
+                // e.g. a formatted canned response, inserted before switching to the advanced composer
+                return fragment;
+            }
             for (const el of fragment.querySelectorAll(`${FORMAT_SELECTOR}, ${LINK_SELECTOR}`)) {
                 unwrapContents(el);
             }

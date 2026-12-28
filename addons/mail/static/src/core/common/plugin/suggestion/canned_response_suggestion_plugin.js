@@ -1,14 +1,25 @@
 import { Plugin } from "@html_editor/plugin";
+import { parseHTML } from "@html_editor/utils/html";
 
+import { htmlToTextContentInline } from "@mail/utils/common/format";
 import { compareDatetime, compareStartsWithTerm } from "@mail/utils/common/misc";
 
 import { localeCompare, normalize } from "@web/core/l10n/utils";
+
+/** Formatting (links, lists, headings...): any element but paragraphs and line breaks. */
+const RICH_FORMAT_SELECTOR = ":not(p, div, br)";
 
 /** Suggests the canned responses to insert after `::`. */
 export class CannedResponseSuggestionPlugin extends Plugin {
     static id = "cannedResponseSuggestion";
     /** @type {import("plugins").EditorResources} */
     resources = {
+        keep_inserted_format_predicates: () => {
+            if (this.keepNextInsertedFormat) {
+                this.keepNextInsertedFormat = false;
+                return true;
+            }
+        },
         suggestion_sources: {
             delimiter: "::",
             // guests have no canned responses
@@ -20,13 +31,33 @@ export class CannedResponseSuggestionPlugin extends Plugin {
                 optionTemplate: "mail.Composer.suggestionCannedResponse",
                 options: cannedResponses.map((cannedResponse) => ({
                     cannedResponse,
-                    label: cannedResponse.substitution,
+                    label: htmlToTextContentInline(cannedResponse.substitution),
                     source: cannedResponse.source,
-                    title: cannedResponse.substitution,
+                    title: htmlToTextContentInline(cannedResponse.substitution),
                 })),
             }),
+            toNode: (option) => this.toNode(option),
         },
     };
+
+    /**
+     * A formatted canned response switches to the advanced composer, so that its
+     * format is kept (not stripped by the text composer) and can be edited.
+     *
+     * @param {Object} option
+     * @returns {DocumentFragment}
+     */
+    toNode(option) {
+        const fragment = parseHTML(this.document, option.cannedResponse.substitution.toString());
+        if (
+            fragment.querySelector(RICH_FORMAT_SELECTOR) &&
+            this.config.composerPluginDependencies.enableAdvancedComposer?.()
+        ) {
+            // Inserted before the switch: the text composer must not strip it.
+            this.keepNextInsertedFormat = true;
+        }
+        return fragment;
+    }
 
     /** @param {string} cleanedTerm */
     search(cleanedTerm) {

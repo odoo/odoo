@@ -462,6 +462,24 @@ export class Composer extends Component {
     }
 
     /**
+     * Switches to the advanced composer, as its action does.
+     *
+     * @returns {boolean} whether it was switched (not already active, and allowed)
+     */
+    enableAdvancedComposer() {
+        if (
+            this.advancedComposerActive() ||
+            !this.allowAdvancedComposer() ||
+            this.props.composer().message
+        ) {
+            return false;
+        }
+        this.store.settings.useAdvancedComposer = true;
+        this.props.composer().autofocus++;
+        return true;
+    }
+
+    /**
      * Keeps the mentions in sync with the current composer type.
      *
      * Mentions of partners that are not internal users must not be links in a
@@ -595,6 +613,7 @@ export class Composer extends Component {
                 onFocusin: this.onFocusin.bind(this),
                 onFocusout: this.onFocusout.bind(this),
                 onInput: this.onInput.bind(this),
+                enableAdvancedComposer: () => this.enableAdvancedComposer(),
                 onInsertSuggestion: (option) => this.addSuggestion(option),
                 onKeydown: this.onKeydown.bind(this),
                 onMentions: (mentions) => this.addMentions(mentions),

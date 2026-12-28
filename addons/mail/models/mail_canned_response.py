@@ -22,7 +22,7 @@ class MailCannedResponse(models.Model):
         help="Canned response that will automatically be substituted with longer content in your messages."
         " Type '::' followed by the name of your shortcut (e.g. ::hello) to use in your messages.",
     )
-    substitution = fields.Text(
+    substitution = fields.Html(
         "Substitution",
         required=True,
         help="Content that will automatically replace the shortcut of your choosing. This content can still be adapted before sending your message.",

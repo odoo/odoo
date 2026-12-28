@@ -8,8 +8,7 @@ export class CannedResponse extends Record {
     last_used = fields.Datetime();
     /** @type {string} */
     source;
-    /** @type {string} */
-    substitution;
+    substitution = fields.Html("");
 }
 
 CannedResponse.register();

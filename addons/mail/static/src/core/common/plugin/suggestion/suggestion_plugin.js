@@ -272,9 +272,10 @@ export class MailSuggestionPlugin extends Plugin {
         });
         this.deps.onInsertSuggestion?.(option);
         const inlineElement = source.toNode?.(option) ?? this.document.createTextNode(option.label);
-        this.dependencies.dom.insert(inlineElement);
-        const [anchorNode, anchorOffset] = rightPos(inlineElement);
-        this.dependencies.selection.setSelection({ anchorNode, anchorOffset });
+        const insertedNodes = this.dependencies.dom.insert(inlineElement);
+        const [anchorNode, anchorOffset] = rightPos(insertedNodes.at(-1) ?? inlineElement);
+        // not normalized: after an inserted link, the selection stays out of it (as in LinkPlugin)
+        this.dependencies.selection.setSelection({ anchorNode, anchorOffset }, { normalize: false });
         this.dependencies.dom.insert("\u00A0");
         this.dependencies.history.commit();
     }

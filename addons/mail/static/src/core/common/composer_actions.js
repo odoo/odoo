@@ -179,8 +179,9 @@ registerComposerAction("advanced-composer", {
         composer.autofocus++;
     },
     sequence: 40,
-    // an extended composer has no "+" menu
-    sequenceQuick: ({ isExtended }) => (isExtended() ? 12 : undefined),
+    // in the actions bar when active, so the mode is clear (an extended composer has no "+" menu)
+    sequenceQuick: ({ isExtended, store }) =>
+        isExtended() || store.settings.useAdvancedComposer ? 12 : undefined,
 });
 
 export class ComposerAction extends Action {
