@@ -161,7 +161,7 @@ export class LoyaltyReward extends Base {
         }
         const candidateLines = order
             .getOrderlines()
-            .filter((line) => this._isDiscountableLine(line));
+            .filter((line) => this.isDiscountApplicableLine(line));
         if (this.discount_applicability === "cheapest") {
             const productIds = this.getDiscountProductIds();
             const eligibleLines = productIds
@@ -189,7 +189,7 @@ export class LoyaltyReward extends Base {
         return candidateLines;
     }
 
-    _isDiscountableLine(line) {
+    isDiscountApplicableLine(line) {
         return (
             !line.is_reward_line &&
             !line.combo_parent_id &&

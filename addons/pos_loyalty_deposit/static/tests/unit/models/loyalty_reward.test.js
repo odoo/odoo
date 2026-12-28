@@ -4,10 +4,10 @@ import { setupDepositOrder } from "@pos_loyalty_deposit/../tests/unit/utils";
 
 definePosModels();
 
-test("_isDiscountableLine", async () => {
+test("isDiscountApplicableLine", async () => {
     const { store, productLine } = await setupDepositOrder();
     const reward = store.models["loyalty.reward"].get(4);
 
-    expect(reward._isDiscountableLine(productLine)).toBe(true);
-    expect(reward._isDiscountableLine(productLine.depositLine)).toBe(false);
+    expect(reward.isDiscountApplicableLine(productLine)).toBe(true);
+    expect(reward.isDiscountApplicableLine(productLine.depositLine)).toBe(false);
 });
