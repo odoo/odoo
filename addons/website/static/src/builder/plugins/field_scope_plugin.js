@@ -11,6 +11,7 @@ export class FieldScopePlugin extends Plugin {
     static id = "fieldScope";
     resources = {
         dropzone_selector_processors: this.fieldSelectorProcessor.bind(this),
+        content_not_editable_selectors: "[data-oe-render-type = 'field']:not(.o_savable)",
     };
 
     fieldSelectorProcessor(selectorEls, draggedEl) {

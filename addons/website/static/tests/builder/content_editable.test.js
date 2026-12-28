@@ -100,6 +100,19 @@ test("Set contenteditable to false on elements that have the o_not_editable clas
     expect(":iframe .target").toHaveAttribute("contenteditable", "false");
 });
 
+test("Set contenteditable to false on embedded fields that are not savable", async () => {
+    await setupWebsiteBuilder(`
+        <section>
+            <p class="view-text">
+                <span class="no-access" data-oe-expression="blog.name" data-oe-render-type="field">Blog</span>
+                <span class="readonly" data-oe-model="blog.blog" data-oe-id="1" data-oe-field="name" data-oe-type="char" data-oe-expression="blog.name" data-oe-render-type="field" data-oe-readonly="1">Blog</span>
+            </p>
+        </section>
+    `);
+    expect(":iframe .no-access").toHaveProperty("isContentEditable", false);
+    expect(":iframe .readonly").toHaveProperty("isContentEditable", false);
+});
+
 test("Set contenteditable to false on empty arch field", async () => {
     await setupWebsiteBuilder("");
     expect(":iframe #wrap").toHaveAttribute("contenteditable", "false");
