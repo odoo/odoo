@@ -26,7 +26,7 @@ import {
     toggleMenuItemOption,
     toggleSearchBarMenu,
 } from "@web/../tests/web_test_helpers";
-import { Foo, Partner, defineSearchBarModels } from "./models";
+import { Foo, ParentModel, Partner, defineSearchBarModels } from "./models";
 
 import { SearchBar } from "@web/search/search_bar/search_bar";
 import { SearchBarMenu } from "@web/search/search_bar_menu/search_bar_menu";
@@ -1039,6 +1039,48 @@ test("group by properties", async () => {
     await animationFrame();
     expect(searchBar.env.searchModel.groupBy).toEqual(["properties.my_datetime:quarter"]);
     expect(getFacetTexts()).toEqual(["My Datetime: Quarter"]);
+});
+
+test("group by properties of two properties fields with the same parent", async () => {
+    Foo._fields.other_properties = fields.Properties({
+        definition_record: "parent_id",
+        definition_record_field: "other_properties_definition",
+    });
+    ParentModel._fields.other_properties_definition = fields.PropertiesDefinition();
+    const definitions = {
+        properties_definition: [{ name: "my_text", type: "text", string: "My Text" }],
+        other_properties_definition: [
+            { name: "my_integer", type: "integer", string: "My Integer" },
+        ],
+    };
+    onRpc("web_search_read", ({ kwargs }) => {
+        const fieldName = Object.keys(definitions).find((name) => name in kwargs.specification);
+        return {
+            records: [
+                {
+                    id: 1337,
+                    display_name: "First Parent",
+                    [fieldName]: definitions[fieldName],
+                },
+            ],
+        };
+    });
+    await mountWithSearch(SearchBar, {
+        resModel: "foo",
+        searchViewId: false,
+        searchViewArch: `
+            <search>
+                <filter string="Properties" name="properties" context="{'group_by': 'properties'}"/>
+                <filter string="Other Properties" name="other_properties" context="{'group_by': 'other_properties'}"/>
+            </search>
+        `,
+        hideCustomGroupBy: true,
+        searchMenuTypes: ["groupBy"],
+    });
+    await contains(".o_searchview_dropdown_toggler").click();
+    await contains(queryAll`.o_accordion_toggle`[0]).click();
+    await animationFrame();
+    expect(queryAllTexts`.o_accordion_values .dropdown-item`).toEqual(["My Text"]);
 });
 
 test("shorten descriptions of long lists", async function () {
