@@ -437,6 +437,14 @@ class TestUi(TestPointOfSaleHttpCommon, OnlinePaymentCommon):
         self.assertEqual(current_session.state, 'closed', 'Session was not properly closed')
         self.assertEqual(order.state, 'done')
 
+        # The transfer of the online payment is not an invoice: it goes to the closing journal
+        transfer_move = self.env['account.move'].search([
+            ('ref', '=like', 'Transfer Online payment%'),
+            ('company_id', '=', self.pos_config.company_id.id),
+        ])
+        self.assertTrue(transfer_move)
+        self.assertEqual(transfer_move.journal_id, self.pos_config.closing_journal_id)
+
     def test_no_second_online_payment_before_post_processing(self):
         order = self._open_session_fake_cashier_unpaid_order()
         payment_context = self._fake_open_pos_order_pay_page(order.id, order.access_token)

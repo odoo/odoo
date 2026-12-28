@@ -2171,6 +2171,53 @@ class TestPosAccounting(CommonPosTest):
         self.assertEqual(session.sale_move_ids.move_type, 'out_invoice')
         self.assertEqual(session.sale_move_ids.amount_total, 10.6)
 
+    def test_default_invoice_journal(self):
+        """ A new PoS invoices in the Sales journal of the chart of accounts, even when another
+        sales journal comes first, or else in another sales journal, never in the closing one.
+        """
+        main_journal = self.company_data['default_journal_sale']
+        sales_journals = self.env['account.journal'].search([
+            ('company_id', '=', self.company.id),
+            ('type', '=', 'sale'),
+        ])
+        first_journal = main_journal.copy({'name': 'First Sales', 'code': 'FIRST', 'sequence': 0})
+
+        config = self.env['pos.config'].create({'name': 'Main journal'})
+        self.assertEqual(config.journal_id, main_journal)
+        self.assertEqual(config.closing_journal_id.code, 'POSC')
+
+        sales_journals.filtered(lambda journal: journal.code != 'POSC').active = False
+        config = self.env['pos.config'].create({'name': 'Other journal'})
+        self.assertEqual(config.journal_id, first_journal)
+
+        first_journal.active = False
+        config = self.env['pos.config'].create({'name': 'No journal'})
+        self.assertFalse(config.journal_id)
+
+    def test_closing_replaces_orders_journal_of_wrong_type(self):
+        """ Closing a session replaces an Orders journal that is not a sales one by the main
+        Sales journal, and keeps it when the company has no sales journal to replace it.
+        """
+        main_journal = self.company_data['default_journal_sale']
+        misc_journal = self.company_data['default_journal_misc']
+
+        def close_session_with_misc_journal():
+            self.pos_config_usd.journal_id = misc_journal
+            self.open_new_session()
+            self.create_pos_order(payments=[[self.cash_pm, 10.6]], lines=[[self.product_6, 1]])
+            self.close_pos_session()
+
+        close_session_with_misc_journal()
+        self.assertEqual(self.pos_config_usd.journal_id, main_journal)
+
+        self.env['account.journal'].search([
+            ('company_id', '=', self.company.id),
+            ('type', '=', 'sale'),
+            ('code', '!=', 'POSC'),
+        ]).active = False
+        close_session_with_misc_journal()
+        self.assertEqual(self.pos_config_usd.journal_id, misc_journal)
+
     def test_closing_untaxed_line_keeps_global_rounding_delta(self):
         """ With global rounding, the base delta of an order can be allocated to an
         untaxed line. It must be kept in the closing entry or the move is unbalanced.

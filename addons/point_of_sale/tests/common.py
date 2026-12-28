@@ -329,7 +329,7 @@ class PosHttpCommon(CommonPosTest, HttpCase):
     @contextmanager
     def with_new_session(self, config=None, user=None):
         config = config or self.main_pos_config
-        # Open as the PoS user, but close as admin: closing may create the PoS journal.
+        # Open as the PoS user, but close as admin.
         config.with_user(user or self.pos_user).open_ui()
         yield config.current_session_id
         self.close_pos_session(config=config)
@@ -647,9 +647,6 @@ class TestPoSCommon(CommonPosTest):
         cls.tax_received_account = cls.company_data['default_account_tax_sale']
         cls.sales_account = cls.company_data['default_account_revenue']
         cls.sale_account = cls.company.income_account_id
-
-        # Legacy PoS users close sessions: prepare the session journal beforehand.
-        cls.env['account.journal']._ensure_company_account_journal()
 
         cls.group_user._apply_group(cls.group_product_pricelist)
 
