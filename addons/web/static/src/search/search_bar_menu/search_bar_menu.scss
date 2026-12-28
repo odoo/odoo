@@ -33,6 +33,8 @@ $o-search-bar-menu-max-width: calc(100vw - #{map-get($spacers, 3) * 2 });
     }
 
     @include media-breakpoint-up(lg) {
+        grid-auto-flow: column;
+
         .o_dropdown_container {
             max-width: calc(#{$o-search-bar-menu-max-width} / 6);
         }
