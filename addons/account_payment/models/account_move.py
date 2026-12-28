@@ -61,11 +61,12 @@ class AccountMove(models.Model):
         enabled_feature = self.env['ir.config_parameter'].sudo().get_bool(
             'account_payment.enable_portal_payment'
         )
+        amount_due = self._get_invoice_next_payment_values().get('amount_due', 0)
         return enabled_feature and bool(
             (self.amount_residual or not transactions)
             and self.state == 'posted'
             and self.payment_state in ('not_paid', 'in_payment', 'partial')
-            and not self.currency_id.is_zero(self.amount_residual)
+            and self.currency_id.compare_amounts(amount_due, 0) > 0
             and self.amount_total
             and self.move_type == 'out_invoice'
             and not pending_transactions
@@ -83,10 +84,11 @@ class AccountMove(models.Model):
         enabled_feature = self.env['ir.config_parameter'].sudo().get_bool(
             'account_payment.enable_portal_payment'
         )
+        amount_due = self._get_invoice_next_payment_values().get('amount_due', 0)
         errors = []
         if not enabled_feature:
             errors.append(_("This invoice cannot be paid online."))
-        if transactions or self.currency_id.is_zero(self.amount_residual):
+        if transactions or self.currency_id.compare_amounts(amount_due, 0) <= 0:
             errors.append(_("There is no amount to be paid."))
         if self.state != 'posted':
             errors.append(_("This invoice isn't posted."))
