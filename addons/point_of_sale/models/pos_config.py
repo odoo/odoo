@@ -188,9 +188,6 @@ class PosConfig(models.Model):
     has_active_session = fields.Boolean(compute='_compute_current_session')
     manual_discount = fields.Boolean(string="Line Discounts", default=True)
     auto_validate_electronic_payment = fields.Boolean(default=True, help="Automatically validates orders paid with an electronic payment (terminals, qr codes, ...).")
-    trusted_config_ids = fields.Many2many("pos.config", relation="pos_config_trust_relation", column1="is_trusting",
-                                          column2="is_trusted", string="Trusted Point of Sale Configurations",
-                                          ui_domain="[('company_id', '=', company_id)]")
     access_token = fields.Char("Access Token", default=lambda self: uuid4().hex[:16])
     show_product_images = fields.Boolean(string="Show Product Images", help="Show product images in the Point of Sale interface.", default=True)
     show_category_images = fields.Boolean(string="Show Category Images", help="Show category images in the Point of Sale interface.", default=True)
@@ -271,18 +268,10 @@ class PosConfig(models.Model):
             'records': records,
         })
 
-        for config in self.trusted_config_ids:
-            config._notify('SYNCHRONISATION', {
-                'static_records': static_records,
-                'session_id': config.current_session_id.id,
-                'login_number': 0,
-                'records': records,
-            })
-
-    def _get_paid_orders_config_domain(self):
-        """Domain on pos.order matching configs whose paid orders are visible from this config."""
+    def _get_shared_orders_domain(self):
+        """Domain on pos.order matching the orders accessible from this config."""
         self.ensure_one()
-        return Domain('config_id', 'in', (self | self.trusted_config_ids).ids)
+        return Domain('config_id', '=', self.id)
 
     def read_config_open_orders(self, domain, record_ids=[]):
         delete_record_ids = {}
@@ -657,13 +646,6 @@ class PosConfig(models.Model):
                                             "A new cash payment method should be created for this Point of Sale."))
                 if len(cash_method.journal_id.pos_payment_method_ids) > 1:
                     raise ValidationError(_("You cannot use the same journal on multiples cash payment methods."))
-
-    @api.constrains('trusted_config_ids')
-    def _check_trusted_config_ids_currency(self):
-        for config in self:
-            for trusted_config in config.trusted_config_ids:
-                if trusted_config.currency_id != config.currency_id:
-                    raise ValidationError(_("You cannot share open orders with configuration that does not use the same currency."))
 
     def _check_header_footer(self, values):
         if not (self.env.su or self.env.user._is_admin()) and {'use_header_or_footer', 'receipt_header', 'receipt_footer'} & values.keys():
@@ -1114,12 +1096,6 @@ class PosConfig(models.Model):
             'res_id': self.id,
             'context': {'pos_config_open_modal': True},
         }
-
-    def _add_trusted_config_id(self, config_id):
-        self.trusted_config_ids += config_id
-
-    def _remove_trusted_config_id(self, config_id):
-        self.trusted_config_ids -= config_id
 
     def _get_payment_method(self, payment_type):
         for pm in self.payment_method_ids:

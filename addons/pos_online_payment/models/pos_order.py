@@ -33,9 +33,9 @@ class PosOrder(models.Model):
             next online payment amount, otherwise, the next online payment amount
             is unchanged.
             If next_online_payment_amount is 0 and the order has no successful
-            online payment, is in draft state, is not a restaurant order and the
-            pos.config has no trusted config, then the order is deleted from the
-            database, because it was probably added for the online payment flow.
+            online payment, is in draft state and is not a restaurant order, then
+            the order is deleted from the database, because it was probably added
+            for the online payment flow.
         """
         self.ensure_one()
         is_paid = self.state in ('paid', 'done')
@@ -52,7 +52,7 @@ class PosOrder(models.Model):
             'amount_unpaid': self.get_amount_unpaid(),
         }
         if not isinstance(next_online_payment_amount, bool):
-            if tools.float_is_zero(next_online_payment_amount, precision_rounding=self.currency_id.rounding) and len(online_payments) == 0 and self.state == 'draft' and not self.config_id.module_pos_restaurant and len(self.config_id.trusted_config_ids) == 0:
+            if tools.float_is_zero(next_online_payment_amount, precision_rounding=self.currency_id.rounding) and len(online_payments) == 0 and self.state == 'draft' and not self.config_id.module_pos_restaurant:
                 self.sudo()._clean_payment_lines()  # Needed to delete the order
                 return_data['deleted'] = True
             elif self._check_next_online_payment_amount(next_online_payment_amount):

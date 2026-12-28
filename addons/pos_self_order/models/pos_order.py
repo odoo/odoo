@@ -60,6 +60,25 @@ class PosOrder(models.Model):
         for config in config_ids:
             config.notify_synchronisation(config.current_session_id.id, self.env.context.get('device_identifier', 0))
             config._notify('ORDER_STATE_CHANGED', {})
+        order_ids.filtered(lambda order: order.state in ('draft', 'cancel'))._notify_restaurants()
+
+    def _notify_restaurants(self):
+        """Kiosk orders are shared with all the restaurants of the company."""
+        kiosk_orders = self.filtered(lambda order: order.source == 'kiosk')
+        sessions = self.env['pos.session'].search([
+            ('state', '!=', 'closed'),
+            ('config_id', 'not in', kiosk_orders.config_id.ids),
+            ('config_id.company_id', 'in', kiosk_orders.company_id.ids),
+            ('config_id.module_pos_restaurant', '=', True),
+            ('config_id.self_ordering_mode', '!=', 'kiosk'),
+        ])
+        for session in sessions:
+            session.config_id.notify_synchronisation(session.id, 0)
+
+    def action_pos_order_paid(self):
+        result = super().action_pos_order_paid()
+        self._notify_restaurants()
+        return result
 
     def _send_self_order_receipt(self):
         self.ensure_one()

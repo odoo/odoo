@@ -158,23 +158,6 @@ class TestSelfOrderDataLoading(SelfOrderCommonTest):
             "Other config's session should NOT be in pos.session records of this config")
 
     # -------------------------------------------------------------------------
-    # _self_ordering flag injected into pos.session
-    # -------------------------------------------------------------------------
-
-    def test_load_self_data_session_has_self_ordering_flag(self):
-        """_load_pos_data_read on pos.session must inject the '_self_ordering' flag."""
-        config = self._open_self_order_config(mode='kiosk')
-        data = config.current_session_id.load_data()
-
-        session_records = data.get('pos.session', {}).get('records', [])
-        self.assertTrue(session_records, "pos.session records should not be empty")
-        session_record = session_records[0]
-        self.assertIn('_self_ordering', session_record,
-            "pos.session record should have '_self_ordering' flag injected")
-        self.assertTrue(session_record['_self_ordering'],
-            "'_self_ordering' should be True when at least one kiosk/mobile config is active")
-
-    # -------------------------------------------------------------------------
     # relations metadata
     # -------------------------------------------------------------------------
 

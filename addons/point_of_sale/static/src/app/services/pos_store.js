@@ -1893,11 +1893,11 @@ export class PosStore extends WithLazyGetterTrap {
         await this.syncAllOrders();
         return await this.data.loadServerOrders(this.getServerOrdersDomain().toList());
     }
+    getSharedOrdersDomain() {
+        return new Domain([["config_id", "=", this.config.id]]);
+    }
     getServerOrdersDomain() {
-        return new Domain([
-            ["config_id", "in", [...this.config.raw.trusted_config_ids, this.config.id]],
-            ["state", "=", "draft"],
-        ]);
+        return Domain.and([this.getSharedOrdersDomain(), [["state", "=", "draft"]]]);
     }
     getScannedOrderUuid(code) {
         if (!/^https?:\/\//.test(code || "")) {
@@ -1910,10 +1910,9 @@ export class PosStore extends WithLazyGetterTrap {
         try {
             // Always try to fetch the order from the server first in case of
             // modification on another device.
-            const [order] = await this.data.loadServerOrders([
-                ["uuid", "=", uuid],
-                ["config_id", "in", [...this.config.raw.trusted_config_ids, this.config.id]],
-            ]);
+            const [order] = await this.data.loadServerOrders(
+                Domain.and([this.getSharedOrdersDomain(), [["uuid", "=", uuid]]]).toList()
+            );
             return order;
         } catch (error) {
             if (error instanceof ConnectionLostError) {

@@ -221,9 +221,11 @@ class PosConfig(models.Model):
             'use_pricelist', 'pricelist_id', 'available_pricelist_ids', 'iface_tax_included',
         }
 
-    def _get_paid_orders_config_domain(self):
-        kiosk_domain = Domain('config_id.self_ordering_mode', '=', 'kiosk') & Domain('config_id.company_id', '=', self.company_id.id)
-        return super()._get_paid_orders_config_domain() | kiosk_domain
+    def _get_shared_orders_domain(self):
+        domain = super()._get_shared_orders_domain()
+        if not self.module_pos_restaurant:
+            return domain
+        return domain | Domain([('company_id', '=', self.company_id.id), ('source', '=', 'kiosk')])
 
     def _ensure_public_attachments(self):
         attachments = self.self_ordering_image_background_ids | self.self_ordering_image_home_ids
@@ -407,8 +409,9 @@ class PosConfig(models.Model):
         return super().close_ui()
 
     def action_close_kiosk_session(self):
-        if self.current_session_id and self.current_session_id.order_ids:
-            self.current_session_id.order_ids.filtered(lambda o: o.state == 'draft').unlink()
+        draft_orders = self.current_session_id.order_ids.filtered(lambda o: o.state == 'draft')
+        draft_orders._notify_restaurants()
+        draft_orders.unlink()
 
         self._notify('STATUS', {'status': 'closed'})
         return self.current_session_id.close_session_from_ui()

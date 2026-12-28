@@ -53,14 +53,14 @@ test("_getConnectedCashier", async () => {
     const store = await setupPosEnv();
     expect(store.accessRight._getConnectedCashier().id).toBe(2);
 });
-test("selectCashier does not list the cashier of a trusted config's order", async () => {
+test("selectCashier does not list the cashier of another config's order", async () => {
     const store = await setupPosEnv();
     store.setCashier(store.models["hr.employee"].get(2));
-    const trustedConfigId = MockServer.env["pos.config"].create({});
-    const trustedEmployeeId = MockServer.env["hr.employee"].create({ name: "Trusted Employee" });
+    const otherConfigId = MockServer.env["pos.config"].create({});
+    const otherEmployeeId = MockServer.env["hr.employee"].create({ name: "Other Employee" });
     MockServer.env["pos.order"].create({
-        config_id: trustedConfigId,
-        employee_id: trustedEmployeeId,
+        config_id: otherConfigId,
+        employee_id: otherEmployeeId,
         state: "draft",
     });
     await store.deviceSync.readDataFromServer();

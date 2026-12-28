@@ -2,7 +2,7 @@ import { test, expect, describe } from "@odoo/hoot";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { getFilledOrder } from "@point_of_sale/../tests/unit/utils";
 import { setupPoSEnvForSelfOrder } from "../../utils";
-import { onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { MockServer, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
 
 definePosModels();
 
@@ -41,6 +41,30 @@ describe("pos_store.js", () => {
         expect(store.tableHasOrders(table)).toBe(false);
         expect(store.getActiveOrdersOnTable(table)).toHaveLength(0);
         expect(store.getTableOrders(table)).toHaveLength(0);
+    });
+
+    test("kiosk orders are only shared with restaurants", async () => {
+        const store = await setupPoSEnvForSelfOrder();
+        const kioskConfig = MockServer.env["pos.config"].create({});
+        const [kioskOrder, posOrder] = ["kiosk", "pos"].map((source) =>
+            MockServer.env["pos.order"].create({
+                source,
+                state: "draft",
+                config_id: kioskConfig,
+                company_id: store.config.company_id.id,
+                session_id: store.session.id,
+                lines: [],
+            })
+        );
+        const getSharedOrderIds = () =>
+            MockServer.env["pos.order"].search(store.getServerOrdersDomain().toList());
+
+        store.config.module_pos_restaurant = true;
+        expect(getSharedOrderIds()).toInclude(kioskOrder);
+        expect(getSharedOrderIds()).not.toInclude(posOrder);
+
+        store.config.module_pos_restaurant = false;
+        expect(getSharedOrderIds()).not.toInclude(kioskOrder);
     });
 
     test("notifies the POS cashier when a new self order arrives", async () => {

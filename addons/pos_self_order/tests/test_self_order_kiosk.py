@@ -79,7 +79,7 @@ class TestSelfOrderKiosk(SelfOrderCommonTest):
         self.pos_config.current_session_id.set_opening_control(0, "")
         self_route = self.pos_config._get_self_order_route()
         self.start_tour(self_route, "test_duplicate_order_kiosk")
-        orders = self.env['pos.order'].search(['&', ('state', '=', 'draft'), '|', ('config_id', '=', self.pos_config.id), ('config_id', 'in', self.pos_config.trusted_config_ids.ids)])
+        orders = self.env['pos.order'].search([('state', '=', 'draft'), ('config_id', '=', self.pos_config.id)])
         self.assertEqual(len(orders), 1)
 
     def test_self_order_language_changes(self):
@@ -124,8 +124,8 @@ class TestSelfOrderKiosk(SelfOrderCommonTest):
             'use_pricelist': True,
         })
         cashier_pos = self.env['pos.config'].create({
-            'name': 'Shop',
-            'module_pos_restaurant': False,
+            'name': 'Restaurant',
+            'module_pos_restaurant': True,
             'cash_control': False,
         })
 
@@ -249,13 +249,17 @@ class TestSelfOrderKiosk(SelfOrderCommonTest):
             self.env['product.product']
         )
 
-    def test_kiosk_paid_order_visible_in_other_pos(self):
-        classic_config = self.pos_config.copy()
+    def test_kiosk_order_only_shared_with_restaurants(self):
+        restaurant, shop = self.pos_config.copy(), self.pos_config.copy()
+        restaurant.module_pos_restaurant = True
+        shop.module_pos_restaurant = False
+        for config in (restaurant, shop):
+            self.env['pos.session'].create({'user_id': self.pos_user.id, 'config_id': config.id})
         self.pos_config.write({'self_ordering_mode': 'kiosk'})
         self.pos_config.with_user(self.pos_user).open_ui()
         order = self.env['pos.order'].create({
             'session_id': self.pos_config.current_session_id.id,
-            'state': 'paid',
+            'source': 'kiosk',
             'amount_total': 0,
             'amount_paid': 0,
             'amount_tax': 0,
@@ -267,8 +271,18 @@ class TestSelfOrderKiosk(SelfOrderCommonTest):
             })],
         })
 
-        result = self.env['pos.order'].search_order_ids(classic_config.id, [], 80, 0)
-        self.assertIn(order.id, [order_id for order_id, _ in result['ordersInfo']])
+        notified = []
+        with patch.object(self.env.registry['pos.config'], 'notify_synchronisation', lambda config, *args: notified.append(config)):
+            order._send_notification(order)
+            self.assertEqual(notified.count(restaurant), 1)
+            order.action_pos_order_paid()
+            order._send_notification(order)
+            self.assertEqual(notified.count(restaurant), 2)
+        self.assertNotIn(shop, notified)
+
+        for config, expected in ((restaurant, [order.id]), (shop, [])):
+            result = self.env['pos.order'].search_order_ids(config.id, [], 80, 0)
+            self.assertEqual([order_id for order_id, _ in result['ordersInfo']], expected)
 
     def test_kiosk_reloads_on_config_change(self):
         self.pos_config.write({'self_ordering_mode': 'kiosk'})

@@ -3,19 +3,18 @@ import { patch } from "@web/core/utils/patch";
 import { Domain } from "@web/core/domain";
 
 patch(PosStore.prototype, {
-    getServerOrdersDomain() {
-        const base = super.getServerOrdersDomain();
-        if (this.session._self_ordering) {
-            return Domain.or([
-                base,
-                new Domain([
-                    ["company_id", "=", this.config.company_id.id],
-                    ["state", "=", "draft"],
-                    ["source", "=", "kiosk"],
-                ]),
-            ]);
+    getSharedOrdersDomain() {
+        const domain = super.getSharedOrdersDomain();
+        if (!this.config.module_pos_restaurant) {
+            return domain;
         }
-        return base;
+        return Domain.or([
+            domain,
+            [
+                ["company_id", "=", this.config.company_id.id],
+                ["source", "=", "kiosk"],
+            ],
+        ]);
     },
     async redirectToQrForm() {
         const user_data = await this.data.call("pos.config", "get_pos_qr_order_data", [
