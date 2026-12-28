@@ -67,42 +67,18 @@ $o-wslides-fs-side-width: 300px;
         }
 
         i.o_wslides_js_quiz_icon:hover {
-            color: black !important;
-        }
-
-        .o_wslides_js_quiz_validation_error, .o_wslides_js_quiz_submit_error {
-            display: inline-block;  /* not using d-inline-block to avoid messing with d-none */
-        }
-    }
-
-    .o_wslides_js_lesson_quiz_question {
-        .list-group-item  {
-            font-size: 1rem;
-
-            input:checked + i[data-icon="circle"] {
-                color: var(--primary) !important;
-            }
-        }
-
-        &.disabled {
-            opacity: 0.5;
-            pointer-events: none;
-        }
-
-        &.completed-disabled{
-            pointer-events: none;
+            color: var(--body-color) !important;
         }
     }
 
     a.o_wslides_js_quiz_is_correct {
-        color: black;
         input:checked + i[data-icon="check_circle"]:not(.oi-filled) {
             color: var(--o-bs-success) !important;
         }
     }
 
     .o_wslides_js_quiz_sequence_highlight {
-        background-color: #1252F3;
+        background-color: var(--primary);
         height: 1px;
         z-index: 3;
 
@@ -1173,6 +1149,41 @@ li.o_wslides_fs_sidebar_list_item.active {
 
 .o_wslides_slide_upload_loading {
     background-color: rgba(0, 0, 0, .3);
+}
+
+/* Same look as .o_survey_choice_btn, whose stylesheet is only loaded on the survey pages */
+.o_wslides_quiz_answer {
+    background-color: color-mix(in srgb, currentColor 4%, var(--body-bg));
+    cursor: pointer;
+
+    &:hover {
+        background-color: color-mix(in srgb, currentColor 8%, var(--body-bg));
+    }
+
+    &:has(input:checked) {
+        @if (lightness($body-bg) > 50%) {
+            background-color: var(--o-bs-primary-bg-subtle);
+            color: var(--o-bs-primary-text-emphasis);
+        } @else {
+            background-color: color-mix(in srgb, var(--primary) 40%, transparent);
+        }
+    }
+
+    &:focus-within {
+        outline: 2px solid var(--primary);
+        outline-offset: -2px;
+    }
+
+    &:has(input:disabled) {
+        cursor: default;
+        pointer-events: none;
+    }
+
+    &.bg-success-subtle input {
+        border-color: var(--o-bs-success);
+        background-color: var(--o-bs-success);
+        opacity: 1;
+    }
 }
 
 .o_wslides_quiz_modal {

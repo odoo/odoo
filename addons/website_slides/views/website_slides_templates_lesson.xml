@@ -409,67 +409,74 @@
         t-att-data-channel-can-upload="slide.channel_id.can_upload"
         t-att-data-signup-allowed="signup_allowed"
         t-att-data-session-answers="session_answers">
-        <t t-foreach="slide_questions" t-as="question">
-            <t t-call="website_slides.lesson_content_quiz_question"/>
-        </t>
-        <t t-if="slide.channel_id.can_upload" t-call="website_slides.lesson_content_quiz_add_buttons"/>
-        <div class="o_wslides_js_lesson_quiz_validation pt-3"/>
+        <div class="rounded border pt-4 pt-md-5 bg-body">
+            <t t-foreach="slide_questions" t-as="question">
+                <t t-call="website_slides.lesson_content_quiz_question"/>
+            </t>
+            <div t-if="slide.channel_id.can_upload" class="px-4 px-md-5 pb-4 pb-md-5">
+                <t t-call="website_slides.lesson_content_quiz_add_buttons"/>
+            </div>
+            <div class="o_wslides_js_lesson_quiz_validation border-top px-4 px-md-5 py-4"/>
+        </div>
     </div>
 </template>
 
 <template id="lesson_content_quiz_question" name="Lesson: Quiz question template">
-    <div t-att-class="'o_wslides_js_lesson_quiz_question mt-3 %s' % ('completed-disabled' if slide_completed else ('disabled' if not (slide.channel_id.is_member or slide.is_preview) else ''))"
+    <t t-set="can_edit_quiz" t-value="slide.channel_id.can_upload and not slide_completed"/>
+    <t t-set="can_answer" t-value="not slide_completed and (slide.channel_id.is_member or slide.is_preview)"/>
+    <div class="o_wslides_js_lesson_quiz_question px-4 px-md-5 pb-4 pb-md-5"
          t-att-data-question-id="question['id']" t-att-data-title="question['question']" >
-        <div class="row d-flex mb-2 mx-0">
-            <div class="h4">
-                <small class="text-muted">
-                    <i class="o_wslides_js_quiz_icon o_wslides_js_quiz_sequence_handler oi me-1 text-muted" data-icon="menu" t-if="slide.channel_id.can_upload and not slide_completed" role="button" aria-label="Reorder question"/>
+        <div class="d-flex align-items-start gap-2 mb-2">
+            <h2 class="h5 d-flex flex-grow-1 gap-2 mb-0">
+                <span t-if="can_edit_quiz" class="flex-shrink-0 text-muted">
+                    <i class="o_wslides_js_quiz_icon o_wslides_js_quiz_sequence_handler oi" data-icon="drag_indicator" role="button" aria-label="Reorder question"/>
                     <t t-if="question_index != NoneType"><span class="o_wslides_quiz_question_sequence" t-out="question_index+1"/>.</t>
                     <t t-else=""><span class="o_wslides_quiz_question_sequence" t-out="question['sequence']"/>.</t>
-                </small>
-                <span t-out="question['question']"/>
-            </div>
-            <div class="ms-auto o_wslides_js_quiz_edit_del" t-if="slide.channel_id.can_upload and not slide_completed" >
-                <i class="o_wslides_js_quiz_icon o_wslides_js_quiz_edit_question oi p-1 text-muted" data-icon="pencil_square" role="button" aria-label="Edit question"></i>
-                <i class="o_wslides_js_quiz_icon o_wslides_js_quiz_delete_question oi oi-filled p-1 text-muted" data-icon="delete" role="button" aria-label="Delete question"></i>
+                </span>
+                <span class="text-break" t-out="question['question']"/>
+            </h2>
+            <div class="o_wslides_js_quiz_edit_del flex-shrink-0" t-if="can_edit_quiz">
+                <button type="button" class="o_wslides_js_quiz_edit_question btn btn-sm btn-light" title="Edit question" aria-label="Edit question">
+                    <i class="oi" data-icon="edit" role="img" aria-hidden="true"/>
+                </button>
+                <button type="button" class="o_wslides_js_quiz_delete_question btn btn-sm btn-light" title="Delete question" aria-label="Delete question">
+                    <i class="oi" data-icon="delete" role="img" aria-hidden="true"/>
+                </button>
             </div>
         </div>
-        <div class="list-group">
+        <div class="d-flex flex-column gap-2" role="radiogroup" t-att-aria-label="question['question']">
             <t t-foreach="question['answer_ids']" t-as="answer">
-                <a t-att-data-answer-id="answer['id']" href="#"
+                <t t-set="is_solution" t-value="slide_completed and answer['is_correct']"/>
+                <label t-att-data-answer-id="answer['id']"
                     t-att-data-text="answer['text_value']" t-att-data-is-correct="answer['is_correct']" t-att-data-comment="answer['comment']"
-                    t-att-class="'o_wslides_quiz_answer list-group-item list-group-item-action d-flex align-items-center %s' % ('list-group-item-success' if slide_completed and answer['is_correct'] else '')">
-                    <label class="my-0 d-flex align-items-center justify-content-center me-2">
-                        <input type="radio"
-                            t-att-name="question['id']"
-                            t-att-value="answer['id']"
-                            class="d-none"
-                            t-att-disabled="True if not slide.channel_id.is_member or slide_completed else ''"/>
-                        <i t-att-class="'oi oi-filled text-400 %s' % ('d-none' if slide_completed and answer['is_correct'] else '')" data-icon="circle" role="img" aria-label="Answer not set"/>
-                        <i class="oi oi-filled text-danger d-none" data-icon="cancel" role="img" aria-label="Wrong answer"></i>
-                        <i t-att-class="'oi oi-filled text-success %s' % ('d-none' if not (slide_completed and answer['is_correct']) else '')" data-icon="check_circle" role="img" aria-label="Correst answer"></i>
-                    </label>
-                    <span t-out="answer['text_value']"/>
-                </a>
-                <t t-if="slide_completed and answer['is_correct']" t-set="correct_answer_comment" t-value="answer['comment']"/>
+                    t-attf-class="o_wslides_quiz_answer d-flex align-items-center gap-2 rounded py-2 px-3 #{'bg-success-subtle text-success-emphasis' if is_solution else ''}">
+                    <input type="radio"
+                        class="form-check-input flex-shrink-0 position-relative m-0"
+                        t-att-name="question['id']"
+                        t-att-value="answer['id']"
+                        t-att-checked="'checked' if is_solution else None"
+                        t-att-disabled="None if can_answer else 'disabled'"/>
+                    <span class="text-break" t-out="answer['text_value']"/>
+                    <i t-attf-class="oi ms-auto text-success #{'' if is_solution else 'd-none'}" data-icon="check" role="img" aria-label="Correct answer"/>
+                    <i class="oi ms-auto text-danger d-none" data-icon="close" role="img" aria-label="Wrong answer"/>
+                </label>
+                <t t-if="is_solution" t-set="correct_answer_comment" t-value="answer['comment']"/>
             </t>
-            <div t-attf-class="o_wslides_quiz_answer_info list-group-item list-group-item-info #{'' if correct_answer_comment else 'd-none'}">
-                <i class="oi" data-icon="info" role="img" aria-label="Info"/>
-                <span class="o_wslides_quiz_answer_comment ms-1">
-                    <t t-if="correct_answer_comment" t-out="correct_answer_comment"/>
-                </span>
-            </div>
+        </div>
+        <div t-attf-class="o_wslides_quiz_answer_info d-flex gap-1 mt-2 text-muted #{'' if correct_answer_comment else 'd-none'}">
+            <i class="oi lh-base" data-icon="info" role="img" aria-hidden="true"/>
+            <span class="o_wslides_quiz_answer_comment"><t t-out="correct_answer_comment"/></span>
         </div>
     </div>
 </template>
 
 <template id="lesson_content_quiz_add_buttons" name="Lesson: Quiz Add Buttons template">
-    <div class="o_wslides_js_lesson_quiz_new_question mt-3">
-        <a t-attf-class="o_wslides_js_quiz_add o_wslides_js_quiz_add_quiz btn btn-light border #{'d-none ' if slide.question_ids else ''}" role="button">
+    <div class="o_wslides_js_lesson_quiz_new_question">
+        <a t-attf-class="o_wslides_js_quiz_add o_wslides_js_quiz_add_quiz btn btn-light #{'d-none ' if slide.question_ids else ''}" role="button">
             <i class="oi me-2" data-icon="add" role="img" aria-hidden="true"/>
             <span>Add Quiz</span>
         </a>
-        <a t-attf-class="o_wslides_js_quiz_add o_wslides_js_quiz_add_question btn btn-light border ms-3 #{'' if slide.question_ids else 'd-none '}" role="button">
+        <a t-attf-class="o_wslides_js_quiz_add o_wslides_js_quiz_add_question btn btn-light #{'' if slide.question_ids else 'd-none '}" role="button">
             <i class="oi me-2" data-icon="add" role="img" aria-hidden="true"/>
             <span>Add Question</span>
         </a>

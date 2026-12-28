@@ -132,6 +132,7 @@ export class WebsiteSlidesQuizEdit extends Interaction {
     checkLocationHref() {
         if (window.location.href.includes("quiz_quick_create") && !this.quiz.questionCount) {
             this.onCreateQuestionClick();
+            this.updateContent();
         }
     }
 
