@@ -3,6 +3,7 @@ from ast import literal_eval
 from markupsafe import Markup
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 
 
 class HrJob(models.Model):
@@ -88,7 +89,7 @@ class HrJob(models.Model):
     def name_search(self, name='', domain=None, operator='ilike', limit=100):
         if self.env.context.get('show_matching_score_in_name'):
             records = self.search_fetch(
-                domain=[('id', 'not in', self.env.context.get('active_applicant_job_ids', []))],
+                domain=Domain('display_name', operator, name) & Domain(domain or Domain.TRUE),
                 field_names=['display_name'],
             )
             records = records.sorted(lambda a: (a.no_of_recruitment > 0, a.applicant_matching_score), reverse=True)[:limit]
