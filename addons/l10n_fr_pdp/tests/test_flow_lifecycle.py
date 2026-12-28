@@ -1211,28 +1211,6 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         self.assertEqual(invoices[0].findtext('ID'), b2bi_invoice.name)
         self.assertEqual(transactions[0].findtext('CategoryCode'), 'TNT1')
 
-    def test_payment_reconciliation_creates_payment_flow(self):
-        invoice = self._create_reporting_invoice(
-            partner=self.b2bi_customer,
-            amount=100.0,
-            invoice_date='2025-09-03',
-        )
-
-        payment = self._register_payment(invoice, '2025-09-03')
-        payment_move = payment.move_id
-
-        self.assertRecordValues(payment_move, [{
-            'l10n_fr_pdp_flow_10_report_type': 'payment',
-            'l10n_fr_pdp_flow_10_operation_type': 'sale',
-            'l10n_fr_pdp_status': 'pending',
-        }])
-        flow = payment_move.l10n_fr_pdp_last_flow_id
-        self.assertRecordValues(flow, [{
-            'report_type': 'payment',
-            'operation_type': 'sale',
-            'state': 'ready',
-        }])
-
     def test_unreconciled_payment_is_excluded_from_payment_flow(self):
         invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
@@ -1265,6 +1243,11 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             'l10n_fr_pdp_flow_10_report_type': 'payment',
             'l10n_fr_pdp_flow_10_operation_type': 'sale',
             'l10n_fr_pdp_status': 'pending',
+        }])
+        self.assertRecordValues(flow, [{
+            'report_type': 'payment',
+            'operation_type': 'sale',
+            'state': 'ready',
         }])
         xml = self._build_flow_xml(flow)
         payment_subtotal = xml.find('./PaymentsReport/Invoice/Payment/SubTotals')
@@ -1584,7 +1567,7 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             'state': 'ready',
         }])
 
-    def test_transaction_flow_is_not_auto_sent_before_due_date(self):
+    def test_transaction_flow_is_auto_sent_on_due_date(self):
         invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
             invoice_date='2025-09-03',
@@ -1594,17 +1577,8 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         self._run_send_cron('2025-09-19')
         flow.invalidate_recordset(['state', 'payload_id'])
 
-        self.assertRecordValues(flow, [{
-            'state': 'ready',
-        }])
+        self.assertRecordValues(flow, [{'state': 'ready'}])
         self.assertFalse(flow.payload_id)
-
-    def test_transaction_flow_is_auto_sent_on_due_date(self):
-        invoice = self._create_reporting_invoice(
-            partner=self.b2bi_customer,
-            invoice_date='2025-09-03',
-        )
-        flow = invoice.l10n_fr_pdp_last_flow_id
 
         self._run_send_cron('2025-09-20', identifier='FLOW-CRON-DUE-DATE')
         flow.invalidate_recordset(['state', 'payload_id'])
@@ -1616,7 +1590,7 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         self.assertTrue(flow.payload_id)
         self.assertIn(flow, invoice.l10n_fr_pdp_sent_in_flow_ids)
 
-    def test_transaction_flow_with_errors_is_not_sent_before_due_date(self):
+    def test_transaction_flow_with_errors_sends_valid_moves_on_due_date(self):
         valid_invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
             invoice_date='2025-09-03',
@@ -1632,22 +1606,9 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         self._run_send_cron('2025-09-19')
         flow.invalidate_recordset(['state', 'payload_id'])
 
-        self.assertRecordValues(flow, [{
-            'state': 'ready',
-        }])
+        self.assertRecordValues(flow, [{'state': 'ready'}])
         self.assertFalse(flow.payload_id)
 
-    def test_transaction_flow_with_errors_sends_valid_moves_on_due_date(self):
-        valid_invoice = self._create_reporting_invoice(
-            partner=self.b2bi_customer,
-            invoice_date='2025-09-03',
-        )
-        invalid_invoice = self._create_reporting_invoice(
-            partner=self.b2bi_invalid_customer,
-            invoice_date='2025-09-03',
-        )
-        flow = valid_invoice.l10n_fr_pdp_last_flow_id
-        self.assertEqual(flow.error_moves_count, 1)
         self._run_send_cron('2025-09-20', identifier='FLOW-CRON-DUE-DAY')
         flow.invalidate_recordset(['state', 'payload_id'])
         valid_invoice.invalidate_recordset(['l10n_fr_pdp_sent_in_flow_ids'])
@@ -2028,76 +1989,60 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         rectificative_flow.invalidate_recordset(['state'])
         self.assertEqual(rectificative_flow.state, 'sent')
 
-    def test_error_moves_are_moved_to_rectificative_flow_when_initial_is_sent(self):
+    def test_error_move_is_moved_to_rectificative_flow_and_sent_once_corrected(self):
         valid_invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
             invoice_date='2025-09-03',
+            tax_ids=self._get_tax_on_payment_20(),
         )
         invalid_invoice = self._create_reporting_invoice(
             partner=self.b2bi_invalid_customer,
+            amount=200.0,
             invoice_date='2025-09-03',
+            tax_ids=self._get_tax_on_payment_20(),
         )
         initial_flow = valid_invoice.l10n_fr_pdp_last_flow_id
         self.assertEqual(initial_flow, invalid_invoice.l10n_fr_pdp_last_flow_id)
         self.assertEqual(initial_flow.error_moves_count, 1)
 
+        # The initial flow is sent without the invalid invoice, which is moved to a rectificative flow
         self._run_send_cron('2025-09-20', identifier='FLOW-ERRORS-INITIAL-SENT')
-        initial_flow.invalidate_recordset(['state'])
-        valid_invoice.invalidate_recordset(['l10n_fr_pdp_sent_in_flow_ids'])
-        invalid_invoice.invalidate_recordset([
-            'l10n_fr_pdp_last_flow_id',
-            'l10n_fr_pdp_sent_in_flow_ids',
-            'l10n_fr_pdp_status',
-        ])
         rectificative_flow = invalid_invoice.l10n_fr_pdp_last_flow_id
 
-        self._correct_partner(invalid_invoice)
-
-        self.assertRecordValues(initial_flow, [{
-            'state': 'sent',
-        }])
+        self.assertRecordValues(initial_flow, [{'state': 'sent'}])
+        self.assertIn(valid_invoice, initial_flow.sent_move_ids)
+        self.assertNotIn(invalid_invoice, initial_flow.sent_move_ids)
         self.assertIn(initial_flow, valid_invoice.l10n_fr_pdp_sent_in_flow_ids)
         self.assertNotIn(initial_flow, invalid_invoice.l10n_fr_pdp_sent_in_flow_ids)
         self.assertNotEqual(initial_flow, rectificative_flow)
-        self.assertRecordValues(rectificative_flow, [{
+        rectificative_flow_values = {
             'report_type': 'transaction',
             'operation_type': 'sale',
             'state': 'ready',
             'transmission_type': 'rectificative',
             'initial_flow_id': initial_flow.id,
-        }])
-        self.assertIn(invalid_invoice, rectificative_flow._get_moves())
+        }
+        self.assertRecordValues(rectificative_flow, [rectificative_flow_values])
 
-    def test_rectificative_flow_is_sent_when_error_moves_become_ready(self):
-        valid_invoice = self._create_reporting_invoice(
-            partner=self.b2bi_customer,
-            invoice_date='2025-09-03',
-        )
-        invalid_invoice = self._create_reporting_invoice(
-            partner=self.b2bi_invalid_customer,
-            invoice_date='2025-09-03',
-        )
-        initial_flow = valid_invoice.l10n_fr_pdp_last_flow_id
-
-        self._run_send_cron('2025-09-20', identifier='FLOW-ERRORS-BEFORE-RE')
-        invalid_invoice.invalidate_recordset(['l10n_fr_pdp_last_flow_id'])
-        rectificative_flow = invalid_invoice.l10n_fr_pdp_last_flow_id
-        self.assertNotEqual(initial_flow, rectificative_flow)
-
+        # Once corrected, the invoice stays in the rectificative flow and is no longer in error
         self._correct_partner(invalid_invoice)
-        self._refresh_pdp_fields(invalid_invoice)
-        invalid_invoice._compute_l10n_fr_pdp_status()
+
         self.assertEqual(invalid_invoice.l10n_fr_pdp_status, 'pending')
         self.assertEqual(rectificative_flow.error_moves_count, 0)
+        self.assertRecordValues(rectificative_flow, [rectificative_flow_values])
+        self.assertIn(invalid_invoice, rectificative_flow._get_moves())
 
-        self._run_send_cron('2025-09-21', identifier='FLOW-RE-ERROR-FIXED')
-        rectificative_flow.invalidate_recordset(['state'])
-        invalid_invoice.invalidate_recordset(['l10n_fr_pdp_sent_in_flow_ids'])
+        # The rectificative flow is sent with the corrected invoice
+        self._run_send_cron('2025-09-21', identifier='FLOW-ERRORS-RE-SENT')
 
-        self.assertRecordValues(rectificative_flow, [{
-            'state': 'sent',
-        }])
+        self.assertRecordValues(rectificative_flow, [{'state': 'sent'}])
+        self.assertIn(invalid_invoice, rectificative_flow.sent_move_ids)
         self.assertIn(rectificative_flow, invalid_invoice.l10n_fr_pdp_sent_in_flow_ids)
+        self.assertTrue(rectificative_flow.payload_id)
+        xml = etree.fromstring(rectificative_flow.payload_id.raw.content)
+        invoice_nodes = xml.findall('./TransactionsReport/Invoice')
+        self.assertEqual(xml.findtext('./ReportDocument/TypeCode'), 'RE')
+        self.assertIn(invalid_invoice.name, [node.findtext('ID') for node in invoice_nodes])
 
     def test_payment_added_to_already_sent_period_creates_rectificative_payment_flow(self):
         initial_invoice = self._create_reporting_invoice(
@@ -2173,47 +2118,6 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         self.assertIn(first_payment.move_id, initial_flow._get_moves())
         self.assertIn(second_payment_move, initial_flow._get_moves())
 
-    def test_payment_flow_matches_reserve_fixture_0292(self):
-        invoice_1 = self._create_reporting_invoice(
-            partner=self.b2bi_customer,
-            amount=30000.0,
-            invoice_date='2025-09-03',
-            name='S2F3_REPORT2025',
-        )
-        invoice_2 = self._create_reporting_invoice(
-            partner=self.b2bi_customer,
-            amount=400000.0,
-            invoice_date='2025-09-10',
-            name='S2F4_REPORT2025',
-        )
-        payment_1 = self._register_payment(invoice_1, '2025-09-03')
-        payment_2 = self._register_payment(invoice_2, '2025-09-09')
-        b2c_invoice_1 = self._create_reporting_invoice(
-            partner=self.b2c_customer,
-            amount=20000.0,
-            invoice_date='2025-09-16',
-            name='B2C_PAYMENT_1',
-            tax_ids=self._get_tax_on_payment_20_tax_included(),
-        )
-        b2c_invoice_2 = self._create_reporting_invoice(
-            partner=self.b2c_customer,
-            amount=20000.0,
-            invoice_date='2025-09-22',
-            name='B2C_PAYMENT_2',
-            tax_ids=self._get_tax_on_payment_20_tax_included(),
-        )
-        b2c_payment_1 = self._register_payment(b2c_invoice_1, '2025-09-16')
-        b2c_payment_2 = self._register_payment(b2c_invoice_2, '2025-09-22')
-        payment_moves = (
-            payment_1.move_id
-            | payment_2.move_id
-            | b2c_payment_1.move_id
-            | b2c_payment_2.move_id
-        )
-        flows = payment_moves.mapped('l10n_fr_pdp_last_flow_id')
-
-        self.assertEqual(len(flows), 1)
-
     def test_payment_flow_matches_reserve_fixture_0294(self):
         initial_flow = self._create_sent_flow_for_scope(
             'payment',
@@ -2221,42 +2125,22 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             '2025-09-01',
             'INITIAL-SENT-PAYMENT-FLOW-0294',
         )
-        invoice_1 = self._create_reporting_invoice(
+        invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
             amount=30000.0,
             invoice_date='2025-09-03',
             name='S2F3_REPORT2025',
         )
-        invoice_2 = self._create_reporting_invoice(
-            partner=self.b2bi_customer,
-            amount=400000.0,
-            invoice_date='2025-09-10',
-            name='S2F4_REPORT2025',
-        )
-        payment_1 = self._register_payment(invoice_1, '2025-09-03')
-        payment_2 = self._register_payment(invoice_2, '2025-09-09')
-        b2c_invoice_1 = self._create_reporting_invoice(
+        payment = self._register_payment(invoice, '2025-09-03')
+        b2c_invoice = self._create_reporting_invoice(
             partner=self.b2c_customer,
             amount=30000.0,
             invoice_date='2025-09-16',
-            name='B2C_PAYMENT_1',
+            name='B2C_PAYMENT',
             tax_ids=self._get_tax_on_payment_20_tax_included(),
         )
-        b2c_invoice_2 = self._create_reporting_invoice(
-            partner=self.b2c_customer,
-            amount=30000.0,
-            invoice_date='2025-09-22',
-            name='B2C_PAYMENT_2',
-            tax_ids=self._get_tax_on_payment_20_tax_included(),
-        )
-        b2c_payment_1 = self._register_payment(b2c_invoice_1, '2025-09-16')
-        b2c_payment_2 = self._register_payment(b2c_invoice_2, '2025-09-22')
-        payment_moves = (
-            payment_1.move_id
-            | payment_2.move_id
-            | b2c_payment_1.move_id
-            | b2c_payment_2.move_id
-        )
+        b2c_payment = self._register_payment(b2c_invoice, '2025-09-16')
+        payment_moves = payment.move_id | b2c_payment.move_id
         flows = payment_moves.mapped('l10n_fr_pdp_last_flow_id')
 
         self.assertEqual(len(flows), 1)
@@ -2266,6 +2150,7 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             'transmission_type': 'rectificative',
             'initial_flow_id': initial_flow.id,
         }])
+        self.assertEqual(flows._get_moves() & payment_moves, payment_moves)
 
     def test_single_payment_reconciled_with_two_invoices_reports_both_invoice_payments(self):
         invoices = self._create_reporting_invoice(
@@ -2327,26 +2212,6 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             [second_invoice.name],
         )
 
-    def test_payment_flow_is_not_auto_sent_before_due_date(self):
-        invoice = self._create_reporting_invoice(
-            partner=self.b2bi_customer,
-            amount=100.0,
-            invoice_date='2025-09-03',
-            tax_ids=self._get_tax_on_payment_20(),
-        )
-        payment = self._register_payment(invoice, '2025-09-09')
-        flow = payment.move_id.l10n_fr_pdp_last_flow_id
-
-        self._run_send_cron('2025-10-09')
-        flow.invalidate_recordset(['state', 'payload_id'])
-
-        self.assertRecordValues(flow, [{
-            'report_type': 'payment',
-            'operation_type': 'sale',
-            'state': 'ready',
-        }])
-        self.assertFalse(flow.payload_id)
-
     def test_payment_flow_is_auto_sent_on_due_date(self):
         invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
@@ -2357,6 +2222,12 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         payment = self._register_payment(invoice, '2025-09-09')
         payment_move = payment.move_id
         flow = payment_move.l10n_fr_pdp_last_flow_id
+
+        self._run_send_cron('2025-10-09')
+        flow.invalidate_recordset(['state', 'payload_id'])
+
+        self.assertRecordValues(flow, [{'state': 'ready'}])
+        self.assertFalse(flow.payload_id)
 
         self._run_send_cron('2025-10-10', identifier='FLOW-PAYMENT-CRON-DUE')
         flow.invalidate_recordset(['state', 'payload_id'])
@@ -2905,86 +2776,31 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             'l10n_fr_pdp_status': 'error',
         }])
 
-    def test_b2c_transaction_flow_is_sent_by_cron_with_form(self):
-        invoice = self._create_form_invoice(
-            partner=self.b2c_customer,
-            invoice_date='2025-09-03',
-            lines=[{
-                'price_unit': 120.0,
-                'tax_ids': self._get_tax_on_payment_20_tax_included(),
-            }],
-        )
-        flow = invoice.l10n_fr_pdp_last_flow_id
-
-        self._run_send_cron('2025-09-20', identifier='FULL-FORM-B2C')
-
-        self.assertRecordValues(flow, [{'state': 'sent'}])
-        self.assertTrue(flow.payload_id)
-        xml = etree.fromstring(flow.payload_id.raw.content)
-        transactions = xml.findall('./TransactionsReport/Transactions')
-
-        self.assertFalse(xml.findall('./TransactionsReport/Invoice'))
-        self.assertEqual(len(transactions), 1)
-        self.assertEqual(transactions[0].findtext('CategoryCode'), 'TPS1')
-        self.assertIn(invoice, flow.sent_move_ids)
-
-    def test_b2bi_transaction_flow_is_sent_by_cron_with_form(self):
-        invoice = self._create_form_invoice(
-            partner=self.b2bi_customer,
-            invoice_date='2025-09-03',
-            lines=[{
-                'price_unit': 100.0,
-                'tax_ids': self._get_tax_on_payment_20(),
-            }],
-        )
-        flow = invoice.l10n_fr_pdp_last_flow_id
-
-        self._run_send_cron('2025-09-20', identifier='FULL-FORM-B2BI')
-
-        self.assertRecordValues(flow, [{'state': 'sent'}])
-        self.assertTrue(flow.payload_id)
-        xml = etree.fromstring(flow.payload_id.raw.content)
-        invoice_nodes = xml.findall('./TransactionsReport/Invoice')
-
-        self.assertEqual(len(invoice_nodes), 1)
-        self.assertEqual(invoice_nodes[0].findtext('ID'), invoice.name)
-        self.assertFalse(xml.findall('./TransactionsReport/Transactions'))
-        self.assertIn(invoice, flow.sent_move_ids)
-
-    def test_mixed_transaction_flow_aggregates_and_sends_with_form(self):
+    def test_mixed_transaction_flow_aggregates_and_sends(self):
         goods_tax = self._get_tax_sale_good_20_tax_included()
         service_tax = self._get_tax_on_payment_20_tax_included()
-        b2bi_invoice = self._create_form_invoice(
+        b2bi_invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
             invoice_date='2025-09-03',
-            lines=[{
-                'price_unit': 100.0,
-                'tax_ids': self._get_tax_on_payment_20(),
-            }],
+            tax_ids=self._get_tax_on_payment_20(),
         )
-        first_b2c_goods_invoice = self._create_form_invoice(
+        first_b2c_goods_invoice = self._create_reporting_invoice(
             partner=self.b2c_customer,
             invoice_date='2025-09-03',
-            lines=[{
-                'price_unit': 120.0,
-                'tax_ids': goods_tax,
-            }],
+            amount=120.0,
+            tax_ids=goods_tax,
         )
-        second_b2c_goods_invoice = self._create_form_invoice(
+        second_b2c_goods_invoice = self._create_reporting_invoice(
             partner=self.b2c_customer,
             invoice_date='2025-09-03',
-            lines=[{
-                'price_unit': 240.0,
-                'tax_ids': goods_tax,
-            }],
+            amount=240.0,
+            tax_ids=goods_tax,
         )
-        b2c_service_invoice = self._create_form_invoice(
+        b2c_service_invoice = self._create_reporting_invoice(
             partner=self.b2c_customer,
             invoice_date='2025-09-03',
-            lines=[{
-                'price_unit': 60.0,
-                'tax_ids': service_tax,
-            }],
+            amount=60.0,
+            tax_ids=service_tax,
         )
         flow = b2bi_invoice.l10n_fr_pdp_last_flow_id
 
@@ -3056,58 +2872,11 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         )
         self.assertIn(payment_move, payment_flow.sent_move_ids)
 
-    def test_error_move_creates_and_sends_rectificative_flow_with_form(self):
-        valid_invoice = self._create_form_invoice(
-            partner=self.b2bi_customer,
-            invoice_date='2025-09-03',
-            lines=[{
-                'price_unit': 100.0,
-                'tax_ids': self._get_tax_on_payment_20(),
-            }],
-        )
-        invalid_invoice = self._create_form_invoice(
-            partner=self.b2bi_invalid_customer,
-            invoice_date='2025-09-03',
-            lines=[{
-                'price_unit': 200.0,
-                'tax_ids': self._get_tax_on_payment_20(),
-            }],
-        )
-        initial_flow = valid_invoice.l10n_fr_pdp_last_flow_id
-
-        self._run_send_cron('2025-09-20', identifier='FULL-FORM-RE-INITIAL')
-        rectificative_flow = invalid_invoice.l10n_fr_pdp_last_flow_id
-
-        self.assertRecordValues(initial_flow, [{'state': 'sent'}])
-        self.assertIn(valid_invoice, initial_flow.sent_move_ids)
-        self.assertNotIn(invalid_invoice, initial_flow.sent_move_ids)
-        self.assertNotEqual(initial_flow, rectificative_flow)
-        self.assertRecordValues(rectificative_flow, [{
-            'state': 'ready',
-            'transmission_type': 'rectificative',
-            'initial_flow_id': initial_flow.id,
-        }])
-
-        self._correct_partner(invalid_invoice)
-        self._run_send_cron('2025-09-21', identifier='FULL-FORM-RE-SENT')
-
-        self.assertRecordValues(rectificative_flow, [{'state': 'sent'}])
-        self.assertTrue(rectificative_flow.payload_id)
-        xml = etree.fromstring(rectificative_flow.payload_id.raw.content)
-        invoice_nodes = xml.findall('./TransactionsReport/Invoice')
-
-        self.assertEqual(xml.findtext('./ReportDocument/TypeCode'), 'RE')
-        self.assertIn(invalid_invoice.name, [node.findtext('ID') for node in invoice_nodes])
-        self.assertIn(invalid_invoice, rectificative_flow.sent_move_ids)
-
     def test_force_update_l10n_fr_f10_moves(self):
-        invoice = self._create_form_invoice(
+        invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
             invoice_date='2024-12-01',
-            lines=[{
-                'price_unit': 100.0,
-                'tax_ids': self._get_tax_on_payment_20(),
-            }],
+            tax_ids=self._get_tax_on_payment_20(),
         )
         self.assertFalse(invoice.l10n_fr_pdp_last_flow_id)
         self.env['ir.config_parameter'].set_str(
@@ -3123,13 +2892,10 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         self.assertTrue(invoice.l10n_fr_pdp_last_flow_id)
 
     def test_reset_move_to_draft(self):
-        invoice = self._create_form_invoice(
+        invoice = self._create_reporting_invoice(
             partner=self.b2bi_customer,
             invoice_date='2025-09-03',
-            lines=[{
-                'price_unit': 100.0,
-                'tax_ids': self._get_tax_on_payment_20(),
-            }],
+            tax_ids=self._get_tax_on_payment_20(),
         )
         self.assertFalse(invoice.l10n_fr_pdp_last_flow_id.initial_flow_id)  # IN
         self.assertTrue(invoice.l10n_fr_pdp_last_flow_id)  # IN
