@@ -177,6 +177,9 @@ export class ProductPage extends Component {
         if (qtys) {
             qtys[this.productTemplate.id] = (qtys[this.productTemplate.id] || 0) + this.state.qty;
         }
+        if (!historyState.redirectPage) {
+            this.selfOrder.productTmplIdToFlyToCart = this.productTemplate.id;
+        }
         this.goBack();
     }
 
