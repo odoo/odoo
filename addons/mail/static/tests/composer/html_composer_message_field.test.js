@@ -215,7 +215,7 @@ test("send the canned responses inserted", async () => {
     const pyEnv = await startServer();
     const cannedResponseId = pyEnv["mail.canned.response"].create({
         source: "hello",
-        substitution: "Hello, how may I help you?",
+        substitution: `<p>Hello, read the <a href="https://www.odoo.com/documentation">documentation</a></p>`,
     });
     const composerId = pyEnv["mail.compose.message"].create({
         body: "<p><br></p>",
@@ -234,8 +234,11 @@ test("send the canned responses inserted", async () => {
     const editable = queryOne(".modal .odoo-editor-editable");
     setSelection({ anchorNode: editable.firstChild, anchorOffset: 0 });
     await htmlInsertText(htmlEditor, "::");
-    await click(".o-mail-NavigableList-item:text('hello Hello, how may I help you?')");
-    await mailContains(".modal .odoo-editor-editable:contains('Hello, how may I help you?')");
+    await click(".o-mail-NavigableList-item:text('hello Hello, read the documentation')");
+    await waitFor(
+        ".modal .odoo-editor-editable a[href='https://www.odoo.com/documentation']:text('documentation')"
+    );
+    expect(".modal .odoo-editor-editable").not.toHaveText(/https:/);
     await click(".modal .o_mail_send");
     await expect.waitForSteps([`action_send_mail: ${cannedResponseId}`]);
 });

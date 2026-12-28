@@ -1169,6 +1169,145 @@ test("Tab to select of canned response suggestion works in chat window", async (
     );
 });
 
+const FORMATTED_CANNED_RESPONSE = {
+    source: "doc",
+    substitution: `<p>Read the <a href="https://www.odoo.com/documentation">documentation</a></p>`,
+};
+
+test("formatted canned response switches to the advanced composer and is posted with its format", async () => {
+    const { pyEnv } = await openChannelWithCannedResponses([
+        FORMATTED_CANNED_RESPONSE,
+        { source: "kickoff", substitution: "<h2>Kick-off</h2><p>Hello</p>" },
+    ]);
+    await waitForNone(".o-mail-Composer button[name='advanced-composer']");
+    await insertTextInComposer(".o-mail-Composer", "Hi ");
+    const editor = getEditorFromComposerEl(".o-mail-Composer");
+    await insertTextInComposer(".o-mail-Composer", "::");
+    await contains(".o-mail-Composer-suggestion:text('doc Read the documentation')").click();
+    await waitUntil(() => editor.isDestroyed);
+    await waitFor(".o-mail-Composer button[name='advanced-composer'].active:count(1)");
+    expect(getService("mail.store").settings.useAdvancedComposer).toBe(false); // for this message only
+    await containsTextInComposer(
+        ".o-mail-Composer",
+        "Hi\u00A0Read the \uFEFF\uFEFFdocumentation\uFEFF\uFEFF\u00A0"
+    );
+    await insertTextInComposer(".o-mail-Composer", "Alice");
+    await waitFor(".o-mail-Composer-html:contains('Alice'):count(1)");
+    expect(".o-mail-Composer-html a").toHaveText("documentation"); // typed out of the link
+    const [channelId] = pyEnv["discuss.channel"].search([["name", "=", "test"]]);
+    const { localId } = getService("mail.store")["discuss.channel"].get(channelId).composer;
+    window.dispatchEvent(new Event("beforeunload"));
+    await animationFrame();
+    expect((await getIndexedDB("composer", localId))?.useAdvancedComposerOnce).toBe(true);
+    await click(".o-mail-Composer button[name='send-message']:enabled");
+    await waitFor(
+        ".o-mail-Message[data-persistent] a[href='https://www.odoo.com/documentation']:text('documentation'):count(1)"
+    );
+    await waitForNone(".o-mail-Composer button[name='advanced-composer']");
+    await insertTextInComposer(".o-mail-Composer", "::");
+    await contains(".o-mail-Composer-suggestion:contains('Kick-off')").click();
+    await waitFor(".o-mail-Composer button[name='advanced-composer'].active:count(1)");
+    await waitFor(".o-mail-Composer-html h2:text('Kick-off'):count(1)");
+});
+
+test("canned response without format keeps the standard composer", async () => {
+    await openChannelWithCannedResponses([
+        { source: "hello", substitution: "<p>Hello!</p><p>How are you?</p>" },
+        FORMATTED_CANNED_RESPONSE,
+    ]);
+    await insertTextInComposer(".o-mail-Composer", "::");
+    await contains(".o-mail-Composer-suggestion:text('hello Hello! How are you?')").click();
+    await containsTextInComposer(".o-mail-Composer", "Hello!How are you?\u00A0");
+    await insertTextInComposer(".o-mail-Composer", "Bye");
+    await containsTextInComposer(".o-mail-Composer", "Hello!How are you?\u00A0Bye");
+    expect(".o-mail-Composer-html").toHaveInnerHTML("<p>Hello!</p><p>How are you?&nbsp;Bye</p>");
+    expect(".o-mail-Composer button[name='advanced-composer']").toHaveCount(0);
+    await insertTextInComposer(".o-mail-Composer", " ::");
+    await contains(".o-mail-Composer-suggestion:text('doc Read the documentation')").click();
+    await waitFor(".o-mail-Composer button[name='advanced-composer'].active:count(1)");
+});
+
+test("formatted canned response inserted while editing a message keeps its format", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "test" });
+    pyEnv["mail.canned.response"].create(FORMATTED_CANNED_RESPONSE);
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: "Hi",
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('Edit')");
+    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " ::");
+    await contains(".o-mail-Composer-suggestion:text('doc Read the documentation')").click();
+    await waitFor(
+        ".o-mail-Message .o-mail-Composer-html a[href='https://www.odoo.com/documentation']:count(1)"
+    );
+    await click(".o-mail-Message button:text('save')");
+    await waitFor(
+        ".o-mail-Message-body a[href='https://www.odoo.com/documentation']:text('documentation'):count(1)"
+    );
+    expect(getService("mail.store").settings.useAdvancedComposer).toBe(false);
+});
+
+test("formatted draft is restored in the advanced composer on page reload", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    // draft saved before a page reload
+    await setIndexedDB(
+        "composer",
+        `Composer,(mail.thread,discuss.channel AND ${channelId}) OR (undefined)`,
+        { composerHtml: ["markup", "<h2>Kick-off</h2>"], useAdvancedComposerOnce: true }
+    );
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Composer button[name='advanced-composer'].active:count(1)");
+    await waitFor(".o-mail-Composer-html h2:text('Kick-off'):count(1)");
+    expect(getService("mail.store").settings.useAdvancedComposer).toBe(false);
+});
+
+test("pasted HTML loses its format once the advanced composer of a canned response is turned off", async () => {
+    await openChannelWithCannedResponses([FORMATTED_CANNED_RESPONSE]);
+    await insertTextInComposer(".o-mail-Composer", "::");
+    const editor = getEditorFromComposerEl(".o-mail-Composer");
+    await contains(".o-mail-Composer-suggestion:count(1)").click();
+    await waitUntil(() => editor.isDestroyed);
+    await waitFor(".o-mail-Composer-html a[href='https://www.odoo.com/documentation']:count(1)");
+    // back to the standard composer, which strips the format of what is pasted
+    const advancedEditor = getEditorFromComposerEl(".o-mail-Composer");
+    await click(".o-mail-Composer button[name='advanced-composer'].active");
+    await waitUntil(() => advancedEditor.isDestroyed);
+    await insertTextInComposer(".o-mail-Composer", "");
+    pasteHtml(
+        getEditorFromComposerEl(".o-mail-Composer"),
+        `<a href="https://www.odoo.com">Odoo</a>`
+    );
+    await waitFor(".o-mail-Composer-html:contains('Odoo'):count(1)");
+    expect(".o-mail-Composer-html a[href='https://www.odoo.com']").toHaveCount(0);
+});
+
+test("advanced composer action is in the actions bar only when active", async () => {
+    // Users turn it on from the "+" menu.
+    // It then shows in the bar, so that they notice it and can easily turn it off.
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Composer button[name='add-emoji']:count(1)");
+    expect(".o-mail-Composer button[name='advanced-composer']").toHaveCount(0);
+    await click(".o-mail-Composer button[title='More Actions']");
+    await click(".o-dropdown-item[name='advanced-composer']:not(.active)");
+    await waitFor(".o-mail-Composer button[name='advanced-composer'].active:count(1)");
+    await click(".o-mail-Composer button[name='advanced-composer'].active");
+    await waitForNone(".o-mail-Composer button[name='advanced-composer']");
+    expect(getService("mail.store").settings.useAdvancedComposer).toBe(false);
+});
+
 test('can quickly add emoji with ":" keyword', async () => {
     const pyEnv = await startServer();
     const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
@@ -1799,8 +1938,7 @@ test("switching between the standard and advanced composer keeps the content", a
     await insertTextInComposer(".o-mail-Composer", " `World`");
     await waitFor(".o-mail-Composer-html code.o_inline_code:text('World'):count(1)");
     editor = getEditorFromComposerEl(".o-mail-Composer");
-    await click(".o-mail-Composer button[title='More Actions']");
-    await click(".o-dropdown-item[name='advanced-composer'].active");
+    await click(".o-mail-Composer button[name='advanced-composer'].active");
     await waitUntil(() => editor.isDestroyed);
     await waitFor(
         ".o-mail-Composer-html:contains('Hello') code.o_inline_code:text('World'):count(1)"

@@ -172,15 +172,18 @@ registerComposerAction("advanced-composer", {
         allowAdvancedComposer() && !composer.message,
     disabledCondition: ({ areAllActionsDisabled }) => areAllActionsDisabled(),
     icon: "text_fields",
-    isActive: ({ store }) => store.settings.useAdvancedComposer,
+    isActive: ({ composer }) => composer.useAdvancedComposer,
     name: _t("Advanced Composer"),
     onSelected: ({ composer, store }) => {
-        store.settings.useAdvancedComposer = !store.settings.useAdvancedComposer;
+        const { useAdvancedComposer } = composer;
+        composer.useAdvancedComposerOnce = false;
+        store.settings.useAdvancedComposer = !useAdvancedComposer;
         composer.autofocus++;
     },
     sequence: 40,
-    // an extended composer has no "+" menu
-    sequenceQuick: ({ isExtended }) => (isExtended() ? 12 : undefined),
+    // in the actions bar when active, so the mode is clear (an extended composer has no "+" menu)
+    sequenceQuick: ({ composer, isExtended }) =>
+        isExtended() || composer.useAdvancedComposer ? 12 : undefined,
 });
 
 export class ComposerAction extends Action {

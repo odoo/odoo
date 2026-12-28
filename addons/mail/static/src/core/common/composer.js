@@ -462,6 +462,23 @@ export class Composer extends Component {
     }
 
     /**
+     * Switches to the advanced composer for the current message only: the
+     * saved choice of the user is kept.
+     *
+     * @returns {boolean} whether the advanced composer is active (already, or now)
+     */
+    enableAdvancedComposer() {
+        if (!this.allowAdvancedComposer()) {
+            return false;
+        }
+        if (!this.advancedComposerActive()) {
+            this.props.composer().useAdvancedComposerOnce = true;
+            this.props.composer().autofocus++;
+        }
+        return true;
+    }
+
+    /**
      * Keeps the mentions in sync with the current composer type.
      *
      * Mentions of partners that are not internal users must not be links in a
@@ -595,6 +612,7 @@ export class Composer extends Component {
                 onFocusin: this.onFocusin.bind(this),
                 onFocusout: this.onFocusout.bind(this),
                 onInput: this.onInput.bind(this),
+                enableAdvancedComposer: () => this.enableAdvancedComposer(),
                 onInsertSuggestion: (option) => this.addSuggestion(option),
                 onKeydown: this.onKeydown.bind(this),
                 onMentions: (mentions) => this.addMentions(mentions),
@@ -743,7 +761,7 @@ export class Composer extends Component {
     }
 
     advancedComposerActive = computed(
-        () => this.store.settings.useAdvancedComposer && this.allowAdvancedComposer()
+        () => this.props.composer().useAdvancedComposer && this.allowAdvancedComposer()
     );
 
     get message() {
@@ -1271,6 +1289,7 @@ export class Composer extends Component {
             emailAddSignature,
             mentionedPartners,
             replyToMessageId,
+            useAdvancedComposerOnce,
             fromFullComposer = this.props.composer().restoredFromFullComposer,
         }) => {
             if (isHtmlEmpty(composerHtml)) {
@@ -1281,6 +1300,7 @@ export class Composer extends Component {
                     emailAddSignature,
                     mentionedPartners: mentionedPartners?.length ? mentionedPartners : undefined,
                     replyToMessageId,
+                    useAdvancedComposerOnce: useAdvancedComposerOnce || undefined,
                     composerHtml: isMarkup(composerHtml) ? ["markup", composerHtml] : composerHtml,
                     fromFullComposer,
                 });
@@ -1302,6 +1322,7 @@ export class Composer extends Component {
                     name: partner.displayName,
                 })),
                 replyToMessageId: this.props.composer().replyToMessage?.id,
+                useAdvancedComposerOnce: this.props.composer().useAdvancedComposerOnce,
                 fromFullComposer: false,
             });
         }
@@ -1328,6 +1349,7 @@ export class Composer extends Component {
                 this.props.composer().restoredFromFullComposer = config.fromFullComposer;
             }
             this.props.composer().emailAddSignature = config.emailAddSignature;
+            this.props.composer().useAdvancedComposerOnce = Boolean(config.useAdvancedComposerOnce);
             this.props.composer().composerHtml = config.composerHtml;
             if (config.mentionedPartners) {
                 this.props.composer().mentionedPartners = config.mentionedPartners.map(
