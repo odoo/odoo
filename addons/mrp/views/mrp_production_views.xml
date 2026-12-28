@@ -172,6 +172,7 @@
         <record id="action_print_finished_product_pdf" model="ir.actions.server">
             <field name="name">Finished Product Label (PDF)</field>
             <field name="model_id" ref="mrp.model_mrp_production"/>
+            <field name="group_ids" eval="[Command.link(ref('base.group_user'))]"/>
             <field name="binding_model_id" ref="mrp.model_mrp_production"/>
             <field name="binding_view_types">list,kanban,form</field>
             <field name="binding_type">report</field>
@@ -185,6 +186,7 @@
         <record id="action_print_finished_product_zpl" model="ir.actions.server">
             <field name="name">Finished Product Label (ZPL)</field>
             <field name="model_id" ref="mrp.model_mrp_production"/>
+            <field name="group_ids" eval="[Command.link(ref('base.group_user'))]"/>
             <field name="binding_model_id" ref="mrp.model_mrp_production"/>
             <field name="binding_view_types">list,kanban,form</field>
             <field name="binding_type">report</field>

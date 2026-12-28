@@ -344,6 +344,7 @@
     <record id="action_print_picking_type_label_pdf" model="ir.actions.server">
         <field name="name">Operation type (PDF)</field>
         <field name="model_id" ref="stock.model_stock_picking_type"/>
+        <field name="group_ids" eval="[Command.link(ref('base.group_user'))]"/>
         <field name="binding_model_id" ref="stock.model_stock_picking_type"/>
         <field name="binding_view_types">list,kanban,form</field>
         <field name="binding_type">report</field>
@@ -354,6 +355,7 @@
     <record id="action_print_picking_type_label_zpl" model="ir.actions.server">
         <field name="name">Operation type (ZPL)</field>
         <field name="model_id" ref="stock.model_stock_picking_type"/>
+        <field name="group_ids" eval="[Command.link(ref('base.group_user'))]"/>
         <field name="binding_model_id" ref="stock.model_stock_picking_type"/>
         <field name="binding_view_types">list,kanban,form</field>
         <field name="binding_type">report</field>
