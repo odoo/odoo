@@ -36,6 +36,9 @@ RED_FORM_ACTIVE_STATES = ('red_form_pending', 'red_form_confirmed')
 SUBMISSION_GRACE = timedelta(minutes=10)
 # How long after issuing Odoo keeps asking for a fapiao's XML and file links the provider didn't have yet.
 FILES_GRACE = timedelta(days=7)
+# The crons run out of time before the end of a long queue: what still waits for its fapiao comes
+# before what only lacks its files, and within each the least recently polled first.
+POLL_ORDER = 'state, last_poll_date NULLS FIRST, id'
 
 
 class L10nCnEdiDocument(models.Model):
@@ -84,6 +87,7 @@ class L10nCnEdiDocument(models.Model):
         help="The content Odoo submitted to the provider, for reference.",
     )
     sent_data_raw = fields.Binary(string="Sent Data File", related='sent_data_id.raw')
+    last_poll_date = fields.Datetime(readonly=True, copy=False, help="When a scheduled action last asked Yunshui about this document.")
     fapiao_no = fields.Char(
         string="Fapiao No.",
         copy=False,
@@ -241,7 +245,7 @@ class L10nCnEdiDocument(models.Model):
             ('move_id.move_type', 'in', ('out_invoice', 'out_refund')),
             ('create_date', '>=', fields.Datetime.now() - FILES_GRACE),
             '|', '|', ('pdf_url', '=', False), ('ofd_url', '=', False), ('xml_id', '=', False),
-        ])
+        ], order=POLL_ORDER)
         self.env['ir.cron']._commit_progress(remaining=len(polled_docs))
         # As the user who requested them; a form the other party raised, as Yunshui's last logged-in user.
         for (company, username), docs in polled_docs.grouped(lambda doc: (doc.move_id.company_id, doc.yunshui_username or '')).items():
@@ -253,6 +257,7 @@ class L10nCnEdiDocument(models.Model):
                 _logger.warning("E-Fapiao: could not poll the red forms of company %s: %s", company.name, e)
                 continue
             for doc in docs:
+                doc.last_poll_date = fields.Datetime.now()
                 try:
                     with self.env.cr.savepoint():
                         doc._l10n_cn_edi_apply_red_form_result(client.query_red_form(doc))

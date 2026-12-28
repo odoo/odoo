@@ -376,6 +376,21 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         self.assertEqual(sorted(invoices.mapped('l10n_cn_edi_state')), ['issued', 'sent'])
 
+    def test_poll_cron_reaches_every_fapiao(self):
+        invoices = self._create_posted_invoice() + self._create_posted_invoice() + self._create_posted_invoice()
+        self._set_sent(invoices)
+        waiting, *without_files = invoices.l10n_cn_edi_document_ids.sorted('id')
+        (without_files[0] + without_files[1]).state = 'issued'
+        self.responses['query_invoice'] = {'state': 'issued', 'fapiao_no': '24442000000071309399'}
+        # Each run only has the time for one.
+        self.commit_progress.return_value = 0
+
+        for minute in range(4):
+            with freeze_time(f'2026-10-02 10:0{minute}:00'):
+                self.env['account.move']._cron_l10n_cn_edi_poll_invoices()
+
+        self.assertEqual([args[0] for _method, args in self.client.calls], [waiting, *without_files, waiting])
+
     def test_lapsed_session_holds_the_batch_for_login(self):
         invoices = self._create_posted_invoice() + self._create_posted_invoice()
         self.responses['get_session_state'] = 'verify'

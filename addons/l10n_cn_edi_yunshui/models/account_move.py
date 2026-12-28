@@ -11,6 +11,7 @@ from .account_tax import VAT_SPECIAL_POLICY_NAMES
 from .l10n_cn_edi_document import (
     BUREAU_STATES,
     FILES_GRACE,
+    POLL_ORDER,
     RED_FORM_ACTIVE_STATES,
     RED_FORM_REASONS,
     SUBMISSION_GRACE,
@@ -668,7 +669,7 @@ class AccountMove(models.Model):
             ('state', '=', 'issued'),
             ('create_date', '>=', fields.Datetime.now() - FILES_GRACE),
             '|', '|', ('pdf_url', '=', False), ('ofd_url', '=', False), ('xml_id', '=', False),
-        ])
+        ], order=POLL_ORDER)
         self.env['ir.cron']._commit_progress(remaining=len(docs))
         grace_start = fields.Datetime.now() - SUBMISSION_GRACE
         for (company, username), company_docs in docs.grouped(lambda doc: (doc.move_id.company_id, doc.yunshui_username or '')).items():
@@ -680,6 +681,7 @@ class AccountMove(models.Model):
                 _logger.warning("E-Fapiao: could not poll the fapiao of company %s: %s", company.name, e)
                 continue
             for doc in company_docs:
+                doc.last_poll_date = fields.Datetime.now()
                 just_submitted = bool(doc.sent_date and doc.sent_date > grace_start)
                 try:
                     with self.env.cr.savepoint():
