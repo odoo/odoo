@@ -2244,7 +2244,7 @@ test("parse link correctly in html composer", async () => {
 });
 
 test.tags("html composer");
-test("pasted code keeps its line breaks and indentation, pasted text its formatting", async () => {
+test("pasted code keeps its line breaks and indentation, pasted text its formatting and buttons", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
@@ -2259,6 +2259,13 @@ test("pasted code keeps its line breaks and indentation, pasted text its formatt
     await waitFor(".o-mail-Composer-html b:text('world')");
     expect(".o-mail-Composer-html").toHaveInnerHTML(
         `<div class="o-paragraph">if (a) {<br>&nbsp; &nbsp; b();<br>&nbsp; &nbsp; c();<br>}</div><p>Hello <b>world</b></p>`
+    );
+    pasteHtml(
+        editor,
+        `<a class="btn btn-primary rounded-pill" style="font-size: 14px;" href="https://www.odoo.com">Open</a>`
+    );
+    await waitFor(
+        ".o-mail-Composer-html a.btn.btn-primary.rounded-pill[target='_blank']:not([style]):contains('Open')"
     );
 });
 

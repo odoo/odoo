@@ -373,7 +373,6 @@
 }
 
 a.o_mail_redirect, a.o_channel_redirect, a.o-discuss-mention, a.o_message_redirect_transformed, a.o_record_redirect_transformed {
-    user-select: none;
     border-radius: var(--o-bs-btn-border-radius-lg);
     padding: 0rem 0.25rem;
     margin: 0rem;
@@ -385,6 +384,10 @@ a.o_mail_redirect, a.o_channel_redirect, a.o-discuss-mention, a.o_message_redire
     color: var(--o-mail-mention-color) !important;
     background-color: var(--o-mail-mention-bg);
     outline-color: var(--o-mail-mention-outline-color);
+
+    .odoo-editor-editable & {
+        user-select: none;
+    }
 }
 
 a.o_mail_redirect:hover, a.o_channel_redirect:hover, a.o_message_redirect_transformed:hover, a.o_record_redirect_transformed:hover {
@@ -399,6 +402,10 @@ a.o_mail_redirect:active, a.o_channel_redirect:active, a.o-discuss-mention:activ
 
 a.o-discuss-mention {
     cursor: default !important;
+}
+
+.o-mail-Message-body a.btn {
+    user-select: auto;
 }
 
 .o-discuss-inCallIcon {
