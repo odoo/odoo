@@ -823,6 +823,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         self.assertFalse(wizard(self._create_posted_invoice()).l10n_cn_edi_use_red_form_reason)
         self.assertTrue(wizard(self._create_posted_invoice(fapiao_no='24442000000071309399')).l10n_cn_edi_use_red_form_reason)
+        self.assertFalse(wizard(self._create_vendor_bill('31000000000000000001')).l10n_cn_edi_use_red_form_reason)
 
     def test_reverse_and_create_invoice_leaves_the_credit_note_waiting_for_its_red_fapiao(self):
         invoice = self._create_posted_invoice(fapiao_no='24442000000071309399')
@@ -1127,6 +1128,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         doc = bill.l10n_cn_edi_document_ids
         self.assertRecordValues(doc, [{'red_form_uuid': 'in-1', 'state': 'red_form_pending', 'amount_tax': -13.0}])
+        self.assertIn("Supplier red form rf-1", bill.activity_ids.summary)
 
         bill.action_l10n_cn_edi_approve_inbound_red_form()
 
@@ -1158,6 +1160,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertRecordValues(doc, [{'red_form_uuid': 'in-9', 'state': 'red_form_pending', 'bureau_state': '03'}])
         self.assertEqual(invoice.l10n_cn_edi_red_form_bureau_state, '03')
         self.assertEqual(invoice.activity_ids.user_id, salesperson)
+        self.assertIn("Customer red form rf-9", invoice.activity_ids.summary)
 
         invoice.action_l10n_cn_edi_reject_inbound_red_form()
 

@@ -19,7 +19,7 @@ class AccountMoveReversal(models.TransientModel):
         for wizard in self:
             wizard.l10n_cn_edi_use_red_form_reason = (
                 wizard.company_id.account_fiscal_country_id.code == 'CN'
-                and wizard.move_type in ('out_invoice', 'in_invoice')
+                and wizard.move_type == 'out_invoice'
                 and any(move.l10n_cn_edi_fapiao_no for move in wizard.move_ids)
                 and wizard.company_id._l10n_cn_edi_is_ready()
             )
@@ -33,7 +33,7 @@ class AccountMoveReversal(models.TransientModel):
 
     def reverse_moves(self, is_modify=False):
         # EXTENDS 'account'
-        if not (is_modify and self.l10n_cn_edi_use_red_form_reason and self.move_type == 'out_invoice'):
+        if not (is_modify and self.l10n_cn_edi_use_red_form_reason):
             return super().reverse_moves(is_modify=is_modify)
         # The credit note can only be posted once its red fapiao is issued: leave it in draft, next to the new invoice.
         super().reverse_moves()

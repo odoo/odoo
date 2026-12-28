@@ -615,7 +615,7 @@ class AccountMove(models.Model):
         # 05: the buyer refused the seller's form; 06: the seller refused the buyer's.
         bureau_state = '06' if self.move_type == 'out_invoice' else '05'
         doc.write({'state': 'cancelled', 'bureau_state': bureau_state, 'error_message': self.env._("Rejected in Odoo.")})
-        self.message_post(body=self.env._("Customer red form %(number)s rejected.", number=doc.red_form_number))
+        self.message_post(body=self.env._("%(red_form)s rejected.", red_form=doc._l10n_cn_edi_red_form_name()))
         return None
 
     # ------------------------------------------------------------------

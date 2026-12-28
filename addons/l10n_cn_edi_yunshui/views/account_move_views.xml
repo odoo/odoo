@@ -23,7 +23,8 @@
                 <div class="alert alert-info mb-3 d-flex justify-content-between align-items-center" role="alert"
                     invisible="move_type not in ('in_invoice', 'out_invoice') or l10n_cn_edi_red_form_status != 'red_form_pending' or l10n_cn_edi_red_form_bureau_state not in ('02', '03')">
                     <div>
-                        <strong>Customer red form <field name="l10n_cn_edi_red_form_number" readonly="1" class="oe_inline"/> received</strong><br/> Credit amount (excl. tax): <field name="l10n_cn_edi_red_form_amount_untaxed" readonly="1" class="oe_inline"/><br/> Credit tax: <field name="l10n_cn_edi_red_form_amount_tax" readonly="1" class="oe_inline"/>
+                        <strong invisible="move_type != 'out_invoice'">Customer red form <field name="l10n_cn_edi_red_form_number" readonly="1" class="oe_inline"/> received</strong>
+                        <strong invisible="move_type != 'in_invoice'">Supplier red form <field name="l10n_cn_edi_red_form_number" readonly="1" class="oe_inline"/> received</strong><br/> Credit amount (excl. tax): <field name="l10n_cn_edi_red_form_amount_untaxed" readonly="1" class="oe_inline"/><br/> Credit tax: <field name="l10n_cn_edi_red_form_amount_tax" readonly="1" class="oe_inline"/>
                     </div>
                     <div>
                         <button name="action_l10n_cn_edi_approve_inbound_red_form" string="Confirm" type="object" class="btn btn-success btn-sm"/>

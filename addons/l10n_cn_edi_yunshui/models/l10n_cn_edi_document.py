@@ -210,6 +210,13 @@ class L10nCnEdiDocument(models.Model):
     # Red forms
     # ------------------------------------------------------------------
 
+    def _l10n_cn_edi_red_form_name(self):
+        """Name a red form after the other party who raised it: the supplier of a bill, the customer of an invoice."""
+        self.ensure_one()
+        if self.move_id.is_purchase_document():
+            return self.env._("Supplier red form %s", self.red_form_number)
+        return self.env._("Customer red form %s", self.red_form_number)
+
     def _l10n_cn_edi_check_action_role(self, action):
         self.ensure_one()
         move = self.move_id
@@ -219,7 +226,7 @@ class L10nCnEdiDocument(models.Model):
         if move.move_type not in ('in_invoice', 'out_invoice') or move.state != 'posted':
             raise UserError(self.env._("Confirm the invoice before answering its red form."))
         if self.bureau_state not in BUREAU_STATES_PENDING:
-            raise UserError(self.env._("This red form is no longer waiting for an answer: it may have expired or been withdrawn by the customer."))
+            raise UserError(self.env._("This red form is no longer waiting for an answer: it may have expired or been withdrawn."))
 
     @api.model
     def _l10n_cn_edi_state_from_bureau(self, bureau_state, red_fapiao_no):
@@ -316,7 +323,7 @@ class L10nCnEdiDocument(models.Model):
         elif state == 'red_form_confirmed':
             move.activity_schedule(
                 'mail.mail_activity_data_todo',
-                summary=self.env._("Customer red form %(number)s is confirmed and its red fapiao issued. Create and confirm the matching credit note.", number=self.red_form_number),
+                summary=self.env._("%(red_form)s is confirmed and its red fapiao issued. Create and confirm the matching credit note.", red_form=self._l10n_cn_edi_red_form_name()),
                 user_id=(move.invoice_user_id or move.create_uid).id,
             )
         elif state == 'cancelled':
@@ -394,13 +401,13 @@ class L10nCnEdiDocument(models.Model):
         for doc in self.create(vals_list):
             if doc.state == 'red_form_pending':
                 summary = self.env._(
-                    "Customer red form %(number)s: confirm or reject it on the invoice within 72 hours (amount %(price)s, tax %(tax)s).",
-                    number=doc.red_form_number,
+                    "%(red_form)s: confirm or reject it on the invoice within 72 hours (amount %(price)s, tax %(tax)s).",
+                    red_form=doc._l10n_cn_edi_red_form_name(),
                     price=doc.amount_untaxed,
                     tax=doc.amount_tax,
                 )
             else:
-                summary = self.env._("Customer red form %(number)s is confirmed and its red fapiao issued. Create and confirm the matching credit note.", number=doc.red_form_number)
+                summary = self.env._("%(red_form)s is confirmed and its red fapiao issued. Create and confirm the matching credit note.", red_form=doc._l10n_cn_edi_red_form_name())
             # The salesperson rather than the creator, who is OdooBot for an invoice made by a cron.
             doc.move_id.activity_schedule(
                 'mail.mail_activity_data_todo',
