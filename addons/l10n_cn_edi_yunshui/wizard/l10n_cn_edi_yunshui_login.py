@@ -63,7 +63,11 @@ class L10nCnEdiYunshuiLogin(models.TransientModel):
             raise UserError(self.env._("Select a role."))
         allowed_roles = {value for value in (self.role_options or '').split(',') if value}
         if allowed_roles and self.zrrlx not in allowed_roles:
-            raise UserError(self.env._("The tax bureau doesn't offer this role. Select one from the list."))
+            role_names = dict(self._fields['zrrlx'].selection)
+            raise UserError(self.env._(
+                "The tax bureau doesn't offer this role. Select one of these: %(roles)s.",
+                roles=", ".join(role_names.get(role, role) for role in sorted(allowed_roles)),
+            ))
         return self._run_step('select_zrrlx', zrrlx=self.zrrlx) or self._action_reopen()
 
     def action_submit_sms(self):

@@ -9,10 +9,7 @@
                     Log in to the tax bureau. Depending on the bureau, you may need to choose a role, enter an SMS code or scan a QR code.
                 </p>
                 <group>
-                    <field name="step_name" readonly="1"/>
-                    <field name="step_code" readonly="1"/>
                     <field name="message" readonly="1" invisible="not message"/>
-                    <field name="role_options" readonly="1" invisible="not role_options"/>
                 </group>
                 <group invisible="step_code != '2'">
                     <field name="zrrlx"/>

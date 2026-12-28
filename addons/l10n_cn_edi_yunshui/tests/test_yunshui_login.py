@@ -61,7 +61,7 @@ class TestYunshuiLogin(L10nCnEdiYunshuiTestCommon):
         wizard = self.env['l10n_cn_edi_yunshui.login'].browse(action['res_id'])
         wizard.zrrlx = '09'
 
-        with self.assertRaisesRegex(UserError, "doesn't offer this role"):
+        with self.assertRaisesRegex(UserError, "doesn't offer this role. Select one of these: 03 办税员"):
             wizard.action_select_role()
 
     def test_qr_payload_is_rendered_as_image(self):
