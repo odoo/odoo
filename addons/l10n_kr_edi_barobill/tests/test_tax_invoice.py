@@ -69,6 +69,32 @@ class TestL10nKrEdiTaxInvoice(TestL10nKrEdiCommon):
             ],
         )
 
+    def test_prepare_sub_business_number(self):
+        site = self.env['res.partner'].create({'name': "Site", 'parent_id': self.partner_a.id, 'type': 'invoice'})
+        site_contact = self.env['res.partner'].create({'name': "Site Contact", 'parent_id': site.id})
+        for name, invoice_partner, company_number, parent_number, site_number, expected_numbers in (
+            ("no number", site, False, False, False, ('', '')),
+            ("company only", site, '0001', False, False, ('0001', '')),
+            ("customer without site number", site, False, '0002', False, ('', '0002')),
+            ("customer site only", site, False, False, '0003', ('', '0003')),
+            ("site number over parent number", site, '0001', '0002', '0003', ('0001', '0003')),
+            ("contact of a site", site_contact, False, False, '0003', ('', '0003')),
+            ("contact of a site, site number over parent number", site_contact, False, '0002', '0003', ('', '0003')),
+            ("parent invoiced directly", self.partner_a, False, False, '0003', ('', '')),
+        ):
+            with self.subTest(name=name):
+                for partner, number in (
+                    (self.company.partner_id, company_number),
+                    (self.partner_a, parent_number),
+                    (site, site_number),
+                ):
+                    partner.additional_identifiers = {'KR_SUB_BUSINESS_NUMBER': number} if number else {}
+                invoice = self._create_invoice_one_line(product_id=self.product_a, partner_id=invoice_partner, tax_ids=self.tax_10, post=True)
+
+                values = self.env['l10n_kr_edi.document']._prepare_tax_invoice_values(invoice)
+
+                self.assertEqual((values['InvoicerParty']['TaxRegID'], values['InvoiceeParty']['TaxRegID']), expected_numbers)
+
     def test_prepare_tax_exempt_invoice_values(self):
         invoice = self._create_invoice_one_line(product_id=self.product_a, quantity=2, tax_ids=self.tax_exempt, l10n_kr_issuance_type='tax_exempt_invoice', post=True)
 
