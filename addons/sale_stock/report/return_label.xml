@@ -31,7 +31,7 @@
                         </div>
 
                         <!-- Return reason -->
-                        <div class="row mt-4">
+                        <div t-if="return_reason" class="row mt-4">
                             <div class="col-8">
                                 <strong>Return reason</strong>
                                 <div t-out="return_reason.name"/>
@@ -56,7 +56,7 @@
                         <div class="mt-4">
                             <strong>Returned products</strong>
                             <div
-                                t-foreach="move_qty_by_picking[picking]"
+                                t-foreach="move_qty_by_picking and move_qty_by_picking.get(picking) or []"
                                 t-as="move"
                                 class="d-flex mt-2 align-items-center"
                             >
