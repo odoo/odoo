@@ -2,6 +2,8 @@
 import base64
 from unittest.mock import patch
 
+from lxml import etree
+
 from odoo import Command
 from odoo.tests import tagged
 from odoo.tools import BinaryBytes
@@ -121,15 +123,17 @@ class TestItAccountMoveSend(TestItEdi, TestAccountMoveSendCommon):
                 'l10n_it_origin_document_type': False
             }) 
 
-            valid = invoice_valid._l10n_it_edi_base_export_check()
-            cig = invoice_cig_only._l10n_it_edi_base_export_check()
-            cup = invoice_cup_only._l10n_it_edi_base_export_check()
-            cig_cup = invoice_cig_cup._l10n_it_edi_base_export_check()
+            def failed_codes(invoice):
+                return self._get_failed_check_codes(invoice, key='l10n_it_edi_move_missing_origin_document_type')
 
-            self.assertNotIn('move_missing_origin_document_field', valid)
-            self.assertIn('move_missing_origin_document_field', cig)
-            self.assertIn('move_missing_origin_document_field', cup)
-            self.assertIn('move_missing_origin_document_field', cig_cup)
+            self.assertNotIn('cig_cup_origin_document', failed_codes(invoice_valid))
+            for case, invoice in (
+                ('CIG only', invoice_cig_only),
+                ('CUP only', invoice_cup_only),
+                ('CIG and CUP', invoice_cig_cup),
+            ):
+                with self.subTest(case=case):
+                    self.assertIn('cig_cup_origin_document', failed_codes(invoice))
 
     def test_invoice_send_with_multiple_company(self):
         second_company = self.company_data['company']
@@ -472,4 +476,126 @@ class TestItAccountMoveSend(TestItEdi, TestAccountMoveSendCommon):
         self.assertFalse(invoice.l10n_it_edi_attachment_file)
 
         wizard = self.env['account.move.send.wizard'].create({'move_id': invoice.id})
-        self.assertIn('l10n_it_edi_pdf_already_generated', wizard.alerts)
+        self.assertIn('pdf_already_generated', self._get_failed_check_codes(invoice, wizard.alerts))
+
+    # -------------------------------------------------------------------------
+    # Send dialog regressions found in testing (task-6185271, 05/11)
+    # -------------------------------------------------------------------------
+
+    def _send_without_upload(self, invoice, **settings):
+        """ Sends the invoice with the given settings, without calling the SdI """
+        with patch(
+            'odoo.addons.l10n_it_edi.models.account_move.AccountMove._l10n_it_edi_upload_single',
+            return_value={},
+        ) as upload:
+            self.env['account.move.send']._generate_and_send_invoices(invoice, **settings)
+        return upload
+
+    def _blocking_alerts(self, invoice):
+        return {
+            key: alert
+            for key, alert in invoice._l10n_it_edi_export_data_check().items()
+            if alert.get('level') != 'info'
+        }
+
+    def _post_simplified_invoice(self, partner):
+        invoice = self._create_invoice_it(
+            partner_id=partner,
+            price_unit=100.0,
+            post=False,
+        )
+        invoice.l10n_it_document_type = self.env['l10n_it.document.type'].search([('code', '=', 'TD07')], limit=1)
+        invoice.action_post()
+        return invoice
+
+    def test_send_manual_attachment_embedded_in_xml(self):
+        """ A file added by hand in the Send dialog is embedded in the XML """
+        invoice = self._create_invoice_it()
+        attachment = self.env['ir.attachment'].create({
+            'name': 'extra.txt',
+            'raw': b'hello',
+            'res_model': 'account.move',
+            'res_id': invoice.id,
+        })
+        self._send_without_upload(
+            invoice,
+            sending_methods=['manual'],
+            extra_edis=['it_edi_send'],
+            mail_attachments_widget=[{
+                'id': attachment.id,
+                'name': attachment.name,
+                'mimetype': 'text/plain',
+                'manual': True,
+            }],
+        )
+        tree = etree.fromstring(invoice.l10n_it_edi_attachment_file.content)
+        attachment_names = tree.xpath('//*[local-name()="Allegati"]/*[local-name()="NomeAttachment"]/text()')
+        self.assertIn('extra.txt', attachment_names)
+
+    def test_send_by_email_only_not_sent_to_sdi(self):
+        """ With only "by Email" ticked, nothing is sent to the SdI """
+        invoice = self._create_invoice_it()
+        upload = self._send_without_upload(
+            invoice,
+            sending_methods=['email'],
+            extra_edis=[],
+        )
+        upload.assert_not_called()
+        self.assertFalse(invoice.l10n_it_edi_transaction)
+
+    def test_empty_document_type_computed_on_export(self):
+        """ When the document type is cleared, the XML still gets one """
+        invoice = self._create_invoice_it()
+        invoice.l10n_it_document_type = False
+        tree = etree.fromstring(invoice._l10n_it_edi_render_xml())
+        self.assertEqual(['TD01'], tree.xpath('//*[local-name()="TipoDocumento"]/text()'))
+
+    def test_simplified_fiscal_code_only_not_blocked(self):
+        """ A simplified invoice may carry the Fiscal Code alone (FSM10: VAT number or Fiscal Code) """
+        partner = self.env['res.partner'].create({
+            'name': 'Mario Rossi',
+            'l10n_it_codice_fiscale': 'RSSMRA85T10A562S',
+            'street': 'Via Milano 20',
+            'zip': '20124',
+            'city': 'Milano',
+            'country_id': self.env.ref('base.it').id,
+        })
+        invoice = self._post_simplified_invoice(partner)
+        self.assertEqual({}, self._blocking_alerts(invoice))
+
+    def test_simplified_fiscal_code_only_needs_country(self):
+        """ The Fiscal Code alone is fine, but a simplified invoice's partner needs a country """
+        invoice = self._post_simplified_invoice(self.italian_partner_no_address_codice)
+        key = 'l10n_it_edi_partner_config_missing'
+        self.assertEqual(['country'], self._get_failed_check_codes(invoice, key=key))
+        self.assertEqual([key], list(self._blocking_alerts(invoice)))
+
+    def test_two_pension_funds_per_line_allowed(self):
+        """ Up to two pension funds per line are accepted, three are not """
+        pension_funds = self.env['account.tax'].with_company(self.company).create([
+            {
+                'name': f"Pension fund {code}",
+                'amount': 4,
+                'type_tax_use': 'sale',
+                'l10n_it_pension_fund_type': code,
+                'sequence': 0,
+            }
+            for code in ('TC01', 'TC02', 'TC04')
+        ])
+        two_funds = self._create_invoice_it(tax_ids=self.default_tax | pension_funds[:2])
+        three_funds = self._create_invoice_it(tax_ids=self.default_tax | pension_funds)
+        key = 'l10n_it_edi_move_invalid_tax_per_line'
+        self.assertNotIn('pension_fund', self._get_failed_check_codes(two_funds, key=key))
+        self.assertIn('pension_fund', self._get_failed_check_codes(three_funds, key=key))
+
+    def test_demo_mode_info_banner(self):
+        """ Outside production mode, the dialog invites to authorize Odoo in the Settings """
+        invoice = self._create_invoice_it()
+        self.assertNotEqual('prod', invoice.l10n_it_edi_proxy_mode)
+        wizard = self.env['account.move.send.wizard'].create({'move_id': invoice.id})
+        alert = wizard.alerts['l10n_it_edi_invite_authorize']
+        self.assertEqual('info', alert['level'])
+        self.assertEqual(
+            "You must authorize Odoo in the Settings to use the IT EDI in production mode.",
+            alert['message'],
+        )
