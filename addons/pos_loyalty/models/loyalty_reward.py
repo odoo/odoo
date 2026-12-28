@@ -3,13 +3,38 @@
 import json
 import math
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.fields import Domain
 
 
 class LoyaltyReward(models.Model):
     _name = 'loyalty.reward'
     _inherit = ['loyalty.reward', 'pos.load.mixin']
+
+    reward_product_domain = fields.Char(compute='_compute_reward_product_domain', store=False)
+    reward_product_uom_id = fields.Many2one(
+        comodel_name='uom.uom', compute='_compute_reward_product_uom_id'
+    )
+
+    @api.depends('reward_product_id.product_tmpl_id.uom_id', 'reward_product_tag_id')
+    def _compute_reward_product_uom_id(self):
+        for reward in self:
+            reward.reward_product_uom_id = reward.reward_product_ids.product_tmpl_id.uom_id[:1]
+
+    @api.depends('discount_product_domain')
+    def _compute_reward_product_domain(self):
+        compute_all_discount_product = (
+            self.env['ir.config_parameter']
+            .sudo()
+            .get_bool('loyalty.compute_all_discount_product_ids', True)
+        )
+        for reward in self:
+            if compute_all_discount_product:
+                reward.reward_product_domain = 'null'
+            else:
+                reward.reward_product_domain = json.dumps(
+                    list(reward._get_discount_product_domain())
+                )
 
     def _get_pos_points_cost(self, reward_lines, available_points):
         """

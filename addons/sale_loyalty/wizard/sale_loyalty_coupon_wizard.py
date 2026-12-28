@@ -9,7 +9,9 @@ class SaleLoyaltyCouponWizard(models.TransientModel):
     _description = "Sale Loyalty - Apply Coupon Wizard"
 
     order_id = fields.Many2one(
-        "sale.order", default=lambda self: self.env.context.get("active_id"), required=True
+        comodel_name="sale.order",
+        default=lambda self: self.env.context.get("active_id"),
+        required=True,
     )
 
     coupon_code = fields.Char(required=True)
@@ -21,9 +23,7 @@ class SaleLoyaltyCouponWizard(models.TransientModel):
         status = self.order_id._try_apply_code(self.coupon_code)
         if "error" in status:
             raise ValidationError(status["error"])
-        all_rewards = self.env["loyalty.reward"]
-        for rewards in status.values():
-            all_rewards |= rewards
+        all_rewards = self.env["loyalty.reward"].union(status.values())
         action = self.env["ir.actions.actions"]._for_xml_id(
             "sale_loyalty.sale_loyalty_reward_wizard_action"
         )

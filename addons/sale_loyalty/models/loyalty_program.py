@@ -11,17 +11,32 @@ class LoyaltyProgram(models.Model):
 
     def _compute_order_count(self):
         # An order should count only once PER program but may appear in multiple programs
-        read_group_res = self.env["sale.order.line"]._read_group(
-            [("reward_id", "in", self.reward_ids.ids)], ["order_id"], ["reward_id:array_agg"]
+        order_count_per_program = dict(
+            self.env["sale.order.line"]._read_group(
+                domain=[("reward_id.program_id", "in", self.ids)],
+                groupby=["reward_id.program_id"],
+                aggregates=["order_id:count_distinct"],
+            )
         )
         for program in self:
-            program_reward_ids = program.reward_ids.ids
-            program.order_count = sum(
-                any(id_ in reward_ids for id_ in program_reward_ids)
-                for __, reward_ids in read_group_res
-            )
+            program.order_count = order_count_per_program.get(program, 0)
 
     def _compute_total_order_count(self):
         super()._compute_total_order_count()
         for program in self:
             program.total_order_count += program.order_count
+
+    def _get_valid_products(self, products):
+        """Return a dict containing the products that match per rule of the program."""
+        rule_products = {}
+        for rule in self.rule_ids:
+            domain = rule._get_valid_product_domain()
+            if domain:
+                rule_products[rule] = products.filtered_domain(domain)
+            elif not domain and not rule.program_id.is_payment_program:
+                # A gift_card/ewallet rule with no product restriction must never match: that
+                # would let it earn points (i.e. credit its card) on any purchase.
+                rule_products[rule] = products
+            else:
+                continue
+        return rule_products

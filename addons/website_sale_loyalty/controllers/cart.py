@@ -14,13 +14,12 @@ class Cart(WebsiteSaleCart):
         return super().cart(**post)
 
     def _cart_values(self, **post):
-        values = super()._cart_values(**post)
-        if order_sudo := request.cart:
-            values["promotion_progress_bars"] = order_sudo._get_promotion_progress_bars()
-        return values
+        return self._add_promotion_progress_bars(super()._cart_values(**post))
 
     def _total_values(self):
-        values = super()._total_values()
+        return self._add_promotion_progress_bars(super()._total_values())
+
+    def _add_promotion_progress_bars(self, values):
         if order_sudo := request.cart:
             values["promotion_progress_bars"] = order_sudo._get_promotion_progress_bars()
         return values

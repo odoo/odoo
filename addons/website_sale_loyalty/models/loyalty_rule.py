@@ -11,7 +11,7 @@ class LoyaltyRule(models.Model):
 
     # NOTE: is this sufficient?
     @api.constrains("code", "website_id", "active")
-    def _constrains_code(self):
+    def _constrains_code_unique(self):
         # Programs with the same code are allowed to coexist as long
         # as they are not both accessible from a website.
         with_code = self.filtered(lambda r: r.mode == "with_code" and r.active)
@@ -34,9 +34,3 @@ class LoyaltyRule(models.Model):
                 if val in existing_codes:
                     raise ValidationError(self.env._("The promo code must be unique."))
                 existing_codes.add(val)
-        # Prevent coupons and programs from sharing a code
-        if self.env["loyalty.card"].search_count([
-            ("code", "in", mapped_codes),
-            ("active", "=", True),
-        ]):
-            raise ValidationError(self.env._("A coupon with the same code was found."))

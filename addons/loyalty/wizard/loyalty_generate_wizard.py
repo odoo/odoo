@@ -94,11 +94,16 @@ class LoyaltyGenerateWizard(models.TransientModel):
             raise ValidationError(self.env._("Invalid quantity."))
         coupon_create_vals = []
         for wizard in self:
-            customers = wizard._get_partners() or range(wizard.coupon_qty)
+            # In anonymous mode there are no partners to tie the coupons to, just generate
+            # `coupon_qty` of them.
+            customers = (
+                wizard._get_partners() if wizard.mode == "selected" else [False] * wizard.coupon_qty
+            )
             coupon_create_vals.extend(wizard._get_coupon_values(partner) for partner in customers)
         # The creation communication is sent once the points are granted, so that it shows them
         coupons = (
-            self.env["loyalty.card"]
+            self
+            .env["loyalty.card"]
             .with_context(loyalty_no_mail=True)
             .create(coupon_create_vals)
             .with_env(self.env)

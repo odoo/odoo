@@ -55,7 +55,11 @@ class LoyaltyHistory(models.Model):
     expiration_date = fields.Date(readonly=True, index=True)
 
     order_model = fields.Char(readonly=True)
-    order_id = fields.Many2oneReference(model_field="order_model", readonly=True, ondelete=lambda self, model: self._order_id_ondelete(model))
+    order_id = fields.Many2oneReference(
+        model_field="order_model",
+        readonly=True,
+        ondelete=lambda self, model: self._order_id_ondelete(model),
+    )
     # TODO replace order_id with sale_order_id and pos_order_id
 
     _issued_or_used = models.Constraint(
@@ -67,9 +71,9 @@ class LoyaltyHistory(models.Model):
         "A history line cannot award or consume a negative amount of points.",
     )
 
-    def _order_id_ondelete(self, model):
+    def _order_id_ondelete(self, _model):
         # to be overwritten in sub-modules
-        return 'ignore'
+        return "ignore"
 
     # === CRUD METHODS === #
 
@@ -116,14 +120,6 @@ class LoyaltyHistory(models.Model):
         return None
 
     # === BUSINESS METHODS === #
-
-    def _get_order_portal_url(self):
-        self.ensure_one()
-        return False
-
-    def _get_order_description(self):
-        self.ensure_one()
-        return self.env[self.order_model].browse(self.order_id).display_name
 
     @api.model
     def _get_points_by_card(self, loyalty_cards):

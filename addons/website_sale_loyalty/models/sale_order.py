@@ -18,30 +18,13 @@ class SaleOrder(models.Model):
         "loyalty.reward", relation="sale_order_disabled_auto_rewards_rel"
     )
 
-    def _get_program_domain(self):
-        res = super()._get_program_domain()
-        # Replace `sale_ok` leaf with `ecommerce_ok` if order is linked to a website
-        if self.website_id:
-            for idx, leaf in enumerate(res):
-                if leaf[0] != "sale_ok":
-                    continue
-                res[idx] = ("ecommerce_ok", "=", True)
-                return Domain.AND([res, [("website_id", "in", (self.website_id.id, False))]])
-        return res
-
-    def _get_trigger_domain(self):
-        res = super()._get_trigger_domain()
-        # Replace `sale_ok` leaf with `ecommerce_ok` if order is linked to a website
-        if self.website_id:
-            for idx, leaf in enumerate(res):
-                if leaf[0] != "program_id.sale_ok":
-                    continue
-                res[idx] = ("program_id.ecommerce_ok", "=", True)
-                return Domain.AND([
-                    res,
-                    [("program_id.website_id", "in", (self.website_id.id, False))],
-                ])
-        return res
+    def _get_programs_sale_ok_domain(self, prefix=""):
+        if not self.website_id:
+            return super()._get_programs_sale_ok_domain(prefix)
+        return [
+            (f"{prefix}ecommerce_ok", "=", True),
+            (f"{prefix}website_id", "in", (self.website_id.id, False)),
+        ]
 
     def _get_program_timezone(self):
         return self.website_id.salesperson_id.tz or super()._get_program_timezone()
@@ -252,7 +235,7 @@ class SaleOrder(models.Model):
     def _get_claimable_and_showable_rewards(self):
         self.ensure_one()
         res = self._get_claimable_rewards()
-        loyality_cards = self.env["loyalty.card"].search([
+        loyalty_cards = self.env["loyalty.card"].search([
             ("partner_id", "=", self.partner_id.id),
             ("program_id", "any", self._get_program_domain()),
             "|",
@@ -271,7 +254,7 @@ class SaleOrder(models.Model):
         total_is_zero = self.currency_id.is_zero(self.amount_total)
         global_discount_reward = self._get_applied_global_discount()
         discountable = lazy(lambda: self._discountable_amount(global_discount_reward))
-        for coupon in loyality_cards:
+        for coupon in loyalty_cards:
             points = self._get_real_points_for_coupon(coupon)
             for reward in coupon.program_id.reward_ids - self.order_line.reward_id:
                 if points < reward.required_points:
@@ -280,7 +263,7 @@ class SaleOrder(models.Model):
                     reward.is_global_discount
                     and global_discount_reward
                     and self._best_global_discount_already_applied(
-                        global_discount_reward, reward, discountable,
+                        global_discount_reward, reward, discountable
                     )
                 ):
                     continue

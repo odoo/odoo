@@ -20,6 +20,26 @@ class TestProgramRules(TestSaleCouponCommon, PaymentCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
+    def test_order_count_counts_distinct_orders(self):
+        """order_count must count distinct orders using any of a program's rewards, not the
+        number of individual reward lines - an order may claim more than one reward from the
+        same program.
+        """
+        program = self.env["loyalty.program"].create({
+            "name": "Multi-reward program",
+            "program_type": "promotion",
+            "reward_ids": [Command.create({"discount": 5}), Command.create({"discount": 10})],
+        })
+        reward_a, reward_b = program.reward_ids
+        order_1 = self._create_so(order_line=[])
+        order_2 = self._create_so(order_line=[])
+        self.env["sale.order.line"].create([
+            {"order_id": order_1.id, "product_id": self.product_A.id, "reward_id": reward_a.id},
+            {"order_id": order_1.id, "product_id": self.product_A.id, "reward_id": reward_b.id},
+            {"order_id": order_2.id, "product_id": self.product_A.id, "reward_id": reward_a.id},
+        ])
+        self.assertEqual(program.order_count, 2)
+
     def test_program_rules_minimum_purchased_amount(self):
         # Test case: Based on the minimum purchased
 

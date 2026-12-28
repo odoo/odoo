@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from collections import defaultdict
 from uuid import uuid4
 
 from odoo import api, fields, models
@@ -27,6 +26,7 @@ class LoyaltyProgram(models.Model):
                 default_values = program_default_values[program_type]
                 defaults.update({k: v for k, v in default_values.items() if k in fields})
         return defaults
+
     name = fields.Char(string="Program Name", translate=True, required=True)
     active = fields.Boolean(default=True)
     sequence = fields.Integer(copy=False)
@@ -110,6 +110,21 @@ class LoyaltyProgram(models.Model):
         required=True,
         default="promotion",
     )
+    # NOTE: investigated whether this should be a separate model for gift_card/ewallet instead of
+    # a field. Against: of this model's ~27 fields, only `payment_program_discount_product_id` is
+    # gift_card/ewallet-specific - a split would duplicate most of the schema. The split is
+    # already cleanly expressed via `is_payment_program`, which is the established discriminator
+    # used throughout sale_loyalty/pos_loyalty (Python and JS alike). `program_type` itself is
+    # also a genuine runtime field, not just a creation-time initializer: it's read well past
+    # creation (point/reward computation, view visibility) and locked (`readonly="coupon_count !=
+    # 0"`) once a program has real coupons, which wouldn't make sense for a one-shot input.
+    #
+    # One real gap found, deliberately left unaddressed for now: coupon/card creation in
+    # `_update_applied_programs` doesn't condition on program_type, so a one-shot,
+    # non-nominative "promotion" program still gets a real `loyalty.card` row created to hold its
+    # single point entry. That card is only deleted if the program later becomes inapplicable
+    # again; if it stays applied, it persists indefinitely as a per-order artifact that's never
+    # shown to anyone and never reused - unlike an actual reusable gift card/ewallet/loyalty card.
     date_from = fields.Date(
         string="Start Date",
         help="The start date is included in the validity period of this program",
@@ -200,7 +215,8 @@ class LoyaltyProgram(models.Model):
         ):
             raise UserError(
                 self.env._(
-                    "The loyalty program's currency must be the same as all it's pricelists ones."
+                    "The loyalty program's currency must be the same as all its pricelists'"
+                    " currencies."
                 )
             )
 
@@ -239,7 +255,7 @@ class LoyaltyProgram(models.Model):
 
     def _inverse_mail_template_id(self):
         for program in self:
-            if program.program_type not in ("gift_card", "ewallet"):
+            if not program.is_payment_program:
                 continue
             if not program.mail_template_id:
                 program.communication_plan_ids = [Command.clear()]
@@ -263,7 +279,7 @@ class LoyaltyProgram(models.Model):
     @api.depends("coupon_ids")
     def _compute_coupon_count(self):
         read_group_data = self.env["loyalty.card"]._read_group(
-            [("program_id", "in", self.ids)], ["program_id"], ["__count"]
+            domain=[("program_id", "in", self.ids)], groupby=["program_id"], aggregates=["__count"]
         )
         count_per_program = {program.id: count for program, count in read_group_data}
         for program in self:
@@ -272,6 +288,8 @@ class LoyaltyProgram(models.Model):
     @api.depends("program_type", "applies_on")
     def _compute_is_nominative(self):
         for program in self:
+            # TODO(loti): I don't get this condition. True if ewallet or loyalty card (future or
+            # both). I feel like we could write it in a more obvious way.
             program.is_nominative = program.applies_on == "both" or (
                 program.program_type in ("ewallet", "loyalty") and program.applies_on == "future"
             )
@@ -446,6 +464,11 @@ class LoyaltyProgram(models.Model):
                     Command.clear(),
                     Command.create({
                         "mode": "with_code",
+                        # TODO(claude): only 4 hex chars of entropy (~65536 combinations) for
+                        # something explicitly meant to avoid a unique-constraint collision. Rule
+                        # codes share a global uniqueness namespace with loyalty card codes too
+                        # (see loyalty.rule._constrains_code_no_coupon_collision), so the
+                        # collision surface is bigger than just other promo_code programs.
                         "code": "PROMO_CODE_"
                         + str(uuid4())[:4],  # We should try not to trigger any unicity constraint
                         "minimum_qty": 0,
@@ -515,34 +538,19 @@ class LoyaltyProgram(models.Model):
     @api.depends("program_type")
     def _compute_from_program_type(self):
         program_type_defaults = self._program_type_default_values()
-        grouped_programs = defaultdict(lambda: self.env["loyalty.program"])
-        for program in self:
-            grouped_programs[program.program_type] |= program
-        for program_type, programs in grouped_programs.items():
+        for program_type, programs in self.grouped("program_type").items():
             if program_type in program_type_defaults:
                 # this enables to clear reward_ids
-                programs = programs.with_context(loyalty_skip_reward_check=True)
-                programs.update(program_type_defaults[program_type])
+                programs.with_context(loyalty_skip_reward_check=True).update(
+                    program_type_defaults[program_type]
+                )
 
-    @api.depends("currency_id", "program_type")
+    @api.depends("currency_id", "is_payment_program")
     def _compute_portal_point_name(self):
         for program in self:
-            if program.program_type not in ("ewallet", "gift_card"):
+            if not program.is_payment_program:
                 continue
             program.portal_point_name = program.currency_id.symbol or ""
-
-    def _get_valid_products(self, products):
-        """Return a dict containing the products that match per rule of the program."""
-        rule_products = dict()
-        for rule in self.rule_ids:
-            domain = rule._get_valid_product_domain()
-            if domain:
-                rule_products[rule] = products.filtered_domain(domain)
-            elif not domain and rule.program_type != "gift_card":
-                rule_products[rule] = products
-            else:
-                continue
-        return rule_products
 
     def action_open_loyalty_cards(self):
         self.ensure_one()
@@ -571,17 +579,19 @@ class LoyaltyProgram(models.Model):
         if "reward_ids" in vals and self._fields["reward_ids"].convert_to_cache(
             vals["reward_ids"], self.browse()
         ):
-            self = self.with_context(loyalty_skip_reward_check=True)
+            records = self.with_context(loyalty_skip_reward_check=True)
             # We need add the program type to the context to avoid getting the default value
             # ('discount') for reward type when calling the `default_get` method of
             # `loyalty.reward`.
             if "program_type" in vals:
-                self = self.with_context(program_type=vals["program_type"])
-                res = super().write(vals)
+                res = super(
+                    LoyaltyProgram, records.with_context(program_type=vals["program_type"])
+                ).write(vals)
             else:
-                for program in self:
-                    program = program.with_context(program_type=program.program_type)
-                    super(LoyaltyProgram, program).write(vals)
+                for program in records:
+                    super(
+                        LoyaltyProgram, program.with_context(program_type=program.program_type)
+                    ).write(vals)
                 res = True
         else:
             res = super().write(vals)
@@ -592,9 +602,7 @@ class LoyaltyProgram(models.Model):
                 program.rule_ids.active = program.active
                 program.reward_ids.active = program.active
                 program.communication_plan_ids.active = program.active
-                program.reward_ids.with_context(
-                    active_test=True
-                ).discount_line_product_id.active = program.active
+                program.reward_ids.discount_line_product_id.active = program.active
 
         return res
 

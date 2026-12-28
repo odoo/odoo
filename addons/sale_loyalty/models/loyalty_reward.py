@@ -15,6 +15,6 @@ class LoyaltyReward(models.Model):
     def unlink(self):
         if len(self) == 1 and self.env["sale.order.line"].sudo().search_count(
             [("reward_id", "in", self.ids)], limit=1
-        ):
+        ):  # TODO(loti): why `len(self) == 1`?
             return self.action_archive()
         return super().unlink()

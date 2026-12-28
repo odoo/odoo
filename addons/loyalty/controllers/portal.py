@@ -35,14 +35,15 @@ class CustomerPortalLoyalty(CustomerPortal):
     def portal_get_card_values(self, card_id):
         """Retrieve card values for portal card dialog.
 
-        :param card_id(str): The ID of the loyalty card.
-        :return(dict): A dictionary with card values.
+        :param int card_id: The ID of the loyalty card.
+        :rtype: dict
+        :return: A dict with loyalty card values.
         """
         card_sudo = (
             self
             .env["loyalty.card"]
             .sudo()
-            .search([("id", "=", int(card_id)), ("partner_id", "=", self.env.user.partner_id.id)])
+            .search([("id", "=", card_id), ("partner_id", "=", self.env.user.partner_id.id)])
         )
         if not card_sudo:
             return {}

@@ -38,16 +38,18 @@ class SaleOrderLine(models.Model):
         # In case of a free product, retrieving the tax on the line instead of the product won't
         # affect the behavior.
         for line in reward_lines:
-            line = line.with_company(line.company_id)
+            company_line = line.with_company(line.company_id)
             fpos = (
-                line.order_id.fiscal_position_id
-                or line.order_id.fiscal_position_id._get_fiscal_position(line.order_partner_id)
+                company_line.order_id.fiscal_position_id
+                or company_line.order_id.fiscal_position_id._get_fiscal_position(
+                    company_line.order_partner_id
+                )
             )
             # If company_id is set, always filter taxes by the company
-            taxes = line.tax_ids.filtered(
-                lambda r: not line.company_id or r.company_id == line.company_id
+            taxes = company_line.tax_ids.filtered(
+                lambda r: not company_line.company_id or r.company_id == company_line.company_id
             )
-            line.tax_ids = fpos.map_tax(taxes)
+            company_line.tax_ids = fpos.map_tax(taxes)
 
     def _prepare_base_line_for_taxes_computation(self, **kwargs):
         """Override to add the special_type on coupon lines."""
@@ -84,15 +86,22 @@ class SaleOrderLine(models.Model):
         self.update(vals)
         return self
 
+    def _coupon_history_pairs(self):
+        """Return the (order, coupon) pairs among `self` whose consumption history may need
+        recomputing: a line whose points_cost is 0 can't have changed its coupon's cost sum, so
+        it's never worth recomputing for.
+        """
+        return {
+            (line.order_id, line.coupon_id)
+            for line in self
+            if line.coupon_id and line.points_cost and line.state == "sale"
+        }
+
     @api.model_create_multi
     def create(self, vals_list):
         res = super().create(vals_list)
         # Rebuild the consumption history if the order is in a confirmed state
-        pairs = {
-            (line.order_id, line.coupon_id)
-            for line in res
-            if line.coupon_id and line.points_cost and line.state == "sale"
-        }
+        pairs = res._coupon_history_pairs()
         if pairs:
             self.env["sale.order"]._recompute_loyalty_history(pairs)
         return res
@@ -118,6 +127,14 @@ class SaleOrderLine(models.Model):
         return res
 
     def unlink(self):
+        # TODO(claude): low-severity/theoretical: `related_lines` below is matched only by
+        # (reward_id, coupon_id, reward_identifier_code), not scoped per-order, so if `self` spans
+        # several orders this searches `self.order_id.order_line` (the union of all those orders'
+        # lines) for matches. `reward_identifier_code` is `str(random.getrandbits(32))`
+        # (`_generate_random_reward_code` in sale_loyalty/models/sale_order.py) - not scoped per
+        # order either - so a same-coupon reward on a different order with the exact same random
+        # code (~1 in 4 billion) would be incorrectly swept into this unlink. Negligible in
+        # practice, noting for completeness.
         # Remove related reward lines
         reward_coupon_set = {
             (line.reward_id, line.coupon_id, line.reward_identifier_code)
@@ -143,8 +160,8 @@ class SaleOrderLine(models.Model):
                     line.coupon_id.order_id == line.order_id
                     and line.coupon_id.program_id.applies_on == "current"
                     and not any(
-                        oLine.coupon_id == line.coupon_id and oLine not in related_lines
-                        for oLine in line.order_id.order_line
+                        other_line.coupon_id == line.coupon_id and other_line not in related_lines
+                        for other_line in line.order_id.order_line
                     )
                 ):
                     # ondelete='restrict' would prevent deletion of the coupon unlink after
@@ -158,11 +175,7 @@ class SaleOrderLine(models.Model):
         # Give back the points if the order is confirmed, points are given back if the
         # order is canceled too, but in that case _action_cancel handles it directly by
         # deleting the whole order's history.
-        pairs = {
-            (line.order_id, line.coupon_id)
-            for line in related_lines
-            if line.coupon_id and line.state == "sale"
-        }
+        pairs = related_lines._coupon_history_pairs()
         res = super(SaleOrderLine, self | related_lines).unlink()
         if pairs:
             self.env["sale.order"]._recompute_loyalty_history(pairs)

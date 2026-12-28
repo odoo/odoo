@@ -7,6 +7,13 @@ from odoo.tools import email_normalize, single_email_re
 
 
 class GiftCard(Controller):
+    # TODO(claude): worth a deliberate look, not necessarily a bug: this is a public,
+    # unauthenticated, unthrottled endpoint that returns True/404 depending on whether `code`
+    # matches an existing gift card. That makes it an oracle for brute-forcing valid gift card
+    # codes (which, once known, can be redeemed at checkout). May be an accepted risk (the code is
+    # effectively a bearer token, same as a physical gift card) and/or mitigated by generic rate
+    # limiting elsewhere, but flagging since I don't see anything here that would stop automated
+    # guessing.
     @route("/gift_card/send", type="jsonrpc", auth="public")
     def send_gift_card(self, code, email):
         email = email_normalize(email)

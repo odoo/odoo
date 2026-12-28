@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import ast
-import json
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
@@ -71,6 +70,12 @@ class LoyaltyReward(models.Model):
         required=True,
         default="discount",
     )
+    # NOTE(claude): investigated, not actually useless despite the duplicated field/compute
+    # across loyalty.reward and loyalty.rule - it's used in their views combined with
+    # `program_type` in a single `invisible` boolean expression (e.g. "not user_has_debug and
+    # program_type not in (...)"). `invisible` is evaluated client-side, so it can't call
+    # `self.env.user.has_group()` directly; this field is what bridges that check onto the
+    # client so it can be combined with other field values.
     user_has_debug = fields.Boolean(compute="_compute_user_has_debug")
 
     # Discount rewards
@@ -91,15 +96,14 @@ class LoyaltyReward(models.Model):
         string="Discounted Products", comodel_name="product.product"
     )
     discount_product_category_id = fields.Many2one(
-        string="Discounted Prod. Categories", comodel_name="product.category"
+        string="Discounted Prod. Category", comodel_name="product.category"
     )
     discount_product_tag_id = fields.Many2one(
         string="Discounted Prod. Tag", comodel_name="product.tag"
     )
     all_discount_product_ids = fields.Many2many(
         comodel_name="product.product", compute="_compute_all_discount_product_ids"
-    )
-    reward_product_domain = fields.Char(compute="_compute_reward_product_domain", store=False)
+    )  # TODO(loti): only used in POS.
     discount_max_amount = fields.Monetary(
         string="Max Discount",
         help="This is the max amount this reward may discount, leave to 0 for no limit.",
@@ -114,9 +118,11 @@ class LoyaltyReward(models.Model):
     is_global_discount = fields.Boolean(compute="_compute_is_global_discount")
 
     # Product rewards
+    # TODO(loti): why no category here? Should be consistent (maybe remove category and tag
+    # everywhere).
     reward_product_id = fields.Many2one(
         string="Product", comodel_name="product.product", domain=[("type", "!=", "combo")]
-    )
+    )  # TODO(loti): why only one if multiple are allowed via tags?
     reward_product_tag_id = fields.Many2one(string="Product Tag", comodel_name="product.tag")
     multi_product = fields.Boolean(compute="_compute_multi_product")
     reward_product_ids = fields.Many2many(
@@ -124,12 +130,14 @@ class LoyaltyReward(models.Model):
         help="These are the products that can be claimed with this rule.",
         comodel_name="product.product",
         compute="_compute_multi_product",
-        search="_search_reward_product_ids",
+        # Unlike discount products (a plain `_get_discount_product_domain()` method, only ever
+        # consumed from Python), this genuinely needs to be a field: it's read from view
+        # expressions (`required=`/`ui_domain=` in loyalty_reward_views.xml and the reward
+        # wizard), an ORM search domain (`reward_product_ids.active` in sale_order.py), the
+        # `@api.depends()` of sibling computed fields, and directly off already-loaded record
+        # data in the POS JS client - none of which can call an arbitrary Python method.
     )
     reward_product_qty = fields.Integer(default=1)
-    reward_product_uom_id = fields.Many2one(
-        comodel_name="uom.uom", compute="_compute_reward_product_uom_id"
-    )
 
     required_points = fields.Float(string="Points needed", default=1)
     point_name = fields.Char(related="program_id.portal_point_name", readonly=True)
@@ -147,67 +155,19 @@ class LoyaltyReward(models.Model):
         "The discount must be strictly positive.",
     )
 
-    @api.depends("reward_product_id.product_tmpl_id.uom_id", "reward_product_tag_id")
-    def _compute_reward_product_uom_id(self):
-        for reward in self:
-            reward.reward_product_uom_id = reward.reward_product_ids.product_tmpl_id.uom_id[:1]
-
-    def _find_all_category_children(self, category_id, child_ids):
-        if len(category_id.child_id) > 0:
-            for child_id in category_id.child_id:
-                child_ids.append(child_id.id)
-                self._find_all_category_children(child_id, child_ids)
-        return child_ids
-
     def _get_discount_product_domain(self):
         self.ensure_one()
         constrains = []
         if self.discount_product_ids:
             constrains.append([("id", "in", self.discount_product_ids.ids)])
         if self.discount_product_category_id:
-            product_category_ids = self._find_all_category_children(
-                self.discount_product_category_id, []
-            )
-            product_category_ids.append(self.discount_product_category_id.id)
-            constrains.append([("categ_id", "in", product_category_ids)])
+            constrains.append([("categ_id", "child_of", self.discount_product_category_id.id)])
         if self.discount_product_tag_id:
             constrains.append([("all_product_tag_ids", "in", self.discount_product_tag_id.id)])
         domain = Domain.OR(constrains) if constrains else Domain.TRUE
         if self.discount_product_domain and self.discount_product_domain != "[]":
             domain &= Domain(ast.literal_eval(self.discount_product_domain))
         return domain
-
-    @api.model
-    def _get_active_products_domain(self):
-        return [
-            "|",
-            ("reward_type", "!=", "product"),
-            "&",
-            ("reward_type", "=", "product"),
-            "|",
-            "&",
-            ("reward_product_tag_id", "=", False),
-            ("reward_product_id.active", "=", True),
-            "&",
-            ("reward_product_tag_id", "!=", False),
-            ("reward_product_ids.active", "=", True),
-        ]
-
-    @api.depends("discount_product_domain")
-    def _compute_reward_product_domain(self):
-        compute_all_discount_product = (
-            self
-            .env["ir.config_parameter"]
-            .sudo()
-            .get_bool("loyalty.compute_all_discount_product_ids", True)
-        )
-        for reward in self:
-            if compute_all_discount_product:
-                reward.reward_product_domain = "null"
-            else:
-                reward.reward_product_domain = json.dumps(
-                    list(reward._get_discount_product_domain())
-                )
 
     @api.depends(
         "discount_product_ids",
@@ -240,17 +200,6 @@ class LoyaltyReward(models.Model):
             reward.reward_product_ids = (reward.reward_type == "product" and products) or self.env[
                 "product.product"
             ]
-
-    def _search_reward_product_ids(self, operator, value):
-        if operator != "in":
-            return NotImplemented
-        return [
-            "&",
-            ("reward_type", "=", "product"),
-            "|",
-            ("reward_product_id", operator, value),
-            ("reward_product_tag_id.product_ids", operator, value),
-        ]
 
     @api.depends(
         "reward_type",
