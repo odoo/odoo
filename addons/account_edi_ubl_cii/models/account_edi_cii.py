@@ -604,7 +604,7 @@ class AccountEdiCii(models.AbstractModel):
         legal_organization_values = self._cii_get_partner_legal_organization_values(vals, commercial_partner)
         buyer_vat = customer.vat if not self._cii_is_vat_void(customer.vat) else None
         return self._cii_get_partner_trade_party_node(vals, {
-            'gln': customer.peppol_endpoint if customer.peppol_eas == '0088' else None,
+            'gln': commercial_partner.peppol_endpoint if commercial_partner.peppol_eas == '0088' else None,
             'name': commercial_partner.name,
             **legal_organization_values,
             'contact_values': {
