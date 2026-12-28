@@ -2905,8 +2905,13 @@ test("chatter - font size unchanged when there is only emoji", async () => {
     );
 });
 
-test("Copy Message Link", async () => {
+test("Copy Message Link and Copy Text", async () => {
     patch(window.navigator.clipboard, {
+        async write([item]) {
+            for (const type of ["text/html", "text/plain"]) {
+                expect.step(await (await item.getType(type)).text());
+            }
+        },
         writeText(text) {
             expect.step(text);
             super.writeText(text);
@@ -2914,6 +2919,7 @@ test("Copy Message Link", async () => {
     });
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "channel1" });
+    const buttonHtml = `<a class="btn btn-primary" href="https://www.odoo.com">Open</a>`;
     const [, messageId_2] = pyEnv["mail.message"].create([
         {
             body: "Message without type",
@@ -2921,7 +2927,7 @@ test("Copy Message Link", async () => {
             model: "discuss.channel",
         },
         {
-            body: "Hello world",
+            body: `<p>${buttonHtml} <a class="o-discuss-mention">@everyone</a></p>`,
             res_id: channelId,
             message_type: "comment",
             model: "discuss.channel",
@@ -2938,6 +2944,15 @@ test("Copy Message Link", async () => {
     await click(".o-dropdown-item:contains('Copy Message Link')");
     const link = url(`/mail/message/${messageId_2}`);
     await expect.waitForSteps([link]);
+    await click(".o-mail-Message:eq(1) [title='Expand']");
+    await click(".o-dropdown-item:contains('Copy Text')");
+    await expect.waitForSteps([
+        `<p>${buttonHtml} <a class="o-discuss-mention" contenteditable="false">@everyone</a></p>`,
+        "Open @everyone",
+    ]);
+    // also copied from a selection
+    expect(".o-mail-Message-body a.btn").toHaveStyle({ userSelect: "auto" });
+    expect(".o-mail-Message-body a.o-discuss-mention").toHaveStyle({ userSelect: "auto" });
     await insertTextInComposer(".o-mail-Composer", link);
     await click("button[title='Send']:enabled");
     await waitFor(`.o-mail-Message a[href='${link}']:text('channel1'):count(1)`);
