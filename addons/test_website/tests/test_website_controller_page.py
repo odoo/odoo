@@ -151,9 +151,13 @@ class TestWebsiteControllerPage(HttpCase):
         rec_nodes = tree.xpath("//a[@class='test_record_listing']")
         self.assertEqual(len(rec_nodes), 1)
         self.assertEqual(rec_nodes[0].get("href"), f"/model/{self.listing_controller_page.name_slugified}/{slug(self.exposed_records[1])}")
+        self.assertNotIn('content="noindex"', response.text, "Page 2 without filter should be indexed.")
+
+        response = self.url_open(f"/model/{self.listing_controller_page.name_slugified}/page/2?search=test_partner")
+        self.assertIn('content="noindex"', response.text, "Page 2 with a filter should not be indexed.")
 
         response = self.url_open(f"/model/{self.listing_controller_page.name_slugified}/page/2?search={self.exposed_records[0].name}")
-        self.assertEqual(response.url.partition('/model/')[2], f"exposed-model?search={self.exposed_records[0].name}&order=create_date+desc")
+        self.assertEqual(response.url.partition('/model/')[2], f"exposed-model?search={self.exposed_records[0].name}")
         tree = html.fromstring(response.content.decode())
         rec_nodes = tree.xpath("//a[@class='test_record_listing']")
         self.assertEqual(len(rec_nodes), 1)

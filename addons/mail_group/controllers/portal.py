@@ -126,7 +126,7 @@ class PortalMailGroup(http.Controller):
             page=page,
             step=self._thread_per_page,
             scope=5,
-            url_args={'date_begin': date_begin, 'date_end': date_end, 'mode': mode}
+            url_args={'date_begin': date_begin, 'date_end': date_end, 'mode': mode if mode != 'thread' else None}
         )
 
         self._generate_attachments_access_token(messages_sudo)

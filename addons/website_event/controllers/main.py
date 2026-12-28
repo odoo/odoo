@@ -126,7 +126,7 @@ class WebsiteEventController(http.Controller):
 
         pager = website.pager(
             url=f"/event/tags/{slug_tags}" if slug_tags else "/event",
-            url_args=searches,
+            url_args=request.httprequest.args,
             total=event_count,
             page=page,
             step=step,

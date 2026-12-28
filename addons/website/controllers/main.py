@@ -599,7 +599,7 @@ class Website(Home):
 
         pager = portal_pager(
             url="/pages",
-            url_args={'search': search},
+            url_args={'search': search} if search else None,
             total=pages_count,
             page=page,
             step=step
