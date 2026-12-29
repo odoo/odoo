@@ -405,7 +405,7 @@ class PosSession(models.Model):
             '|', ('preset_time', '=', False), ('preset_time', '<=', fields.Datetime.now())
         ])
 
-    def get_order_count_by_preset(self):
+    def _get_order_count_by_preset(self):
         orders = self.order_ids.filtered(lambda o: o.state != 'cancel' and o.preset_id and o.preset_time and o.preset_time > fields.Datetime.now())
         orders_by_preset = {}
         for order in orders:

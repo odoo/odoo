@@ -1,12 +1,11 @@
 import { useService } from "@web/core/utils/hooks";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { MoneyDetailsPopup } from "@point_of_sale/app/components/popups/money_details_popup/money_details_popup";
-import { Component, proxy, onMounted, useProps, t } from "@odoo/owl";
+import { Component, proxy, useProps, t } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { Dialog } from "@web/core/dialog/dialog";
 import { ConnectionLostError } from "@web/core/network/rpc";
 import { CashInput } from "@point_of_sale/app/components/inputs/input/cash_input/cash_input";
-import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
 class CustomDialog extends Dialog {
@@ -34,24 +33,12 @@ export class OpeningControlPopup extends Component {
                 this.pos.config.currency_id.id,
                 { noSymbol: true }
             ),
-            ordersByPreset: [],
         });
         this.ui = this.pos.ui;
-        this.getOrderCountByPreset = useTrackedAsync(
-            async () =>
-                (this.state.ordersByPreset = await this.pos.data.call(
-                    "pos.session",
-                    "get_order_count_by_preset",
-                    [this.pos.session.id]
-                ))
-        );
-
-        onMounted(() => {
-            this.getOrderCountByPreset.call();
-        });
+        this.ordersByPreset = this.pos.config._order_count_by_preset || [];
     }
     get orderCount() {
-        return this.state.ordersByPreset.reduce((total, preset) => total + preset.count, 0);
+        return this.ordersByPreset.reduce((total, preset) => total + preset.count, 0);
     }
     async confirm() {
         // queue only when known offline, so the reconnect loop is sure to replay it

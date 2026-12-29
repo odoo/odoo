@@ -812,6 +812,34 @@ class TestPointOfSaleFlow(CommonPosTest):
             usage = preset.get_available_slots()['usage_utc']
         self.assertEqual(usage[slot], [order.id])
 
+    def test_load_data_order_count_by_preset(self):
+        """The opening popup shows the future orders, so their count is only sent before the opening."""
+        delivery, takeaway = self.env['pos.preset'].create([{'name': 'Delivery'}, {'name': 'Takeaway'}])
+        self.pos_config_usd.open_ui()
+        session = self.pos_config_usd.current_session_id
+        self.assertEqual(session.state, 'opening_control')
+        tomorrow = fields.Datetime.to_string(fields.Datetime.now() + timedelta(days=1))
+        yesterday = fields.Datetime.to_string(fields.Datetime.now() - timedelta(days=1))
+
+        def create_order(preset, preset_time, **kwargs):
+            return self.create_pos_order([[self.product]], preset_id=preset.id, preset_time=preset_time, **kwargs)
+
+        create_order(delivery, tomorrow, state='draft')
+        create_order(delivery, tomorrow, payments=[[self.cash_pm, 23]])
+        create_order(takeaway, tomorrow, state='draft')
+        create_order(takeaway, yesterday, state='draft')
+        create_order(takeaway, tomorrow, state='draft').state = 'cancel'
+
+        config_data = session.load_data({'only_records': True})['pos.config'][0]
+        self.assertCountEqual(config_data['_order_count_by_preset'], [
+            {'id': delivery.id, 'name': 'Delivery', 'count': 2},
+            {'id': takeaway.id, 'name': 'Takeaway', 'count': 1},
+        ])
+
+        session.set_opening_control(0, None)
+        config_data = session.load_data({'only_records': True})['pos.config'][0]
+        self.assertNotIn('_order_count_by_preset', config_data)
+
     def test_pos_order_partner_bank_id(self):
         self.pos_config_usd.open_ui()
         # Case 1: journal bank allows out payment

@@ -303,7 +303,7 @@ class PosConfig(models.Model):
 
         for key, records in dynamic_records.items():
             fields = self.env[key]._load_pos_data_fields(self)
-            ids = list(set(records.ids + [record['id'] for record in data.get(key, [])]))
+            ids = list(dict.fromkeys(records.ids + [record['id'] for record in data.get(key, [])]))
             dynamic_records[key] = self.env[key].browse(ids).read(fields, load=False)
 
         for key, value in data.items():
@@ -345,6 +345,8 @@ class PosConfig(models.Model):
         session = config.current_session_id
         last_opening = config._get_opening_balance() if session else 0.0
         record['_last_opening_balance'] = last_opening
+        if session.state == 'opening_control':
+            record['_order_count_by_preset'] = session._get_order_count_by_preset()
 
         # Add custom fields for 'formula' taxes.
         # We can ignore data for _load_pos_data_domain since isn't needed in the domain computation of account.tax

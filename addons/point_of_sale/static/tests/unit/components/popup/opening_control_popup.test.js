@@ -1,9 +1,16 @@
 import { test, expect } from "@odoo/hoot";
-import { makeServerError, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
+import { queryAllTexts } from "@odoo/hoot-dom";
+import {
+    makeServerError,
+    mountWithCleanup,
+    onRpc,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
 import { location } from "@web/core/browser/browser";
 import { patch } from "@web/core/utils/patch";
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
+import { PosConfig } from "@point_of_sale/../tests/unit/data/pos_config.data";
 import { OpeningControlPopup } from "@point_of_sale/app/components/popups/opening_control_popup/opening_control_popup";
 
 definePosModels();
@@ -40,4 +47,26 @@ test("confirm rethrows the error when the session still exists", async () => {
 
     expect.verifySteps([]);
     expect(store.session.state).toBe("opening_control");
+});
+
+test("future orders are shown by preset, from the loaded data", async () => {
+    patchWithCleanup(PosConfig.prototype, {
+        _load_pos_data_read() {
+            const data = super._load_pos_data_read(...arguments);
+            data[0]["_order_count_by_preset"] = [
+                { id: 1, name: "Delivery", count: 2 },
+                { id: 2, name: "Takeaway", count: 1 },
+            ];
+            return data;
+        },
+    });
+    const store = await setupPosEnv();
+    store.session.state = "opening_control";
+    onRpc("pos.session", "*", ({ method }) => expect.step(method));
+
+    await mountWithCleanup(OpeningControlPopup, { props: { close: () => {} } });
+
+    expect(".alert-info > span").toHaveText("You have 3 order(s) for the next few days:");
+    expect(queryAllTexts(".alert-info li")).toEqual(["- 2 Delivery", "- 1 Takeaway"]);
+    expect.verifySteps([]);
 });
