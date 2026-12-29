@@ -70,18 +70,21 @@ class RazorpayController(Controller):
             "razorpay_key_id": None,
             "razorpay_key_secret": None,
             "razorpay_webhook_secret": None,
+            "is_live": False,  # Set live again once the webhook is created
             # Save the OAuth credentials.
             "razorpay_account_id": response_content["razorpay_account_id"],
             "razorpay_public_token": response_content["public_token"],
             "razorpay_refresh_token": response_content["refresh_token"],
             "razorpay_access_token": response_content["access_token"],
             "razorpay_access_token_expiry": expires_in,
-            # Set the provider live.
-            "is_live": True,
-            "is_published": True,
         })
         try:
             provider.action_razorpay_create_webhook()
+            provider.write({
+                # Set the provider live.
+                "is_live": True,
+                "is_published": True,
+            })
         except ValidationError as error:
             _logger.warning(error)
         return request.redirect(redirect_url)

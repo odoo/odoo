@@ -59,7 +59,8 @@
                     <field
                         string="Webhook Secret"
                         name="razorpay_webhook_secret"
-                        readonly="razorpay_is_oauth_supported"
+                        required="is_live and not razorpay_account_id"
+                        readonly="razorpay_account_id"
                         widget="password"
                     />
                     <button
