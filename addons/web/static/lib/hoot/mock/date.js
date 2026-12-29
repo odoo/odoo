@@ -73,24 +73,23 @@ function computeOffsetParams(args) {
 
     // Add the offset to each part:
     //  - starting from the 'milliseconds' part (index 6)
-    //  - stopping at the last auto-filled part
+    //  - stopping at the last auto-filled part, or when there is no more offset to add
     //  - for each part: add the offset and carry the overflow to the next
-    for (let i = 6; i >= fillStartIndex; i--) {
+    for (let i = 6; i >= fillStartIndex && offset; i--) {
         const maxValue = OFFSET_MAX_VALUES[$abs(i - 6)];
         if (!maxValue) {
-            // Offset is beyoud the 'hours' part: no need to add it for each part
+            // Remaining offset is in days: no need to carry it further, as the native
+            // constructor handles the overflow
+            args[i] += offset;
             break;
         }
         // Combine the current value to the offset
         offset += args[i];
-        // Set the current value to the maximum available value
-        args[i] = offset % maxValue;
-        // Carry the remainder to the next part
-        offset = $floor(offset / maxValue);
-        if (offset <= 0) {
-            // No more offset to add
-            break;
-        }
+        // Carry the overflow to the next part (rounded down, as the offset may be negative)
+        const carry = $floor(offset / maxValue);
+        // Set the current value to what remains
+        args[i] = offset - carry * maxValue;
+        offset = carry;
     }
 
     return args;
