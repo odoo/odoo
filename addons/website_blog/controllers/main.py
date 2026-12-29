@@ -6,13 +6,13 @@ from datetime import timedelta
 import babel.dates
 import werkzeug
 
-from odoo import fields, http, tools, models
+from odoo import fields, http, tools
 from odoo.addons.base.models.ir_qweb import keep_query
 from odoo.addons.website.controllers.main import QueryURL
 from odoo.fields import Domain
 from odoo.http import request
 from odoo.http.session import touch
-from odoo.tools import date_utils, html2plaintext
+from odoo.tools import html2plaintext
 from odoo.tools.misc import get_lang
 from odoo.tools import sql
 from odoo.tools.translate import LazyTranslate
@@ -36,42 +36,32 @@ class WebsiteBlog(http.Controller):
     def nav_list(self, blog=None):
         dom = blog and [('blog_id', '=', blog.id)] or []
         dom += [('website_published', '=', True)]
-        # Group the posts in the same timezone as `_get_date_domain`.
+        # Group the posts in the same timezone as `_get_month_domain`.
         BlogPost = request.env['blog.post'].with_context(tz=self.env.website._get_tz())
         groups = BlogPost._read_group(dom, groupby=['published_date:month'])
 
         locale = get_lang(request.env).code
-        fmt = tools.DEFAULT_SERVER_DATETIME_FORMAT
 
         res = defaultdict(list)
         for [start] in groups:
             year = babel.dates.format_datetime(start, format='yyyy', locale=locale)
             res[year].append({
-                'date_begin': start.strftime(fmt),
-                'date_end': (start + models.READ_GROUP_TIME_GRANULARITY['month']).strftime(fmt),
+                'value': start.strftime('%Y-%m'),
                 'month': babel.dates.format_datetime(start, format='MMMM', locale=locale),
                 'year': year,
             })
         return res
 
-    def _get_month_start(self, date):
-        """Return the start of the month of a date found in an old link."""
-        # Old links have the month start of a visitor, converted to UTC. This is
-        # up to 14 hours before the month, for a visitor in UTC+14.
-        local_date = fields.Datetime.to_datetime(date) + timedelta(hours=14)
-        return date_utils.start_of(local_date, 'month')
-
-    def _get_blog_post_search_options(self, blog=None, active_tags=None, date_begin=None, date_end=None, state=None, **post):
+    def _get_blog_post_search_options(self, blog=None, active_tags=None, month=None, state=None, **post):
         return {
             'allowFuzzy': not post.get('noFuzzy'),
             'blog': str(blog.id) if blog else None,
             'tag': ','.join([str(id) for id in active_tags.ids]),
-            'date_begin': date_begin,
-            'date_end': date_end,
+            'month': month,
             'state': state,
         }
 
-    def _prepare_blog_values(self, blogs, blog=False, date_begin=False, date_end=False, tags=False, state=False, page=False, search=None, **post):
+    def _prepare_blog_values(self, blogs, blog=False, month=False, tags=False, state=False, page=False, search=None, **post):
         """ Prepare all values to display the blogs index page or one specific blog"""
         BlogPost = request.env['blog.post']
         BlogTag = request.env['blog.tag']
@@ -82,8 +72,11 @@ class WebsiteBlog(http.Controller):
         if blog:
             domain &= Domain('blog_id', '=', blog.id)
 
-        if date_begin and date_end:
-            domain &= BlogPost._get_date_domain(self.env.website, date_begin, date_end)
+        if month:
+            try:
+                domain &= BlogPost._get_month_domain(self.env.website, month)
+            except (ValueError, OverflowError):
+                raise request.not_found()
         active_tag_ids = tags and [tag_id for tag_id in [request.env['ir.http']._unslug(tag)[1] for tag in tags.split(',')] if tag_id] or []
         active_tags = BlogTag
         if active_tag_ids:
@@ -120,8 +113,7 @@ class WebsiteBlog(http.Controller):
         options = self._get_blog_post_search_options(
             blog=blog,
             active_tags=active_tags,
-            date_begin=date_begin,
-            date_end=date_end,
+            month=month,
             state=state,
             **post
         )
@@ -134,9 +126,8 @@ class WebsiteBlog(http.Controller):
         if search:
             url_args["search"] = search
 
-        if date_begin and date_end:
-            url_args["date_begin"] = date_begin
-            url_args["date_end"] = date_end
+        if month:
+            url_args["month"] = month
 
         pager = tools.lazy(lambda: self.env.website.pager(
             url=request.httprequest.path.partition('/page/')[0],
@@ -163,8 +154,7 @@ class WebsiteBlog(http.Controller):
         posts.blog_id
 
         return {
-            'date_begin': date_begin,
-            'date_end': date_end,
+            'month': month,
             'other_tags': other_tags,
             'tag_category': tag_category,
             'tags_by_category': tags_by_category,
@@ -219,7 +209,7 @@ class WebsiteBlog(http.Controller):
             url = QueryURL('/blog/%s' % request.env['ir.http']._slug(blogs[0]), search=search, **opt)()
             return request.redirect(url, code=302)
 
-        date_begin, date_end = opt.get('date_begin'), opt.get('date_end')
+        month, date_begin = opt.get('month'), opt.get('date_begin')
 
         # Crawlers and old links use GET: redirect them to the first tag.
         # Filter links use POST (see post_link): no redirect.
@@ -227,21 +217,19 @@ class WebsiteBlog(http.Controller):
         # would break them.
         if tag and request.httprequest.method == 'GET' and search is None and not opt.get('edit_translations'):
             first_tag = tag.split(',')[0]
-            if first_tag != tag or date_begin or date_end:
+            if first_tag != tag or month or date_begin:
                 url = QueryURL('' if blog else '/blog', ['blog', 'tag'], blog=blog, tag=first_tag)()
                 return request.redirect(request.env['ir.http']._url_for(url), code=301)
 
-        if date_begin and date_end and request.httprequest.method == 'GET':
-            month_begin = self._get_month_start(date_begin)
-            next_month = month_begin + models.READ_GROUP_TIME_GRANULARITY['month']
-            month_end = max(self._get_month_start(date_end), next_month)
-            dates = {
-                'date_begin': fields.Datetime.to_string(month_begin),
-                'date_end': fields.Datetime.to_string(month_end),
-            }
-            if dates != {'date_begin': date_begin, 'date_end': date_end}:
-                url = f"{request.httprequest.path}?{keep_query('*', **dates)}"
-                return request.redirect(request.env['ir.http']._url_for(url), code=301)
+        if date_begin:
+            # Old links have the month start of a visitor, converted to UTC. This is
+            # up to 14 hours before the month, for a visitor in UTC+14.
+            try:
+                local_date = fields.Datetime.to_datetime(date_begin) + timedelta(hours=14)
+            except (ValueError, OverflowError):
+                raise request.not_found()
+            query = keep_query('*', date_begin=None, date_end=None, month=local_date.strftime('%Y-%m'))
+            return request.redirect(request.env['ir.http']._url_for(f'{request.httprequest.path}?{query}'), code=301)
 
         values = self._prepare_blog_values(blogs=blogs, blog=blog, tags=tag, page=page, search=search, **opt)
 
@@ -251,7 +239,7 @@ class WebsiteBlog(http.Controller):
 
         if blog:
             values['main_object'] = blog
-        values['blog_url'] = QueryURL('/blog', ['blog', 'tag'], blog=blog, tag=tag, date_begin=date_begin, date_end=date_end, search=search)
+        values['blog_url'] = QueryURL('/blog', ['blog', 'tag'], blog=blog, tag=tag, month=month, search=search)
 
         posts = values['posts']
         if blog:
@@ -317,7 +305,6 @@ class WebsiteBlog(http.Controller):
          - 'next_post': next blog post, to direct the user towards the next interesting post
         """
         BlogPost = request.env['blog.post']
-        date_begin, date_end = post.get('date_begin'), post.get('date_end')
 
         domain = self.env.website.website_domain()
         blogs = blog.search(domain, order="sequence")
@@ -325,7 +312,7 @@ class WebsiteBlog(http.Controller):
         tag = None
         if tag_id:
             tag = request.env['blog.tag'].browse(int(tag_id))
-        blog_url = QueryURL('', ['blog', 'tag'], blog=blog_post.blog_id, tag=tag, date_begin=date_begin, date_end=date_end)
+        blog_url = QueryURL('', ['blog', 'tag'], blog=blog_post.blog_id, tag=tag)
 
         if not blog_post.blog_id.id == blog.id:
             return request.redirect("/blog/%s/%s" % (request.env['ir.http']._slug(blog_post.blog_id), request.env['ir.http']._slug(blog_post)), code=301)
@@ -368,7 +355,6 @@ class WebsiteBlog(http.Controller):
             'enable_editor': enable_editor,
             'next_post': next_post,
             'is_next_post_recommended': is_next_post_recommended,
-            'date': date_begin,
             'blog_url': blog_url,
             'structured_data': blog_post._render_jsonld(is_detail_page=True),
         }

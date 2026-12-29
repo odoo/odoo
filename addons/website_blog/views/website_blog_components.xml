@@ -43,8 +43,7 @@
                 search_type.f="blog_post"
                 action="blog_url(tag=tag,search=search)">
                 <input type="hidden" name="tag" t-att-value="tag"/>
-                <input type="hidden" name="date_begin" t-att-value="date_begin"/>
-                <input type="hidden" name="date_end" t-att-value="date_end"/>
+                <input type="hidden" name="month" t-att-value="month"/>
             </t>
             <!-- Mobile search button -->
             <t t-if="len(blogs) > 1 and blog" t-call="website.website_search_box_input"
@@ -53,8 +52,7 @@
                 _simple_button_layout="True"
                 _simple_button_classes.f="d-sm-none btn-light">
                 <input type="hidden" name="tag" t-att-value="tag"/>
-                <input type="hidden" name="date_begin" t-att-value="date_begin"/>
-                <input type="hidden" name="date_end" t-att-value="date_end"/>
+                <input type="hidden" name="month" t-att-value="month"/>
             </t>
             <!-- Desktop search input -->
             <t t-call="website.website_search_box_input"
@@ -62,8 +60,7 @@
                 search_type.f="blog_post"
                 action="blog_url(tag=tag,search=search)">
                 <input type="hidden" name="tag" t-att-value="tag"/>
-                <input type="hidden" name="date_begin" t-att-value="date_begin"/>
-                <input type="hidden" name="date_end" t-att-value="date_end"/>
+                <input type="hidden" name="month" t-att-value="month"/>
             </t>
         </div>
     </nav>
@@ -78,9 +75,9 @@
             <span t-if="dismissibleBtn and tag.id in active_tag_ids" t-attf-class="align-items-baseline d-inline-flex ps-2 rounded mb-2 o_filter_tag #{'o_color_%s' % tag.color}">
                 <i class="oi oi-filled me-2" data-icon="sell" role="img" aria-hidden="true"/>
                 <t t-out="tag.name"/>
-                <a aria-label="Remove tag" t-att-href="blog_url(tag=False, date_begin=False, date_end=False, search=False)" t-att-data-post="url_for(blog_url(tag=tags_list(active_tag_ids, tag.id)))" class="btn border-0 py-1 post_link text-reset" t-att-rel="len(active_tag_ids) and 'nofollow'"><i class="oi" data-icon="close" role="img" aria-hidden="true"/></a>
+                <a aria-label="Remove tag" t-att-href="blog_url(tag=False, month=False, search=False)" t-att-data-post="url_for(blog_url(tag=tags_list(active_tag_ids, tag.id)))" class="btn border-0 py-1 post_link text-reset" t-att-rel="len(active_tag_ids) and 'nofollow'"><i class="oi" data-icon="close" role="img" aria-hidden="true"/></a>
             </span>
-            <a t-elif="showInactive" t-att-href="blog_url(tag=slug(tag), date_begin=False, date_end=False, search=False)" t-att-data-post="url_for(blog_url(tag=tags_list(active_tag_ids, tag.id)))" t-attf-class="badge o_tag o_color_#{tag.color} post_link" t-att-rel="len(active_tag_ids) and 'nofollow'" t-out="tag.name"/>
+            <a t-elif="showInactive" t-att-href="blog_url(tag=slug(tag), month=False, search=False)" t-att-data-post="url_for(blog_url(tag=tags_list(active_tag_ids, tag.id)))" t-attf-class="badge o_tag o_color_#{tag.color} post_link" t-att-rel="len(active_tag_ids) and 'nofollow'" t-out="tag.name"/>
         </t>
     </t>
 </template>
@@ -89,8 +86,8 @@
 ============================================================================ -->
 <template id="date_selector">
     <select name="archive" class="form-select post_link">
-        <option t-att-value="blog_url(date_begin=False, date_end=False, tag=tag)"
-                t-att="[('selected' if (not date_begin) else 'unselected' ) , 'true' ]">
+        <option t-att-value="blog_url(month=False, tag=tag)"
+                t-att="[('selected' if (not month) else 'unselected' ) , 'true' ]">
                 All dates
         </option>
         <option t-att-value="blog_url(state='unpublished')" groups="website.group_website_designer">
@@ -102,8 +99,8 @@
 
         <optgroup t-foreach="nav_list" t-as="year" t-attf-label="#{year}">
             <option t-foreach="nav_list[year]" t-as="months"
-                    t-att="[('selected' if date_begin and (months['date_begin'] == date_begin) else 'unselected' ) , 'true' ]"
-                    t-attf-value="#{blog_url(date_begin=months['date_begin'], date_end=months['date_end'], tag=tag)}">
+                    t-att="[('selected' if months['value'] == month else 'unselected' ) , 'true' ]"
+                    t-attf-value="#{blog_url(month=months['value'], tag=tag)}">
                 <t t-out="months['month']"/>
                 <t t-out="year"/>
             </option>
@@ -152,14 +149,14 @@
 <!-- ======   Template: Post Breadcrumbs   =====================================
 ============================================================================ -->
 <template id="post_breadcrumbs">
-    <a t-if="single_breadcrumb" t-attf-href="#{blog_url(tag=None, date_begin=None, date_end=None)}" class="o_wblog_single_breadcrumb_item my-4">
+    <a t-if="single_breadcrumb" t-attf-href="#{blog_url(tag=None, month=None)}" class="o_wblog_single_breadcrumb_item my-4">
         <i class="oi me-1" data-icon="chevron_backward" role="img" aria-hidden="true"/><t t-out="blog.name"/>
     </a>
     <nav t-else="" aria-label="breadcrumb">
         <ol t-attf-class="breadcrumb my-4 p-0 o_not_editable #{additional_classes}">
             <li t-if="len(blogs) > 1" class="breadcrumb-item d-none d-lg-inline-block"><a href="/blog">All Blogs</a></li>
             <li class="breadcrumb-item">
-                <a t-attf-href="#{blog_url(tag=None, date_begin=None, date_end=None)}">
+                <a t-attf-href="#{blog_url(tag=None, month=None)}">
                     <i class="oi d-lg-none me-1" data-icon="chevron_backward" role="img" aria-hidden="true"/><t t-out="blog.name"/>
                 </a>
             </li>
@@ -343,7 +340,7 @@ Display a sidebar beside the post content.
             <h2 class="small mb-3">Our blogs</h2>
             <ul class="list-unstyled small">
                 <li t-foreach="blogs" t-as="nav_blog" class="mb-2">
-                    <a t-attf-href="#{blog_url(blog=nav_blog, tag=False, date_begin=False, date_end=False)}" t-out="nav_blog.name"/>
+                    <a t-attf-href="#{blog_url(blog=nav_blog, tag=False, month=False)}" t-out="nav_blog.name"/>
                 </li>
             </ul>
         </div>

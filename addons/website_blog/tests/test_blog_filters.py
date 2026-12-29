@@ -27,7 +27,7 @@ class TestBlogFilters(HttpCase):
         })
         slug = cls.env['ir.http']._slug
         cls.blog_slug, cls.a, cls.b = slug(cls.blog), slug(cls.tag_a), slug(cls.tag_b)
-        cls.dates = 'date_begin=2025-09-01+00:00:00&date_end=2025-10-01+00:00:00'
+        cls.september = 'month=2025-09'
 
     def _assert_redirect(self, url, expected_url):
         response = self.url_open(url, allow_redirects=False)
@@ -36,9 +36,9 @@ class TestBlogFilters(HttpCase):
 
     def test_get_redirects_to_first_tag(self):
         self._assert_redirect(f'/blog/tag/{self.a},{self.b}', f'/blog/tag/{self.a}')
-        self._assert_redirect(f'/blog/tag/{self.a}?{self.dates}', f'/blog/tag/{self.a}')
+        self._assert_redirect(f'/blog/tag/{self.a}?{self.september}', f'/blog/tag/{self.a}')
         self._assert_redirect(
-            f'/blog/{self.blog_slug}/tag/{self.a},{self.b}/page/2?{self.dates}',
+            f'/blog/{self.blog_slug}/tag/{self.a}/page/2?date_begin=2025-09-01+00:00:00&date_end=2025-10-01+00:00:00',
             f'/blog/{self.blog_slug}/tag/{self.a}',
         )
 
@@ -46,16 +46,16 @@ class TestBlogFilters(HttpCase):
         self.authenticate(None, None)
 
         # Crawlers follow the href of a link: it never combines filters.
-        page = html.fromstring(self.url_open(f'/blog/tag/{self.a}?{self.dates}&search=Tagged').content)
+        page = html.fromstring(self.url_open(f'/blog/tag/{self.a}?{self.september}&search=Tagged').content)
         links = '//*[@id="o_wblog_posts_loop" or @id="o_wblog_sidebar"]//a'
         hrefs = ' '.join(page.xpath(f'{links}/@href'))
         data_posts = ' '.join(page.xpath(f'{links}/@data-post'))
-        for link_filter in (f'{self.a},{self.b}', 'date_begin=', 'search='):
+        for link_filter in (f'{self.a},{self.b}', 'month=', 'search='):
             self.assertNotIn(link_filter, hrefs)
             self.assertIn(link_filter, data_posts)
 
         # Visitors combine filters: a link sends them with POST, the search form with GET.
-        url = f'/blog/tag/{self.a},{self.b}?{self.dates}'
+        url = f'/blog/tag/{self.a},{self.b}?{self.september}'
         filter_link = self.url_open(url, data={'csrf_token': self.csrf_token()}, allow_redirects=False)
         search_form = self.url_open(f'{url}&search=', allow_redirects=False)
         # The Translate button of the editor also opens the page with GET.
@@ -67,12 +67,14 @@ class TestBlogFilters(HttpCase):
 
     def test_old_dates_redirect_to_month(self):
         fr = self.lang_fr.url_code
-        may = 'date_begin=2018-05-01+00%3A00%3A00&date_end=2018-06-01+00%3A00%3A00'
-        for dates in (
-            'date_begin=2018-04-30+22:00:00&date_end=2018-05-31+22:00:00',  # Brussels
-            'date_begin=2018-05-10&date_end=2018-05-20',
-        ):
-            self._assert_redirect(f'/{fr}/blog/page/2?{dates}&search=a', f'/{fr}/blog/page/2?{may}&search=a')
+        may = 'date_begin=2018-04-30+22:00:00&date_end=2018-05-31+22:00:00'  # in Brussels
+        self._assert_redirect(f'/{fr}/blog/page/2?{may}&search=a', f'/{fr}/blog/page/2?month=2018-05&search=a')
+
+    def test_invalid_month(self):
+        for query in ('month=2025-13', 'month=2025-9', 'date_begin=abc&date_end=abc'):
+            self.assertEqual(self.url_open(f'/blog?{query}').status_code, 404, query)
+        # A month without posts is a normal page.
+        self.assertEqual(self.url_open('/blog?month=2020-01').status_code, 200)
 
     def test_months_use_website_timezone(self):
         self.patch(self.registry['website'], '_get_tz', lambda website: 'Asia/Tokyo')
@@ -86,4 +88,4 @@ class TestBlogFilters(HttpCase):
         october_page = self.url_open(october.get('value')).text
         self.assertIn('Tagged Post', october_page)
         self.assertIn('Oct 2025', october_page)
-        self.assertNotIn('Tagged Post', self.url_open(f'/blog?{self.dates}').text)
+        self.assertNotIn('Tagged Post', self.url_open(f'/blog?{self.september}').text)
