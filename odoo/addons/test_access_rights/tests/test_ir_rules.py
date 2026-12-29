@@ -98,6 +98,68 @@ class TestRules(TransactionCase):
         container_admin.invalidate_model(['some_ids'])
         self.assertItemsEqual(container_admin.some_ids.ids, [])
 
+    @mute_logger('odoo.addons.base.models.ir_model')
+    def test_many2many_unchanged_and_no_comodel_access(self):
+        """ Test writing on a many2many field without read access to the comodel. """
+        public_user = self.env.ref('base.public_user')
+        self.env.ref('test_access_rights.access_test_access_right_some_obj_public').active = False
+        self.assertFalse(self.env['test_access_right.some_obj'].with_user(public_user).has_access('read'))
+        Container = self.env['test_access_right.container'].with_user(public_user)
+
+        # the relation is empty and stays empty
+        for commands in ([], [Command.clear()], [Command.set([])]):
+            with self.subTest(commands=commands):
+                container = Container.create({'some_ids': commands})
+                self.assertFalse(container.sudo().some_ids)
+                container.write({'some_ids': commands})
+                self.assertFalse(container.sudo().some_ids)
+
+        # a computed field may be assigned an empty value, too
+        self.assertFalse(Container.create({}).computed_some_ids)
+
+        # adding records to an empty relation requires access to the comodel
+        for commands in ([Command.link(self.allowed.id)], [Command.set(self.allowed.ids)]):
+            with self.subTest(commands=commands), self.assertRaisesRegex(AccessError, "Failed to write field"):
+                Container.create({'some_ids': commands})
+
+        records = self.env['test_access_right.some_obj'].create([{'val': val} for val in (1, 7, 12)])
+        other = self.allowed
+        container = Container.sudo().create({'some_ids': [Command.set(records.ids)]}).sudo(False)
+
+        def write(commands):
+            # put the relation in cache, the user cannot read it by itself
+            container.invalidate_recordset()
+            self.assertEqual(container.sudo().some_ids, records)
+            container.write({'some_ids': commands})
+
+        # the relation contains records and does not change
+        for commands in (
+            [],
+            [Command.set(records.ids)],
+            [Command.link(records[0].id)],
+            [Command.unlink(other.id)],
+            [Command.clear(), *(Command.link(id_) for id_ in records.ids)],
+        ):
+            with self.subTest(commands=commands):
+                write(commands)
+                container.invalidate_recordset()
+                self.assertEqual(container.sudo().some_ids, records)
+
+        # changing the relation requires access to the comodel, even if no record is added
+        for commands in (
+            [Command.clear()],
+            [Command.set([])],
+            [Command.unlink(records[0].id)],
+            [Command.set(records[:2].ids)],
+            [Command.link(other.id)],
+            [Command.set((records[:2] + other).ids)],
+        ):
+            with self.subTest(commands=commands):
+                with self.assertRaisesRegex(AccessError, "Failed to write field"):
+                    write(commands)
+                container.invalidate_recordset()
+                self.assertEqual(container.sudo().some_ids, records)
+
     def test_access_rule_performance(self):
         env = self.env(user=self.env.ref('base.public_user'))
         Model = env['test_access_right.some_obj']

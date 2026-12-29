@@ -26,6 +26,10 @@ class Test_Access_RightContainer(models.Model):
     _description = 'Test Access Right Container'
 
     some_ids = fields.Many2many('test_access_right.some_obj', 'test_access_right_rel', 'container_id', 'some_id')
+    computed_some_ids = fields.Many2many('test_access_right.some_obj', compute='_compute_computed_some_ids')
+
+    def _compute_computed_some_ids(self):
+        self.computed_some_ids = False
 
 
 class Test_Access_RightInherits(models.Model):
