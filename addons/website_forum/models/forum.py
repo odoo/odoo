@@ -536,12 +536,15 @@ class Post(models.Model):
         if not self._check_recursion():
             raise ValidationError(_('You cannot create recursive forum posts.'))
 
+    def _prepare_create_values(self, vals_list):
+        vals_list = super()._prepare_create_values(vals_list)
+        for vals in vals_list:
+            if vals.get('content'):
+                vals['content'] = self._update_content(vals['content'], vals.get('forum_id'))
+        return vals_list
+
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in vals_list:
-            if 'content' in vals and vals.get('forum_id'):
-                vals['content'] = self._update_content(vals['content'], vals['forum_id'])
-
         posts = super(Post, self.with_context(mail_create_nolog=True)).create(vals_list)
 
         for post in posts:
@@ -573,12 +576,26 @@ class Post(models.Model):
         return super(Post, self)._get_mail_message_access(res_ids, operation, model_name=model_name)
 
     def write(self, vals):
+        if 'content' in vals and 'forum_id' not in vals and len(self.forum_id) > 1:
+            for forum in self.forum_id:
+                self.filtered(lambda post: post.forum_id == forum).write(dict(vals))
+            return True
         trusted_keys = ['active', 'is_correct', 'tag_ids']  # fields where security is checked manually
+        moved_contents = {}
+        moved_posts = self.browse()
         if 'forum_id' in vals:
             forum = self.env['forum.forum'].browse(vals['forum_id'])
             forum.check_access_rule('write')
+            moved_posts = self.filtered(lambda post: post.forum_id != forum)
+            if moved_posts and not self.env.is_admin():
+                if 'content' not in vals:
+                    for post in moved_posts.filtered('content'):
+                        content = self._update_content(post.content, forum.id)
+                        if content != post.content:
+                            moved_contents[post] = content
         if 'content' in vals:
-            vals['content'] = self._update_content(vals['content'], self.forum_id.id)
+            forum_id = vals.get('forum_id') or self.forum_id.id
+            vals['content'] = self._update_content(vals['content'], forum_id)
 
         tag_ids = False
         if 'tag_ids' in vals:
@@ -612,6 +629,21 @@ class Post(models.Model):
                 raise AccessError(_('%d karma required to edit a post.', post.karma_edit))
 
         res = super(Post, self).write(vals)
+        moved_posts.invalidate_recordset()
+        for post in moved_posts:
+            if not post.can_edit:
+                raise AccessError(_('%d karma required to edit a post.', post.karma_edit))
+            if post.parent_id and not post.can_answer:
+                raise AccessError(_('%d karma required to answer a question.', post.forum_id.karma_answer))
+            if not post.parent_id and not post.can_ask:
+                raise AccessError(_('%d karma required to create a new question.', post.forum_id.karma_ask))
+        for post, content in moved_contents.items():
+            super(Post, post).write({'content': content})
+        to_validate = moved_posts.filtered(
+            lambda post: not post.parent_id and post.state == 'active' and not post.can_post
+        )
+        to_validate.sudo().state = 'pending'
+        to_validate.post_notification()
 
         # if post content modify, notify followers
         if 'content' in vals or 'name' in vals:
@@ -1179,10 +1211,14 @@ class Tags(models.Model):
         for tag in self:
             tag.posts_count = len(tag.post_ids)  # state filter is in field domain
 
-    @api.model_create_multi
-    def create(self, vals_list):
+    def _prepare_create_values(self, vals_list):
+        vals_list = super()._prepare_create_values(vals_list)
         for vals in vals_list:
             forum = self.env['forum.forum'].browse(vals.get('forum_id'))
             if self.env.user.karma < forum.karma_tag_create:
                 raise AccessError(_('%d karma required to create a new Tag.', forum.karma_tag_create))
+        return vals_list
+
+    @api.model_create_multi
+    def create(self, vals_list):
         return super(Tags, self.with_context(mail_create_nolog=True, mail_create_nosubscribe=True)).create(vals_list)
