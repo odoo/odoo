@@ -179,9 +179,11 @@ class ProductProduct(models.Model):
             std_price_by_company_id[company.id] = std_price_by_product_id
             total_value_by_company_id[company.id] = total_value_by_product_id
 
-        for product in self:
+        # PERF: get the valuation context once, as it searches the valued locations
+        for product, valued_product in zip(self, self._with_valuation_context()):
             product.total_value = sum(c.currency_id._convert(total_value_by_company_id[c.id].get(product.id, 0), self.env.company.currency_id) for c in self.env.companies)
-            product.avg_cost = product.total_value / product._with_valuation_context().qty_available if product._with_valuation_context().qty_available else std_price_by_company_id[self.env.company.id].get(product.id, product.standard_price)
+            valued_qty = valued_product.qty_available
+            product.avg_cost = product.total_value / valued_qty if valued_qty else std_price_by_company_id[self.env.company.id].get(product.id, product.standard_price)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -461,7 +463,12 @@ class ProductProduct(models.Model):
             moves_batch.move_line_ids.fetch(move_line_fields)
             for move in moves_batch:
                 quantity = quantity_by_product_id.get(move.product_id.id, 0.0)
-                average_cost = std_price_by_product_id.get(move.product_id.id, move.value / move._get_valued_qty(signed=True) if move._get_valued_qty() else 0)
+                if move.product_id.id in std_price_by_product_id:
+                    average_cost = std_price_by_product_id[move.product_id.id]
+                else:
+                    # PERF: only for the first move, computing the valued quantity is expensive
+                    valued_qty = move._get_valued_qty(signed=True)
+                    average_cost = move.value / valued_qty if valued_qty else 0
                 value = value_by_product_id.get(move.product_id.id, 0.0)
                 if move.product_id != product:
                     product = move.product_id
@@ -744,8 +751,8 @@ class ProductProduct(models.Model):
             if cost_method == 'standard':
                 continue
             if cost_method == 'fifo':
-                for product in products:
-                    qty_available = product._with_valuation_context().qty_available
+                for product, valued_product in zip(products, products._with_valuation_context()):
+                    qty_available = valued_product.qty_available
                     if product.uom_id.compare(qty_available, 0) > 0:
                         product.sudo().standard_price = product.total_value / qty_available
                     elif last_in := product._get_last_in():
