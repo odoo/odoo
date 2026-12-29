@@ -46,11 +46,11 @@ class SaleReport(models.Model):
                 / MIN({self._case_value_or_one('pos.currency_rate')})
                 * {self._case_value_or_one('account_currency_table.rate')}
             AS price_subtotal,
-            (CASE WHEN pos.account_move IS NULL THEN SUM(l.price_subtotal) ELSE 0 END)
+            (CASE WHEN pos.account_move IS NULL THEN SUM(SIGN(l.qty) * SIGN(l.price_unit) * ABS(l.price_subtotal)) ELSE 0 END)
                 / MIN({self._case_value_or_one('pos.currency_rate')})
                 * {self._case_value_or_one('account_currency_table.rate')}
             AS amount_to_invoice,
-            (CASE WHEN pos.account_move IS NOT NULL THEN SUM(l.price_subtotal) ELSE 0 END)
+            (CASE WHEN pos.account_move IS NOT NULL THEN SUM(SIGN(l.qty) * SIGN(l.price_unit) * ABS(l.price_subtotal)) ELSE 0 END)
                 / MIN({self._case_value_or_one('pos.currency_rate')})
                 * {self._case_value_or_one('account_currency_table.rate')}
             AS amount_invoiced,
