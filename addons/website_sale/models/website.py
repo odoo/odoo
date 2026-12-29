@@ -286,6 +286,12 @@ class Website(models.Model):
         domain=[("model", "=", "sale.order")],
         default=_default_confirmation_email_template,
     )
+    invoice_mail_template_id = fields.Many2one(
+        string="Invoice Email Template",
+        comodel_name="mail.template",
+        domain=[("model", "=", "account.move")],
+        help="Leave empty to use the default global invoice email template.",
+    )
     restricted_uom_ids = fields.Many2many(string="Restrict Packagings", comodel_name="uom.uom")
     journal_id = fields.Many2one(
         string="Default Website Journal",
@@ -326,9 +332,7 @@ class Website(models.Model):
 
     # Session dependant
     pricelist_id = fields.Many2one(
-        comodel_name="product.pricelist",
-        compute="_compute_pricelist_id",
-        compute_sudo=True,
+        comodel_name="product.pricelist", compute="_compute_pricelist_id", compute_sudo=True
     )
     currency_id = fields.Many2one(
         string="Default Currency",
@@ -461,10 +465,10 @@ class Website(models.Model):
 
     def _get_cta_candidates(self, website_type):
         candidates = super()._get_cta_candidates(website_type)
-        candidates.append((CTA_PRIORITY_SHOP, {
-            'cta_btn_text': self.env._("Shop Now"),
-            'cta_btn_href': '/shop',
-        }))
+        candidates.append((
+            CTA_PRIORITY_SHOP,
+            {"cta_btn_text": self.env._("Shop Now"), "cta_btn_href": "/shop"},
+        ))
         return candidates
 
     def _get_configurator_preview_urls(self):
@@ -688,12 +692,8 @@ class Website(models.Model):
 
         # no GeoIP or no pricelist for this country
         if not pricelists:
-            pricelists = (
-                pricelists
-                .browse(website_pricelist_ids)
-                .filtered(
-                    lambda pl: check_pricelist(pl) and not (country_code and pl.country_group_ids)
-                )
+            pricelists = pricelists.browse(website_pricelist_ids).filtered(
+                lambda pl: check_pricelist(pl) and not (country_code and pl.country_group_ids)
             )
 
         # if logged in, add partner pl (which is `specific_property_product_pricelist`, might not be

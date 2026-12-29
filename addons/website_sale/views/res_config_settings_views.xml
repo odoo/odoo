@@ -80,8 +80,12 @@
                 >
                     <field name="sale_automatic_invoice"/>
                     <div invisible="not sale_automatic_invoice">
-                        <label for="invoice_mail_template_id" class="o_light_label me-2"/>
-                        <field name="invoice_mail_template_id" class="oe_inline" context="{'default_model': 'account.move'}"/>
+                        <label for="website_invoice_mail_template_id" class="o_light_label me-2"/>
+                        <field
+                            name="website_invoice_mail_template_id"
+                            class="oe_inline"
+                            context="{'default_model': 'account.move'}"
+                        />
                     </div>
                 </setting>
                 <setting

@@ -194,6 +194,16 @@ class AccountMove(models.Model):
 
         return res
 
+    def _get_auto_invoice_mail_template(self):
+        """Return the template of automatically sent invoices, possibly empty."""
+        self.ensure_one()
+        template_id = (
+            self.env["ir.config_parameter"].sudo().get_int("sale.default_invoice_email_template")
+        )
+        if not template_id:
+            return self.env["mail.template"]
+        return self.env["mail.template"].sudo().browse(template_id).exists()
+
     def action_view_source_sale_orders(self):
         self.ensure_one()
         source_orders = self.line_ids.sale_line_ids.order_id
@@ -318,8 +328,10 @@ class AccountMove(models.Model):
             )
         )
 
-    @api.constrains('currency_id')
+    @api.constrains("currency_id")
     def _constrains_currency_id(self):
         for move in self:
             if len(move.currency_id | move.line_ids.sale_line_ids.order_id.currency_id) != 1:
-                raise ValidationError(self.env._("Invoices should be in the same currency as linked sale orders."))
+                raise ValidationError(
+                    self.env._("Invoices should be in the same currency as linked sale orders.")
+                )

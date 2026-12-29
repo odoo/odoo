@@ -18,3 +18,7 @@ class AccountMove(models.Model):
             # URL should always be relative, safety check
             action["url"] = f"/@{action['url']}"
         return action
+
+    def _get_auto_invoice_mail_template(self):
+        self.ensure_one()
+        return self.website_id.invoice_mail_template_id or super()._get_auto_invoice_mail_template()

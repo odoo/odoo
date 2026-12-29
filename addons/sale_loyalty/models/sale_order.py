@@ -322,7 +322,7 @@ class SaleOrder(models.Model):
         """Let the customers of the given (cancelled) orders use their single-use codes again."""
         for order in self:
             order.code_enabled_rule_ids.program_id.filtered("once_per_user").sudo().write({
-                "partner_ids": [Command.unlink(order.partner_id.id)],
+                "partner_ids": [Command.unlink(order.partner_id.id)]
             })
 
     def _send_reward_coupon_mail(self):
@@ -986,12 +986,12 @@ class SaleOrder(models.Model):
 
     def _get_reward_line_values(self, reward, coupon, **kwargs):
         self.ensure_one()
-        self = self.with_context(lang=self._get_lang())
+        order = self.with_context(lang=self._get_lang())
         reward = reward.with_context(lang=self._get_lang())
         if reward.reward_type == "discount":
-            return self._get_reward_values_discount(reward, coupon, **kwargs)
+            return order._get_reward_values_discount(reward, coupon, **kwargs)
         if reward.reward_type == "product":
-            return self._get_reward_values_product(reward, coupon, **kwargs)
+            return order._get_reward_values_product(reward, coupon, **kwargs)
 
     def _write_vals_from_reward_vals(self, reward_vals, old_lines, delete=True):
         """Update, create new reward line and delete old lines in one write on `order_line`.
@@ -1849,18 +1849,8 @@ class SaleOrder(models.Model):
 
             if invoice._is_ready_to_be_sent():
                 send_context = {"allow_raising": False, "allow_fallback_pdf": True}
-
-                default_template_param = (
-                    self
-                    .env["ir.config_parameter"]
-                    .sudo()
-                    .get_int("sale.default_invoice_email_template")
-                )
-
-                if default_template_param:
-                    mail_template = self.env["mail.template"].sudo().browse(default_template_param)
-                    if mail_template.exists():
-                        send_context["mail_template"] = mail_template
+                if mail_template := invoice._get_auto_invoice_mail_template():
+                    send_context["mail_template"] = mail_template
 
                 self.env["account.move.send"]._generate_and_send_invoices_post_commit(
                     invoice, **send_context

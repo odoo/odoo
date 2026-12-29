@@ -74,7 +74,10 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         """Test paying for a cart containing a service product with a commitment date."""
         self.cart.partner_id.write(self.dummy_partner_address_values.copy())
         self.cart.write({
-            "order_line": [Command.clear(), Command.create({"product_id": self.service_product.id})],
+            "order_line": [
+                Command.clear(),
+                Command.create({"product_id": self.service_product.id}),
+            ],
             "commitment_date": Datetime.now(),
         })
         self.assertFalse(self.cart.carrier_id)
@@ -120,8 +123,7 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         line_items = self.tx._get_line_items()
 
         self.assertEqual(
-            line_items[product_line]["url"],
-            f"{self.cart.get_base_url()}{self.product.website_url}",
+            line_items[product_line]["url"], f"{self.cart.get_base_url()}{self.product.website_url}"
         )
         self.assertNotIn("url", line_items[service_line])
 
@@ -171,3 +173,43 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         ):
             Cart().cart(id=abandoned_order.id, access_token=access_token)
         self.assertEqual(abandoned_order.state, "draft")
+
+    def test_auto_invoice_uses_website_template_with_global_fallback(self):
+        website_b = self.env["website"].create({
+            "name": "Second Test Website",
+            "company_id": self.website.company_id.id,
+        })
+        model_id = self.env.ref("account.model_account_move").id
+        website_template, global_template = self.env["mail.template"].create([
+            {"name": "Website A Invoice", "model_id": model_id},
+            {"name": "Global Invoice", "model_id": model_id},
+        ])
+        self.env["ir.config_parameter"].sudo().set_int(
+            "sale.default_invoice_email_template", global_template.id
+        )
+        self.website.invoice_mail_template_id = website_template
+        website_b.invoice_mail_template_id = False
+
+        order_b = self.cart.copy({"website_id": website_b.id})
+        orders = self.cart | order_b
+        orders.action_confirm()
+        invoices = orders._create_invoices()
+        invoices.action_post()
+        self.tx.with_context(payment_safe_write=True).invoice_ids = [Command.set(invoices.ids)]
+
+        with patch.object(
+            self.env.registry["account.move.send"],
+            "_generate_and_send_invoices_post_commit",
+            autospec=True,
+        ) as send_mock:
+            self.tx._send_invoice()
+
+        self.assertEqual(send_mock.call_count, 2)
+
+        templates_by_website = {
+            call.args[1].website_id: call.kwargs["mail_template"]
+            for call in send_mock.call_args_list
+        }
+        self.assertEqual(
+            templates_by_website, {self.website: website_template, website_b: global_template}
+        )

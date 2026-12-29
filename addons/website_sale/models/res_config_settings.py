@@ -55,6 +55,9 @@ class ResConfigSettings(models.TransientModel):
     confirmation_email_template_id = fields.Many2one(
         related="website_id.confirmation_email_template_id", readonly=False
     )
+    website_invoice_mail_template_id = fields.Many2one(
+        related="website_id.invoice_mail_template_id", readonly=False
+    )
     send_order_rating_emails = fields.Boolean(
         related="website_id.send_order_rating_emails", readonly=False
     )
