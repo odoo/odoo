@@ -246,6 +246,74 @@ class StockMove(models.Model):
             if move.raw_material_production_id and move.uom_id.compare(move.quantity, 0) < 0:
                 raise ValidationError(_("Please enter a positive quantity."))
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_draft_or_cancel(self):
+        component_moves = self.filtered(lambda m: m.state != 'draft' and (m.raw_material_production_id or m.created_production_id))
+        if not component_moves:
+            return super()._unlink_if_draft_or_cancel()
+
+        def _unlink_child_mos(move, parent_mo, child_mos):
+            for child_mo in child_mos:
+                finished_move = child_mo.move_finished_ids.filtered(lambda m: m.product_id == child_mo.product_id)
+                documents = {(child_mo, parent_mo.user_id): [({finished_move: (child_mo, (finished_move.product_uom_qty, 0))}, [])]}
+                parent_mo.with_context(is_child_mo_unlink=True)._log_manufacture_exception(documents)
+                move.production_group_id.child_ids = [Command.unlink(child_mo.production_group_id.id)]
+
+        Production = self.env['mrp.production']
+        moves_needing_lookup = component_moves.filtered(
+            lambda m: not (m.move_orig_ids.production_id or m.move_orig_ids.created_production_id)
+            and m.warehouse_id.manufacture_steps != 'mrp_one_step'
+            and m.raw_material_production_id.mrp_production_child_count
+        )
+        child_mos_by_group_product = {}
+        if moves_needing_lookup and (child_groups := moves_needing_lookup.production_group_id.child_ids):
+            child_mos_by_group_product = {
+                (group, product): productions
+                for group, product, productions in Production._read_group(
+                    [
+                        ('production_group_id', 'in', child_groups.ids),
+                        ('product_id', 'in', moves_needing_lookup.product_id.ids),
+                        ('state', '!=', 'done'),
+                    ],
+                    ['production_group_id', 'product_id'],
+                    ['id:recordset'],
+                )
+            }
+        moves_to_check = self.env['stock.move']
+        for move in component_moves:
+            parent_mo = move.raw_material_production_id
+            # Origin moves merged for several components only lose the deleted quantity
+            shared_orig_moves = move.move_orig_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel') and m.move_dest_ids - move
+            )
+            pickings = move.move_orig_ids.picking_id.filtered(
+                lambda p: p.state != 'done' and (p.move_ids - move.move_orig_ids or p.move_ids & shared_orig_moves)
+            )
+            if pickings:
+                documents = {(picking, picking.user_id): [({move: (parent_mo, (move.product_uom_qty, 0))}, [])] for picking in pickings}
+                parent_mo.with_context(is_child_mo_unlink=True)._log_manufacture_exception(documents)
+            child_mos = move.move_orig_ids.production_id or move.move_orig_ids.created_production_id
+            if move in moves_needing_lookup:
+                child_mos = Production.concat(
+                    child_mos_by_group_product.get((group, move.product_id), Production)
+                    for group in move.production_group_id.child_ids
+                )
+            if child_mos or (parent_mo and move.move_orig_ids):
+                if child_mos and parent_mo:
+                    _unlink_child_mos(move, parent_mo, child_mos)
+                moves_to_keep = child_mos.move_finished_ids if child_mos else self.env['stock.move']
+                orig_moves = move.move_orig_ids - moves_to_keep
+                shared_orig_moves &= orig_moves
+                move.write({'move_orig_ids': [Command.clear()]})
+                for orig_move in shared_orig_moves:
+                    qty = move.uom_id._compute_quantity(move.product_uom_qty, orig_move.uom_id)
+                    orig_move.product_uom_qty = max(orig_move.product_uom_qty - qty, 0)
+                moves_to_unlink = move | (orig_moves - shared_orig_moves)
+                moves_to_unlink.filtered(lambda m: m.state != 'done').unlink()
+            else:
+                moves_to_check |= move
+        return super(StockMove, moves_to_check)._unlink_if_draft_or_cancel()
+
     @api.model_create_multi
     def create(self, vals_list):
         """ Enforce consistent values (i.e. match _get_move_raw_values/_get_move_finished_values) for:
