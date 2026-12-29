@@ -9,6 +9,7 @@
  * here (see switch.js). During the session, the records changed or deleted in memory (bus,
  * answers of the server) are noted, and written by batches (see follow).
  */
+import { EXTRA_COLUMN } from "@point_of_sale/app/storage_next/protocol/columns";
 import { uuidv4 } from "@point_of_sale/utils";
 import {
     deserializeRecord,
@@ -51,9 +52,14 @@ function toPlainRecord(record) {
  * The columns every server record has, even when its model does not list them among its
  * fields: its key, and write_date, which the server adds to every record it sends
  * (_load_pos_data_read). Without write_date, the PoS would tell the server it has a record
- * as of now, and the server would no longer send its changes.
+ * as of now, and the server would no longer send its changes. EXTRA_COLUMN holds the other
+ * values the server adds.
  */
-const SERVER_COLUMNS = { id: { type: "integer" }, write_date: { type: "datetime" } };
+const SERVER_COLUMNS = {
+    id: { type: "integer" },
+    write_date: { type: "datetime" },
+    [EXTRA_COLUMN]: { type: "text" },
+};
 
 /** The tables of server models, as sync_models expects them: one column per field */
 function describeModels(names, relations) {
@@ -195,10 +201,11 @@ export class ServerCache {
      *
      * @param {string} model
      * @param {Object[]} rows as the worker reads them from the table of the model
+     * @param {Object} [relations] the fields of each model, before the data is loaded
      * @returns {Object[]} the records, their values converted back (see read)
      */
-    toRecords(model, rows) {
-        const fields = { ...this.getRelations()?.[model], ...SERVER_COLUMNS };
+    toRecords(model, rows, relations = this.getRelations()) {
+        const fields = { ...relations?.[model], ...SERVER_COLUMNS };
         return rows.map((row) => deserializeRecord(row, fields));
     }
 
@@ -216,9 +223,10 @@ export class ServerCache {
      * @param {Array<{ model: string, field: string, values: number[] }>} requests the records
      *     of a model whose field has one of these values
      * @param {Promise<?Object>} [storage] see read
+     * @param {Object} [relations] see toRecords
      * @returns {Promise<Object[][]>} the records of each request
      */
-    async find(requests, storage = this.storage) {
+    async find(requests, storage = this.storage, relations = undefined) {
         storage = await storage;
         if (!storage) {
             return requests.map(() => []);
@@ -227,7 +235,7 @@ export class ServerCache {
         // a record deleted must not come back
         await this.flush();
         const answers = await storage.request("find_records", { requests });
-        return answers.map((rows, index) => this.toRecords(requests[index].model, rows));
+        return answers.map((rows, index) => this.toRecords(requests[index].model, rows, relations));
     }
 
     /**

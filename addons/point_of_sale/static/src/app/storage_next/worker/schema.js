@@ -17,13 +17,14 @@
  * and the outbox. Their shape never changes: the tables of the orders only gain columns,
  * and the outbox keeps the calls in the format of the server.
  */
+import { EXTRA_COLUMN } from "../protocol/columns.js";
 import { StorageError } from "../protocol/errors.js";
-import { CATALOG_TABLES } from "./catalog.js";
+import { CATALOG_TABLES, IS_SPECIAL } from "./catalog.js";
 import { DOWNLOAD_TABLES } from "./download.js";
 import { SEARCH_TABLES } from "./search.js";
 
 /** Bumped on any change of FIXED_TABLES, or of the way the model tables are built */
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 /** Our own tables, at SCHEMA_VERSION */
 const FIXED_TABLES = [
@@ -73,9 +74,11 @@ const COLUMN_TYPES = {
 
 /**
  * Columns with an index, by table (see findRecords in records.js): those that point to a
- * product, which does not list these records, and the barcodes that are scanned.
+ * product, which does not list these records, the barcodes that are scanned...
  */
 const INDEXED_COLUMNS = {
+    // The combos (see listHotSet of catalog.js)
+    product_template: ["type"],
     product_pricelist_item: ["product_tmpl_id", "product_id"],
     product_product: ["barcode"],
     product_uom: ["product_id", "barcode"],
@@ -91,6 +94,12 @@ function createIndexes(db, table, fields) {
         if (column in fields) {
             db.exec(`CREATE INDEX IF NOT EXISTS "${table}_${column}" ON "${table}" ("${column}")`);
         }
+    }
+    if (table === "product_product" && EXTRA_COLUMN in fields) {
+        db.exec(
+            `CREATE INDEX IF NOT EXISTS product_product_special ON product_product (id)
+             WHERE ${IS_SPECIAL}`
+        );
     }
 }
 

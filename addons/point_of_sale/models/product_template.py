@@ -150,8 +150,9 @@ class ProductTemplate(models.Model):
     def _load_pos_metadata(self, data, search_params={}):
         result = self._load_pos_data_domain_and_dependencies(data)
         config = data['pos.config']['records'][0]
-        if search_params.get('whole_catalog'):
-            products = self._load_product_with_domain(result['domain'], limit=MAX_CATALOG_PRODUCTS)
+        if 'catalog_limit' in search_params:
+            products = self._get_catalog_products(
+                search_params.get('domain') or result['domain'], search_params['catalog_limit'])
         else:
             limit_count = config._get_limited_product_count()
             query = self._search(search_params.get('domain', False) or result['domain'], bypass_access=True)
@@ -189,6 +190,18 @@ class ProductTemplate(models.Model):
         read_records = super()._load_pos_data_read(records, config)
         self._process_pos_ui_product_product(read_records, config)
         return read_records
+
+    @api.model
+    def _get_catalog_products(self, domain, limit):
+        """ The first products in the order the PoS displays them, and every combo: the PoS
+        suggests them from the products of an order. None with a limit of 0: the register reads
+        them in its local database.
+        """
+        if not limit:
+            return self.browse()
+        products = self._with_load_context()
+        first = products.search(domain, order='is_favorite desc nulls last, pos_sequence, name, id', limit=limit)
+        return first | products.search(Domain.AND([domain, [('type', '=', 'combo')]]))
 
     @api.model
     def _load_pos_data_from_ids(self, ids, config):

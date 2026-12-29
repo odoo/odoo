@@ -13,6 +13,11 @@ const HIDDEN_MODELS = ["product.product", "product.template"];
 /** What a record may point to a product with: it is loaded with the products in memory */
 const PRODUCT_FIELDS = { product_tmpl_id: "product.template", product_id: "product.product" };
 
+/** ms after the PoS is shown before the catalog is checked: the screen first */
+export const START_DELAY = 1_000;
+/** ms between two checks when the network comes back: a bad network comes and goes */
+export const CHECK_INTERVAL = 15 * 60_000;
+
 /** Starts the download of the catalog, and brings what it changes in memory */
 export class CatalogDownload {
     /**
@@ -36,6 +41,17 @@ export class CatalogDownload {
         this.onChange = onChange;
         this._applying = Promise.resolve();
         this._isListening = false;
+        this._checkedAt = null; // when the last complete check ended
+    }
+
+    /**
+     * Whether the catalog must be checked when the network comes back: the last check failed, or
+     * is old.
+     *
+     * @returns {boolean}
+     */
+    get isDue() {
+        return this._checkedAt === null || Date.now() - this._checkedAt >= CHECK_INTERVAL;
     }
 
     /**
@@ -72,6 +88,7 @@ export class CatalogDownload {
                 ),
             });
             await this._applying;
+            this._checkedAt = Date.now();
             if (result.written || result.withdrawn || result.deleted) {
                 this.onChange();
             }

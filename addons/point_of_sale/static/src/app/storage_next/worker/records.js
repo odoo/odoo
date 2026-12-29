@@ -4,6 +4,7 @@
  * transaction, all or nothing. Reads them back as the tables keep them: the page converts
  * them back, as it knows the type of each field (see flows/orders.js).
  */
+import { EXTRA_COLUMN } from "../protocol/columns.js";
 import { StorageError } from "../protocol/errors.js";
 
 // Table and column names are written into the SQL, they cannot be bound: only plain names
@@ -33,6 +34,20 @@ export function toSqlValue(value) {
     return value;
 }
 
+/**
+ * A record with the values that have no column gathered in EXTRA_COLUMN, for a table that has
+ * it; as it is when it has none, e.g. a part of a record: those kept stay.
+ */
+function packExtras(record, columns) {
+    if (!columns.has(EXTRA_COLUMN)) {
+        return record;
+    }
+    const extras = Object.entries(record).filter(
+        ([name, value]) => !columns.has(name) && value !== undefined
+    );
+    return extras.length ? { ...record, [EXTRA_COLUMN]: Object.fromEntries(extras) } : record;
+}
+
 /** The table of a model, with its columns and its key, or an error if it has none */
 function describeTable(db, model) {
     const table = model.replaceAll(".", "_");
@@ -54,7 +69,7 @@ function describeTable(db, model) {
  * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
  * @param {Object} changes
  * @param {Object<string, Object[]>} [changes.writes] records to insert or update, by model;
- *     values without a column are left out
+ *     values without a column are kept in EXTRA_COLUMN (server data), or left out (orders)
  * @param {Object<string, (string|number)[]>} [changes.deletes] keys to delete, by model
  * @returns {{ written: number, deleted: number }} or a StorageError: "bad_request" (no table,
  *     a record without its key), "write_failed" (SQLite refused a record, named in the message)
@@ -67,7 +82,8 @@ export function writeRecords(db, { writes = {}, deletes = {} }) {
         let deleted = 0;
         for (const [model, records] of Object.entries(writes)) {
             const { table, columns, key } = describeTable(db, model);
-            for (const record of records) {
+            for (const values of records) {
+                const record = packExtras(values, columns);
                 const names = Object.keys(record).filter((name) => columns.has(name));
                 if (!names.includes(key)) {
                     throw new StorageError(

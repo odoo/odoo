@@ -33,6 +33,7 @@ point_of_sale/
     │   │                  folder: the page loads it as an Odoo module, the worker as a
     │   │                  native ES module
     │   ├── catalog.js         the models of the catalog, in the order they are downloaded
+    │   ├── columns.js         the column of the values the server adds out of the fields
     │   ├── endpoint.js        one side of the dialogue: requests, replies, events
     │   └── errors.js          StorageError, and its form across postMessage
     ├── client/            page side:
@@ -47,11 +48,11 @@ point_of_sale/
     │   ├── boot.js            server data kept locally: read back at each start (also
     │   │                      offline), the server only sends what changed, and the
     │   │                      records changed in memory (bus, RPC responses) are written
-    │   │                      again; the hot set comes later
+    │   │                      again
     │   ├── catalog.js         products of a category, listed by the worker page by page; those
     │   │                      missing in memory are loaded before they are shown
     │   ├── download.js        the catalog the worker keeps whole: starts its check with the
-    │   │                      server, brings what changed in memory. Not started by the PoS yet
+    │   │                      server, brings what changed in memory.
     │   ├── orders.js          granular and atomic writes of the orders
     │   ├── outbox.js          durable queue of the operations to send to the server
     │   ├── search.js          product and customer search, by the worker in the

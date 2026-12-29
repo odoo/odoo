@@ -6,6 +6,25 @@
 import { isServerModel } from "@point_of_sale/app/storage_next/flows/boot";
 
 /**
+ * Lists that are not followed: a pricelist would bring all its rules, and their products, i.e.
+ * most of the catalog. The rules come with the product they are for (see POINTING_TO), those for
+ * every product with the hot set.
+ */
+const NOT_FOLLOWED = { "product.pricelist": ["item_ids"] };
+
+/** The models of the catalog too big to be all in memory: the others are read whole */
+export const PARTIAL_MODELS = [
+    "product.pricelist.item",
+    "product.uom",
+    "product.template.attribute.line",
+    "product.template.attribute.value",
+    "product.combo",
+    "product.combo.item",
+    "product.product",
+    "product.template",
+];
+
+/**
  * The records that point to a product, without the product listing them: they come with it, as
  * the server sends them. Without its pricelist rules, a product would have a wrong price.
  */
@@ -16,6 +35,47 @@ const POINTING_TO = {
         ["product.uom", "product_id"],
     ],
 };
+
+/**
+ * The server data the PoS starts with, from the local database: all of it, but for the catalog,
+ * of which only the hot set is read (see listHotSet of worker/catalog.js), with what it needs.
+ * The rest is read when the cashier needs it.
+ *
+ * @param {Object} params
+ * @param {import("./boot").ServerCache} params.cache
+ * @param {Promise<?Object>} params.storage see ServerCache.read
+ * @param {Object} params.fields the models and their fields, as saved by the PoS
+ *     (pos_data_params): the data is not loaded yet
+ * @param {Object} params.opts see findMissingRecords
+ * @param {number} params.limit how many products
+ * @returns {Promise<Object<string, Object[]>>} records by model
+ */
+export async function readHotData({ cache, storage, fields, opts, limit }) {
+    const inPart = new Set(PARTIAL_MODELS);
+    const data = await cache.read(
+        Object.fromEntries(Object.entries(fields || {}).filter(([model]) => !inPart.has(model))),
+        storage
+    );
+    const client = await storage;
+    if (!client || !cache.warm) {
+        return data;
+    }
+    const hotSet = await client.request("list_hot_set", { limit });
+    const relations = Object.fromEntries(
+        Object.entries(fields).map(([model, params]) => [model, params.relations || {}])
+    );
+    const found = await findMissingRecords(data, {
+        models: describeLoaded(data, Object.keys(relations)),
+        relations,
+        opts,
+        find: (requests) => cache.find(requests, storage, relations),
+        search: Object.entries(hotSet).map(([model, values]) => ({ model, field: "id", values })),
+    });
+    for (const [model, records] of Object.entries(found)) {
+        data[model] = (data[model] || []).concat(records);
+    }
+    return data;
+}
 
 /**
  * The records missing in memory that the local database keeps, with those they need in turn.
@@ -52,6 +112,7 @@ export async function findMissingRecords(
                     relation &&
                     models[relation] &&
                     isServerModel(relation) &&
+                    !NOT_FOLLOWED[model]?.includes(name) &&
                     !opts.prohibitedAutoLoadedModels.includes(relation) &&
                     !opts.prohibitedAutoLoadedFields[model]?.includes(name)
             )

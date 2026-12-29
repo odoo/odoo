@@ -19,7 +19,7 @@
  */
 import { StorageError } from "../protocol/errors.js";
 import { normalize } from "../web/normalize.js";
-import { followDeletedProducts, linkCategories } from "./catalog.js";
+import { followDeletedProducts, placeProducts } from "./catalog.js";
 import { writeRecords } from "./records.js";
 
 /** SQLite accepts at most 32766 bound values per statement */
@@ -111,7 +111,7 @@ export function prepareSearchIndexes(db) {
 
 /**
  * Indexes these products again, from what the tables keep: the text of
- * ProductTemplate.searchString, the normalized name, and their categories (see catalog.js). A
+ * ProductTemplate.searchString, the normalized name, their categories and place (see catalog.js). A
  * product gone, or with a text id, leaves the index.
  */
 function indexProducts(db, templateIds) {
@@ -166,7 +166,7 @@ function indexProducts(db, templateIds) {
             ],
         });
     }
-    linkCategories(
+    placeProducts(
         db,
         templates.filter(({ id }) => Number.isInteger(id))
     );

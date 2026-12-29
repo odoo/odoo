@@ -515,6 +515,16 @@ export class PosDataPlugin extends Plugin {
         this.models = proxy(models);
     }
 
+    /**
+     * What to search for each model when the PoS starts (see load_data of pos.session).
+     *
+     * @param {Object<string, Object[]>} localData the records kept locally, by model
+     * @returns {Object<string, Object>} by model; the default search of a model left out
+     */
+    initialSearchParams(localData) {
+        return {};
+    }
+
     async loadInitialData() {
         // Here the order is important. We first init the indexedDB with stored params
         // about the models loaded in the PoS. Then we load the data from the server
@@ -552,7 +562,7 @@ export class PosDataPlugin extends Plugin {
                 // Include newly enabled models even when they are absent from the cache.
                 const testLocalData = {
                     records: recordsWriteDate,
-                    search_params: {},
+                    search_params: this.initialSearchParams(localData),
                 };
                 data = await this.orm.call("pos.session", "load_data", [
                     odoo.pos_session_id,

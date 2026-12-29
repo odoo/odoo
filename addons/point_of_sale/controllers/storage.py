@@ -47,6 +47,7 @@ STORAGE_FILES = [
     'worker/server.js',
     'worker/sqlite.js',
     'protocol/catalog.js',
+    'protocol/columns.js',
     'protocol/endpoint.js',
     'protocol/errors.js',
     'check/check.js',

@@ -8,6 +8,7 @@
  * - their reload when the PoS starts (readOrderData): read once, converted back to the raw
  *   values of the records.
  */
+import { EXTRA_COLUMN } from "@point_of_sale/app/storage_next/protocol/columns";
 import { SERIALIZED_UI_STATE_PROP } from "@point_of_sale/app/models/related_models/utils";
 
 /**
@@ -127,6 +128,10 @@ export function deserializeRecord(row, fields) {
                 // As the PoS expects it to restore the state (Base.restoreState)
                 record[SERIALIZED_UI_STATE_PROP] = value;
             }
+            continue;
+        }
+        if (column === EXTRA_COLUMN) {
+            Object.assign(record, value ? parseJson(value) : {});
             continue;
         }
         const type = fields[column]?.type;

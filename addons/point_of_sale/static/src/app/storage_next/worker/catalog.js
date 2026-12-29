@@ -4,14 +4,20 @@
  * database, also those that are not in memory.
  *
  * A product keeps its categories as a list ("[3,7]"), which cannot be indexed: a table of
- * links is kept beside, in the transaction of each write (see writeIndexedRecords in
- * search.js).
+ * links is kept beside, and another of the products in the order the screen shows them, so that
+ * the first ones are found without sorting the catalog. Both are written in the transaction of
+ * each write (see writeIndexedRecords in search.js).
  */
+import { EXTRA_COLUMN } from "../protocol/columns.js";
 import { StorageError } from "../protocol/errors.js";
+import { normalize } from "../web/normalize.js";
+
+/** The condition of the special products (tip, service fee...): the one of their index too */
+export const IS_SPECIAL = `json_extract("${EXTRA_COLUMN}", '$._is_pos_special_product') = 1`;
 
 /**
- * The table of links, at SCHEMA_VERSION (see schema.js). Its name must not be the one of the
- * table of a model (product_category: product.category).
+ * The tables of links and of the order, at SCHEMA_VERSION (see schema.js). Their names must not
+ * be the one of the table of a model (product_category: product.category).
  */
 export const CATALOG_TABLES = [
     `CREATE TABLE pos_category_products (
@@ -20,27 +26,39 @@ export const CATALOG_TABLES = [
         PRIMARY KEY (category_id, product_id)
     ) WITHOUT ROWID`,
     "CREATE INDEX pos_category_products_product ON pos_category_products (product_id)",
+    // As compareProductsByFavoriteAndSequence: the favorites (0), the sequence, the name
+    `CREATE TABLE pos_product_order (
+        favorite INTEGER,
+        sequence INTEGER,
+        name TEXT,
+        product_id INTEGER,
+        PRIMARY KEY (favorite, sequence, name, product_id)
+    ) WITHOUT ROWID`,
+    "CREATE UNIQUE INDEX pos_product_order_product ON pos_product_order (product_id)",
 ];
 
 /**
- * Takes the links of a deleted product out, once the table of the products exists.
+ * Takes the links and the place of a deleted product out, once the table of the products exists.
  *
  * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
  */
 export function followDeletedProducts(db) {
     db.exec(`
         CREATE TRIGGER IF NOT EXISTS pos_category_products_delete AFTER DELETE ON product_template
-        BEGIN DELETE FROM pos_category_products WHERE product_id = old.id; END;
+        BEGIN
+            DELETE FROM pos_category_products WHERE product_id = old.id;
+            DELETE FROM pos_product_order WHERE product_id = old.id;
+        END;
     `);
 }
 
 /**
- * Links these products to their categories again.
+ * Links these products to their categories, and places them among the others, again.
  *
  * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
  * @param {Object[]} templates rows of the table of the products, with an integer id
  */
-export function linkCategories(db, templates) {
+export function placeProducts(db, templates) {
     if (!templates.length) {
         return;
     }
@@ -49,16 +67,23 @@ export function linkCategories(db, templates) {
     const link = db.prepare(
         "INSERT OR IGNORE INTO pos_category_products (category_id, product_id) VALUES (?, ?)"
     );
+    const displace = db.prepare("DELETE FROM pos_product_order WHERE product_id = ?");
+    const place = db.prepare(
+        "INSERT INTO pos_product_order (favorite, sequence, name, product_id) VALUES (?, ?, ?, ?)"
+    );
     try {
-        for (const { id, pos_categ_ids } of templates) {
+        for (const { id, pos_categ_ids, is_favorite, pos_sequence, name } of templates) {
+            displace.bind([id]).stepReset();
+            place
+                .bind([is_favorite === 1 ? 0 : 1, pos_sequence || 0, normalize(name || ""), id])
+                .stepReset();
             unlink.bind([id]).stepReset();
             for (const categoryId of pos_categ_ids ? JSON.parse(pos_categ_ids) : []) {
                 link.bind([categoryId, id]).stepReset();
             }
         }
     } finally {
-        unlink.finalize();
-        link.finalize();
+        [unlink, link, displace, place].forEach((statement) => statement.finalize());
     }
 }
 
@@ -107,6 +132,45 @@ export function firstShownProducts(
 }
 
 /**
+ * What the PoS has in memory when it starts, and that no other record points to: the first
+ * products as the product screen sorts them, every combo (the PoS suggests them), the special
+ * products (tip, service fee...), and the price rules that are not those of a product.
+ *
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @param {Object} params
+ * @param {number} params.limit how many products, without the combos and the special ones
+ * @returns {Object<string, number[]>} ids by model; none for a model without table yet
+ */
+export function listHotSet(db, { limit }) {
+    const has = (table, ...columns) => {
+        const existing = db.selectValues("SELECT name FROM pragma_table_info(?)", [table]);
+        return existing.length && columns.every((column) => existing.includes(column));
+    };
+    const templates = new Set();
+    if (has("product_template", "type")) {
+        const [{ ids, hidden }] = listProducts(db, { groups: [null], limit }).groups;
+        const notShown = new Set(hidden);
+        ids.filter((id) => !notShown.has(id)).forEach((id) => templates.add(id));
+        db.selectValues(
+            `SELECT id FROM product_template
+             WHERE type = 'combo' AND active = 1 AND available_in_pos = 1`
+        ).forEach((id) => templates.add(id));
+    }
+    return {
+        "product.template": [...templates],
+        "product.product": has("product_product", EXTRA_COLUMN)
+            ? db.selectValues(`SELECT id FROM product_product WHERE ${IS_SPECIAL}`)
+            : [],
+        "product.pricelist.item": has("product_pricelist_item", "product_tmpl_id", "product_id")
+            ? db.selectValues(
+                  `SELECT id FROM product_pricelist_item
+                   WHERE product_tmpl_id IS NULL AND product_id IS NULL ORDER BY rowid`
+              )
+            : [],
+    };
+}
+
+/**
  * The first products of each group, sorted as compareProductsByFavoriteAndSequence: the
  * favorites, then by sequence, then by name (normalized: the page, which knows the language,
  * sorts them again).
@@ -133,6 +197,7 @@ export function listProducts(
     if (!Array.isArray(groups) || !Number.isInteger(limit)) {
         throw new StorageError("bad_request", "list_products expects groups and a limit");
     }
+    // "+": the id of a model table has no type, an integer column would not use its index
     const list = (categories) => {
         const ids = [];
         const hidden = [];
@@ -140,10 +205,12 @@ export function listProducts(
         let more = false;
         db.exec({
             sql: `SELECT t.id, ${IS_SHOWN}
-                  FROM product_template t
-                  JOIN product_search s ON s.rowid = t.id
-                  WHERE ?4 IS NULL OR ${inCategories("?4")}
-                  ORDER BY t.is_favorite IS NOT 1, ifnull(t.pos_sequence, 0), s.name, t.id`,
+                  FROM pos_product_order o
+                  CROSS JOIN product_template t ON t.id = +o.product_id
+                  WHERE ?4 IS NULL OR o.product_id IN (
+                      SELECT product_id FROM pos_category_products
+                      WHERE category_id IN (SELECT value FROM json_each(?4)))
+                  ORDER BY o.favorite, o.sequence, o.name, o.product_id`,
             bind: [excluded, available, special, categories].map(
                 (value) => value && JSON.stringify(value)
             ),

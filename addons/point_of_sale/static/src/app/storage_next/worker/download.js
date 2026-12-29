@@ -4,7 +4,7 @@
  * worker asks the server for its inventory (the id and write_date of every record the register
  * should have, see load_catalog_inventory of pos.session) and compares it with its tables:
  * - what it lacks, or has at another date, is downloaded by packets, without the page;
- * - what is not listed any more is withdrawn: see withdraw.
+ * - what is not listed any more, and cannot be sold any more, is withdrawn: see withdraw.
  *
  * The same comparison downloads the catalog the first time, resumes after a cut (each packet is
  * a transaction: what is written is not asked again), and finds what changed.
@@ -180,6 +180,8 @@ export function withdraw(db, gone) {
                 for (const sql of [
                     "DELETE FROM product_search WHERE rowid IN (SELECT value FROM json_each(?))",
                     `DELETE FROM pos_category_products
+                     WHERE product_id IN (SELECT value FROM json_each(?))`,
+                    `DELETE FROM pos_product_order
                      WHERE product_id IN (SELECT value FROM json_each(?))`,
                 ]) {
                     db.exec({ sql, bind: [list] });
@@ -366,6 +368,7 @@ export class CatalogDownload {
             // the register
             throw new StorageError("server_error", "The server listed no product");
         }
+        await this._addOthers(sessionId, context, kept, inventory);
         const { missing, gone } = compareInventory(kept, inventory);
         const { withdrawn, deleted, parents } = withdraw(this.db, gone);
         const count = (changes) =>
@@ -421,5 +424,38 @@ export class CatalogDownload {
             await download(packet);
         }
         return total;
+    }
+
+    /**
+     * Adds to the inventory the products it does not list, but that can still be sold: the
+     * register got them from the server when they were scanned, e.g. those of a category it does
+     * not show. They are only asked for when there are some, and not withdrawn already.
+     */
+    async _addOthers(sessionId, context, kept, inventory) {
+        const listed = new Set(inventory["product.template"].map(([id]) => id));
+        const withdrawn = new Set(
+            this.db.selectValues(
+                "SELECT id FROM withdrawn_records WHERE model = 'product.template'"
+            )
+        );
+        const others = [...(kept.get("product.template")?.keys() || [])].filter(
+            (id) => !listed.has(id) && !withdrawn.has(id)
+        );
+        if (!others.length) {
+            return;
+        }
+        const added = await this.callServer(
+            "pos.session",
+            "load_catalog_inventory",
+            [[sessionId], others],
+            context
+        );
+        for (const [model, rows] of Object.entries(added)) {
+            const ids = new Set((inventory[model] || []).map(([id]) => id));
+            inventory[model] = [
+                ...(inventory[model] || []),
+                ...rows.filter(([id]) => !ids.has(id)),
+            ];
+        }
     }
 }

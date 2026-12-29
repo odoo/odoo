@@ -9,6 +9,7 @@ from odoo import Command, _, api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_is_zero, format_datetime, plaintext2html
+from odoo.addons.point_of_sale.models.product_template import MAX_CATALOG_PRODUCTS
 
 _logger = logging.getLogger(__name__)
 
@@ -250,7 +251,7 @@ class PosSession(models.Model):
         ]
 
     @api.readonly
-    def load_catalog_inventory(self):
+    def load_catalog_inventory(self, product_tmpl_ids=None):
         """ List every record of the catalog this register should have, whatever the limit of
         products loaded at its start (at most ``MAX_CATALOG_PRODUCTS``). The register compares
         it with its local database: it asks for the records it lacks or that changed
@@ -258,12 +259,20 @@ class PosSession(models.Model):
 
         The records are those ``load_data`` would load, with those the modules add.
 
+        :param list product_tmpl_ids: only these products, and what comes with them, if they can
+            still be sold, also out of the categories of the register: a scan finds them. For
+            the products the register keeps without finding them in the whole inventory.
         :return: ``{model: [[id, write_date], ...]}``, write_date in Unix seconds (0 if none)
         """
         self.ensure_one()
+        search_params = {'catalog_limit': MAX_CATALOG_PRODUCTS}
+        if product_tmpl_ids is not None:
+            search_params['domain'] = [
+                *self.env['product.template']._check_company_domain(self.config_id.company_id),
+                ('id', 'in', product_tmpl_ids), ('available_in_pos', '=', True), ('sale_ok', '=', True),
+            ]
         metadata = self._load_metadata(
-            self._load_pos_data_models(self.config_id),
-            {'product.template': {'whole_catalog': True}},
+            self._load_pos_data_models(self.config_id), {'product.template': search_params},
         )
         return {
             model: [

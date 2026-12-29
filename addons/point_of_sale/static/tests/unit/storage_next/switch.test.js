@@ -60,6 +60,7 @@ function searchInStore(results, products) {
     const store = {
         data: { productSearch: { results: ({ word }) => results(word) } },
         shownProductsParams: {},
+        localProducts: products.filter(({ id }) => typeof id !== "number"),
     };
     return PosStore.prototype.getProductsBySearchWord.call(store, "Café", products);
 }
@@ -72,20 +73,30 @@ const PRODUCTS = [
 
 test("the products of a word, in the order of the worker, among those given", () => {
     const words = [];
-    const found = searchInStore((word) => {
-        words.push(word);
-        return [2, 3, 1, 9];
-    }, PRODUCTS.slice(0, 2).values());
+    const found = searchInStore(
+        (word) => {
+            words.push(word);
+            return [2, 3, 1, 9];
+        },
+        PRODUCTS.slice(0, 2)
+    );
     // Normalized as the PoS normalizes the text; 3 and 9 are not among those given
     expect(words).toEqual(["cafe"]);
     expect(found.map((p) => p.id)).toEqual([2, 1]);
 });
 
+test("a product created in memory only is found too, first", () => {
+    const event = { id: "dummy_1", searchString: "cafe concert", normalizedName: "cafe concert" };
+    const other = { id: "dummy_2", searchString: "the", normalizedName: "the" };
+    const found = searchInStore(() => [2], [...PRODUCTS, event, other]);
+    expect(found.map((p) => p.id)).toEqual(["dummy_1", 2]);
+});
+
 test("while the worker answers the first word, the products are shown as they are", () => {
-    expect(searchInStore(() => null, PRODUCTS.values()).map((p) => p.id)).toEqual([1, 2, 3]);
+    expect(searchInStore(() => null, PRODUCTS).map((p) => p.id)).toEqual([1, 2, 3]);
 });
 
 test("without the search of the worker, the PoS searches in memory", () => {
-    const found = searchInStore(() => undefined, PRODUCTS.values());
+    const found = searchInStore(() => undefined, PRODUCTS);
     expect(found.map((p) => p.id)).toEqual([2, 1]);
 });

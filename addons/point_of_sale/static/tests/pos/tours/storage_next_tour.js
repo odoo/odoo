@@ -602,3 +602,90 @@ registry.category("web_tour.tours").add("StorageNextCatalogRefreshTour", {
             ProductScreen.orderLineHas("Catalog Created", "1", "33"),
         ].flat(),
 });
+
+/** Only the hot set is in memory: the first products, every combo and what it needs */
+function hotSetInMemory() {
+    return run(() => {
+        const names = posmodel.models["product.template"]
+            .map(({ name }) => name)
+            .filter((name) => name.startsWith("Hot "))
+            .sort()
+            .join();
+        const expected = [
+            "Hot Cold 19",
+            "Hot Combo",
+            ...[...Array(100).keys()].map(
+                (number) => `Hot First ${String(number).padStart(2, "0")}`
+            ),
+        ];
+        check(names === expected.join(), `in memory: ${names.replace(/Hot First \d+,?/g, "")}`);
+        const combo = findTemplate("Hot Combo").combo_ids[0].combo_item_ids[0];
+        check(combo.product_id.product_tmpl_id.name === "Hot Cold 19", "the product of the combo");
+        // Values the server adds out of the fields, also once read from the local database
+        check(Array.isArray(findTemplate("Hot First 00")._archived_combinations), "combinations");
+        check(
+            posmodel.models["product.product"].some((p) => p._is_pos_special_product),
+            "special products"
+        );
+    }, "only the hot set is in memory");
+}
+
+/** Waits for the check of the catalog the PoS starts by itself */
+function catalogChecked() {
+    return run(async () => {
+        const { data } = posmodel;
+        for (let wait = 0; data.catalogDownload.isDue; wait += 50) {
+            check(wait < 15000, "the catalog was not checked");
+            await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        await data.serverCache.flush();
+    }, "the catalog is checked in the background");
+}
+
+/** Sells products that are not in memory: one with its own price rule, one with the general one */
+function sellColdProducts(second) {
+    return [
+        ProductScreen.clickSubcategory("Hot Category"),
+        ProductScreen.productIsDisplayed("Hot Cold 01"),
+        ProductScreen.clickDisplayedProduct("Hot Cold 01"),
+        ProductScreen.orderLineHas("Hot Cold 01", "1", "42"),
+        second,
+        ProductScreen.orderLineHas("Hot Cold 02", "1", "9"),
+    ].flat();
+}
+
+// In the "new" storage engine: the PoS starts with a part of the catalog in memory, at the first
+// start, from its local database, and offline
+registry.category("web_tour.tours").add("StorageNextHotSetTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            hotSetInMemory(),
+            catalogChecked(),
+            // The memory did not grow
+            hotSetInMemory(),
+            sellColdProducts(scan_barcode("HOT-COLD-2")),
+            refresh(),
+            // The order in progress brought its products
+            ProductScreen.orderLineHas("Hot Cold 01", "1", "42"),
+            run(async () => {
+                const { data, models } = posmodel;
+                const inMemory = models["product.template"].filter(({ name }) =>
+                    name.startsWith("Hot Cold")
+                );
+                check(inMemory.length === 3, `${inMemory.length} products after the reload`);
+                for (const line of [...posmodel.getOrder().lines]) {
+                    line.delete();
+                }
+                await data.synchronizeLocalDataInIndexedDB();
+            }, "only the products of the order were added; empty it"),
+            catalogChecked(),
+            OfflineUtil.setOfflineMode(),
+            refresh(),
+            hotSetInMemory(),
+            // Not scanned: the PoS asks the server for its barcode rules each time it starts
+            sellColdProducts(ProductScreen.clickDisplayedProduct("Hot Cold 02")),
+            OfflineUtil.setOnlineMode(),
+        ].flat(),
+});

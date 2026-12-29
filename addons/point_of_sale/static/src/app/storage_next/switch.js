@@ -24,12 +24,14 @@ import {
 } from "@point_of_sale/app/storage_next/flows/orders";
 import { isServerModel, ServerCache } from "@point_of_sale/app/storage_next/flows/boot";
 import { PRODUCT_PAGE, ProductPages } from "@point_of_sale/app/storage_next/flows/catalog";
-import { CatalogDownload } from "@point_of_sale/app/storage_next/flows/download";
+import { CatalogDownload, START_DELAY } from "@point_of_sale/app/storage_next/flows/download";
 import { afterFailedReplay, Outbox } from "@point_of_sale/app/storage_next/flows/outbox";
 import {
     describeLoaded,
     findMissingRecords,
+    PARTIAL_MODELS,
     productBarcodeSearch,
+    readHotData,
 } from "@point_of_sale/app/storage_next/flows/records";
 import {
     createPartnerPages,
@@ -460,7 +462,26 @@ patch(PosDataPlugin.prototype, {
         return super.checkAndDeleteMissingOrders(...arguments);
     },
     /**
-     * The server data kept locally, read once when the PoS starts (also offline).
+     * In "new" mode, the products the server sends when the PoS starts: the first ones when the
+     * local database keeps none; else none, but those the other records need. The PoS then
+     * shows its first screen without waiting for the catalog, checked in the background (see
+     * startCatalogChecks).
+     *
+     * @param {Object<string, Object[]>} localData
+     * @returns {Object<string, Object>} see PosDataPlugin
+     */
+    initialSearchParams(localData) {
+        if (getStorageEngine() !== "new") {
+            return super.initialSearchParams(...arguments);
+        }
+        const isKept = localData["product.template"]?.length;
+        return {
+            "product.template": { catalog_limit: isKept ? 0 : odoo.storage_hot_products },
+        };
+    },
+    /**
+     * The server data kept locally, read once when the PoS starts (also offline): of the
+     * catalog, only the hot set (see readHotData).
      *
      * @returns {Promise<Object<string, Object[]>>} records by model; none if it cannot be read
      */
@@ -469,7 +490,13 @@ patch(PosDataPlugin.prototype, {
             return super.getCachedServerDataFromIndexedDB(...arguments);
         }
         try {
-            return await this.serverCache.read(this.serverCacheParams, this.bootStorage);
+            return await readHotData({
+                cache: this.serverCache,
+                storage: this.bootStorage,
+                fields: this.serverCacheParams,
+                opts: this.opts,
+                limit: odoo.storage_hot_products,
+            });
         } catch (error) {
             console.warn(
                 "[PoS storage: new] The server data kept locally could not be read:",
@@ -480,7 +507,8 @@ patch(PosDataPlugin.prototype, {
     },
     /**
      * Which records the PoS has already, for the server to send only what changed: at boot
-     * from the data just read (cachedData), on demand those in memory. Not those of the local
+     * from the data just read (cachedData), but for the products, checked in the background once
+     * the PoS is shown (see startCatalogChecks); on demand, those in memory. Not those of the local
      * database: the server would not send a record that is only there, and nothing would load it.
      *
      * @param {string[]} [models] all the models of the PoS when empty
@@ -489,8 +517,15 @@ patch(PosDataPlugin.prototype, {
      *     seconds} by model
      */
     async getCachedServerIdsFromIndexedDB(models = [], cachedData = null) {
-        if (getStorageEngine() !== "new" || cachedData) {
+        if (getStorageEngine() !== "new") {
             return super.getCachedServerIdsFromIndexedDB(...arguments);
+        }
+        if (cachedData) {
+            const checkedLater = new Set(PARTIAL_MODELS);
+            const checkedNow = Object.entries(cachedData).filter(
+                ([model]) => !checkedLater.has(model)
+            );
+            return super.getCachedServerIdsFromIndexedDB(models, Object.fromEntries(checkedNow));
         }
         const names = models.length ? models : Object.keys(this.relations || {});
         const inMemory = names
@@ -652,6 +687,18 @@ patch(PosDataPlugin.prototype, {
         pricelists.forEach((pricelist) => pricelist.setup());
     },
     /**
+     * Checks the catalog in the background, once the PoS is shown, then when the network comes
+     * back.
+     */
+    startCatalogChecks() {
+        setTimeout(() => this.network.offline || this.refreshCatalog(), START_DELAY);
+        window.addEventListener("pos-network-online", () => {
+            if (this.catalogDownload?.isDue) {
+                this.refreshCatalog();
+            }
+        });
+    },
+    /**
      * Compares the catalog of the local database with the server, and downloads what changed, in
      * the background (see flows/download.js).
      *
@@ -689,6 +736,18 @@ patch(PosDataPlugin.prototype, {
 
 patch(PosStore.prototype, {
     /**
+     * In "new" mode, the catalog is checked once the PoS is ready.
+     *
+     * @returns {Promise<any>} see PosStore
+     */
+    async initServerData() {
+        const result = await super.initServerData(...arguments);
+        if (getStorageEngine() === "new") {
+            this.data.startCatalogChecks();
+        }
+        return result;
+    },
+    /**
      * In "new" mode, the products of a word as the worker finds and sorts them (see
      * flows/search.js), among those given: what the screen shows before the worker answers
      * stays meanwhile. The PoS searches in memory without the storage.
@@ -718,7 +777,11 @@ patch(PosStore.prototype, {
         for (const product of products) {
             given.set(product.id, product);
         }
-        return ids.map((id) => given.get(id)).filter(Boolean);
+        const local = this.localProducts.filter(({ id }) => given.has(id));
+        return [
+            ...super.getProductsBySearchWord(searchWord, local.values()),
+            ...ids.map((id) => given.get(id)).filter(Boolean),
+        ];
     },
     /**
      * In "new" mode, the price rules that come from the local database leave the order in
@@ -729,6 +792,17 @@ patch(PosStore.prototype, {
         if (!this.data.loadingFromCache) {
             super.applyNewPricelistRules(...arguments);
         }
+    },
+    /**
+     * The products a module creates in memory only, with a text id (e.g. one per event): the
+     * local database does not keep them, the worker does not find them.
+     *
+     * @returns {Object[]}
+     */
+    get localProducts() {
+        return this.models["product.template"]
+            .toRaw()
+            .filter((product) => typeof product.id !== "number");
     },
     /** Which products the screen shows, as the worker expects it (see worker/catalog.js) */
     get shownProductsParams() {
@@ -771,8 +845,13 @@ patch(PosStore.prototype, {
         // As filterExcludedProducts, without its limit
         const available = new Set((this.config.iface_available_categ_ids || []).map((c) => c.id));
         const templates = this.models["product.template"].toRaw();
+        const categoryIds = new Set(category?.getAllChildren().map(({ id }) => id));
+        const local = this.localProducts.filter(
+            (product) => !category || product.pos_categ_ids.some(({ id }) => categoryIds.has(id))
+        );
         const products = answer.groups
             .flatMap(({ ids }) => ids.map((id) => templates.get(id)))
+            .concat(local)
             .filter(
                 (product) =>
                     product?.canBeDisplayed &&

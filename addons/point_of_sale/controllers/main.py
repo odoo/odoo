@@ -15,6 +15,8 @@ from datetime import timedelta, datetime
 
 _logger = logging.getLogger(__name__)
 
+DEFAULT_HOT_PRODUCTS = 1000
+
 
 class PosController(PortalAccount):
 
@@ -112,6 +114,8 @@ class PosController(PortalAccount):
             'storage_engine': storage_engine if storage_engine in ('legacy', 'new') else 'legacy',
             # Kept by the service worker in "new" mode (?pos_storage= can choose it in the page)
             'storage_files': get_storage_files(),
+            # Products in memory when the PoS starts in "new" mode, the others are read when needed
+            'storage_hot_products': request.env['ir.config_parameter'].sudo().get_int('point_of_sale.hot_product_count') or DEFAULT_HOT_PRODUCTS,
         }
         response = request.render('point_of_sale.index', context)
         response.headers['Cache-Control'] = 'no-store'

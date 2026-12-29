@@ -244,7 +244,7 @@ const expectError = (fn, code) => {
     let result = prepareSchema(db);
     check(result.reset && result.previousVersion === 0, `new: ${JSON.stringify(result)}`);
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version not written");
-    check(tables().join() === "meta,outbox,partner_search,pos_category_products,product_search,withdrawn_records", `tables: ${tables()}`);
+    check(tables().join() === "meta,outbox,partner_search,pos_category_products,pos_product_order,product_search,withdrawn_records", `tables: ${tables()}`);
     check(columns("outbox").join() === "uuid,position,date,try,type,model,method,ids,values,args,kwargs,fields,options,queue",
         `outbox: ${columns("outbox")}`);
     // Opened again: nothing changes
@@ -302,7 +302,7 @@ const expectError = (fn, code) => {
     check(db.selectValue("SELECT uuid FROM pos_order") === "order-1", "order lost by a reset");
     check(db.selectValue("SELECT model FROM outbox") === "res.partner", "outbox lost by a reset");
     result = prepareSchema(db);
-    check(result.reset && tables().join() === "meta,outbox,partner_search,pos_category_products,pos_order,product_search,withdrawn_records", `back: ${tables()}`);
+    check(result.reset && tables().join() === "meta,outbox,partner_search,pos_category_products,pos_order,pos_product_order,product_search,withdrawn_records", `back: ${tables()}`);
     check(db.selectValue("SELECT count(*) FROM outbox") === 1, "outbox lost when back");
 
     // A failed reset leaves the database as it was, version included
@@ -314,7 +314,7 @@ const expectError = (fn, code) => {
     }
     check(failed, "a broken table did not fail");
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version changed by a failure");
-    check(tables().join() === "meta,outbox,partner_search,pos_category_products,pos_order,product_search,withdrawn_records", `tables after a failure: ${tables()}`);
+    check(tables().join() === "meta,outbox,partner_search,pos_category_products,pos_order,pos_product_order,product_search,withdrawn_records", `tables after a failure: ${tables()}`);
 
     // "Reload Data": everything goes, at the same version, what waits to be sent included
     result = prepareSchema(db, { clear: true });
@@ -395,9 +395,13 @@ const same = (a, b, message) =>
     let before = () => {};
     const callServer = async (model, method, args) => {
         calls.push([method, args[1]]);
+        // Products asked by their ids: also those out of the categories of the register
+        const isListed = (name, { id, unlisted }) =>
+            args[1] ? name !== "product.template" || args[1].includes(id) : !unlisted;
         const answer = method === "load_catalog_inventory"
             ? Object.fromEntries(Object.entries(server).map(([name, records]) => [
-                name, [...records.values()].map((r) => [r.id, seconds(r.write_date)]),
+                name,
+                [...records.values()].filter((r) => isListed(name, r)).map((r) => [r.id, seconds(r.write_date)]),
             ]))
             : Object.fromEntries(Object.entries(args[1]).map(([name, ids]) => [
                 name, ids.map((id) => server[name].get(id)).filter(Boolean),
@@ -489,6 +493,20 @@ const same = (a, b, message) =>
     same(names(), ["Beta"], "purged once the order is gone");
     check(!db.selectValue("SELECT count(*) FROM withdrawn_records"), "marks left");
 
+    // A product of a category the register does not show, received when it was scanned: it stays,
+    // and follows its changes
+    product(4, "Scanned", { unlisted: true });
+    writeIndexedRecords(db, { writes: { "product.template": [{ ...server["product.template"].get(4), name: "Scanned old", write_date: "2025-01-01 10:00:00" }] } });
+    result = await run();
+    same([result.withdrawn, names()], [0, ["Beta", "Scanned"]], "scanned");
+    same(calls.filter(([method]) => method === "load_catalog_inventory").map(([, ids]) => ids), [undefined, [4]], "asked again");
+    server["product.template"].delete(4);
+    server["product.product"].delete(1004);
+    result = await run();
+    same(result.withdrawn, 2, "scanned, then gone");
+    purgeWithdrawn(db);
+    same(names(), ["Beta"], "scanned, then purged");
+
     // What the page receives meanwhile: a product created stays, a more recent one is kept
     put("product.template", { ...server["product.template"].get(2), name: "Beta old", write_date: NEW });
     before = (method, packet) => {
@@ -496,7 +514,7 @@ const same = (a, b, message) =>
             writeIndexedRecords(db, { writes: { "product.template": [
                 { id: 9, name: "Created", write_date: NEW },
             ] } });
-        } else if (packet["product.template"]) {
+        } else if (method === "load_catalog_records" && packet["product.template"]) {
             writeIndexedRecords(db, { writes: { "product.template": [
                 { id: 2, name: "Beta recent", write_date: "2026-01-03 10:00:00" },
             ] } });
@@ -636,6 +654,8 @@ DOWNLOAD_IN_POS_JS = """
         await new Promise((resolve) => setTimeout(resolve, 100));
     }
     const { data } = posmodel;
+    // The check the PoS starts by itself comes later: this one only
+    data.refreshCatalog = async () => null;
     const storage = await data.storage;
     const inMemory = data.models["product.template"].length;
     const params = { sessionId: odoo.pos_session_id };
@@ -707,7 +727,7 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
     def test_new_engine_downloads_the_catalog(self):
         """ The worker downloads the products the PoS did not load, straight from the server """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
-        self.env['ir.config_parameter'].sudo().set_int('point_of_sale.limited_product_count', 3)
+        self.env['ir.config_parameter'].sudo().set_int('point_of_sale.hot_product_count', 3)
         self.env['product.template'].create([
             {'name': f'Storage Downloaded {number}', 'available_in_pos': True} for number in range(8)
         ])
@@ -806,6 +826,45 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
             'pos_categ_ids': [Command.link(other.id)],
         }])
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextCategoryTour', login='pos_user')
+
+    def test_new_engine_hot_set(self):
+        """ The PoS starts with a part of the catalog in memory: the first products and every
+        combo. The rest is downloaded in the background, and found when needed, also offline """
+        ICP = self.env['ir.config_parameter'].sudo()
+        ICP.set_str('point_of_sale.storage_engine', 'new')
+        # As many as the first page of the product screen, which loads what it shows
+        ICP.set_int('point_of_sale.hot_product_count', 100)
+        category = self.env['pos.category'].create({'name': 'Hot Category'})
+        self.env['product.template'].create([{
+            'name': f'Hot First {number:02}', 'available_in_pos': True, 'is_favorite': True, 'taxes_id': False,
+        } for number in range(100)])
+        cold = self.env['product.template'].create([{
+            'name': f'Hot Cold {number:02}', 'available_in_pos': True, 'pos_sequence': 1000 + number,
+            'list_price': 100, 'taxes_id': False, 'barcode': f'HOT-COLD-{number}', 'pos_categ_ids': category.ids,
+        } for number in range(20)])
+        self.env['product.template'].create({
+            'name': 'Hot Combo', 'type': 'combo', 'available_in_pos': True, 'pos_sequence': 2000,
+            'combo_ids': [Command.create({
+                'name': 'Hot Choice',
+                'combo_item_ids': [Command.create({'product_id': cold[19].product_variant_id.id})],
+            })],
+        })
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Hot List',
+            'item_ids': [
+                Command.create({'applied_on': '3_global', 'compute_price': 'fixed', 'fixed_price': 9}),
+                Command.create({
+                    'applied_on': '1_product', 'product_tmpl_id': cold[1].id,
+                    'compute_price': 'fixed', 'fixed_price': 42,
+                }),
+            ],
+        })
+        self.main_pos_config.write({
+            'use_pricelist': True,
+            'available_pricelist_ids': [Command.set(pricelist.ids)],
+            'pricelist_id': pricelist.id,
+        })
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextHotSetTour', login='pos_user')
 
     def test_new_engine_catalog_refresh(self):
         """ The worker checks the catalog: the products and prices in memory follow, not the order
@@ -1181,6 +1240,13 @@ const expectError = (fn, code) => {
     expectError(() => writeRecords(db, { writes: { "pos.order": [{ uuid: "c" }, { amount_total: 1 }] } }), "bad_request");
     check(!row("c"), "a failed write left a record");
     expectError(() => writeRecords(db, { writes: { "pos.payment": [{ uuid: "p" }] } }), "bad_request");
+
+    // The values the server adds out of the fields: kept together; a part of a record leaves them
+    syncModelTable(db, { name: "product.tag", key: "id", fields: { name: { type: "char" }, __extra: { type: "text" } } });
+    writeRecords(db, { writes: { "product.tag": [{ id: 1, name: "A", _special: true, _list: [[1, 2]] }] } });
+    writeRecords(db, { writes: { "product.tag": [{ id: 1, name: "B" }] } });
+    const tag = db.selectObject("SELECT * FROM product_tag");
+    check(tag.name === "B" && tag.__extra === '{"_special":true,"_list":[[1,2]]}', `extras: ${JSON.stringify(tag)}`);
 
     // The server data, keyed by id: an integer, or a text for some records (ir.ui.view)
     syncModelTable(db, { name: "product.product", key: "id", fields: {

@@ -395,6 +395,28 @@ class TestPosDataLoading(CommonPosTest):
         after = {record_id for record_id, _date in session.load_catalog_inventory()['product.template']}
         self.assertEqual(before - after, {archived.id, unavailable.id})
 
+    def test_catalog_inventory_of_given_products(self):
+        """A product out of the categories of the register can still be sold: it is listed when
+        asked for, with what comes with it. Not one that left the PoS."""
+        category, other = self.env['pos.category'].create([{'name': 'Shown'}, {'name': 'Not shown'}])
+        self.pos_config_usd.write({'limit_categories': True, 'iface_available_categ_ids': [Command.set(category.ids)]})
+        session = self._get_session()
+        hidden = self.env['product.template'].create([
+            {'name': f'Hidden {number}', 'available_in_pos': True, 'pos_categ_ids': other.ids} for number in range(3)
+        ])
+        unavailable = self.env['product.template'].create({'name': 'Unavailable', 'available_in_pos': False})
+        # Not limited by the number of products loaded at the start
+        self.env['ir.config_parameter'].sudo().set_int('point_of_sale.limited_product_count', 1)
+        listed = {record_id for record_id, _date in session.load_catalog_inventory()['product.template']}
+        self.assertFalse(listed & {*hidden.ids, unavailable.id})
+
+        inventory = session.load_catalog_inventory([*hidden.ids, unavailable.id])
+        self.assertEqual([record_id for record_id, _date in inventory['product.template']], hidden.ids)
+        self.assertEqual(
+            [record_id for record_id, _date in inventory['product.product']],
+            hidden.product_variant_ids.ids,
+        )
+
     def test_catalog_records_same_values_as_load_data(self):
         """Whatever way a record comes, the register gets the same values."""
         attribute = self.env['product.attribute'].create({

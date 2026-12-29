@@ -19,12 +19,12 @@
  *               site, e.g. private browsing), "open_failed" (unexpected)
  * Requests: "status", "sync_models", "write_records", "read_records", "find_records",
  * "read_ids", "pending", "clear", "search_products", "search_partners", "list_partners",
- * "list_products", "download_catalog"; "selftest" in check mode.
+ * "list_products", "list_hot_set", "download_catalog"; "selftest" in check mode.
  * Later events: "catalog_changed" (see CatalogDownload of download.js).
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
-import { firstShownProducts, listProducts } from "./catalog.js";
+import { firstShownProducts, listHotSet, listProducts } from "./catalog.js";
 import { CatalogDownload, purgeWithdrawn } from "./download.js";
 import { countPending, findRecords, readIds, readRecords } from "./records.js";
 import { prepareSchema, syncModelTable } from "./schema.js";
@@ -119,6 +119,8 @@ function handleRequests({ db, pool }, directory) {
     endpoint.handle("list_partners", (params) => listPartners(db, params));
     // The first products of categories, as the product screen shows them (see catalog.js)
     endpoint.handle("list_products", (params) => listProducts(db, params));
+    // What the PoS has in memory when it starts (see catalog.js)
+    endpoint.handle("list_hot_set", (params) => listHotSet(db, params));
     // Compares the catalog with the server, and downloads what changed (see download.js)
     const download = new CatalogDownload({
         db,

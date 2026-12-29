@@ -94,6 +94,7 @@ test("the server records are written, with their tables created once", async () 
                         fields: {
                             id: { type: "integer" },
                             write_date: { type: "datetime" },
+                            __extra: { type: "text" },
                             name: { type: "char" },
                         },
                     },
