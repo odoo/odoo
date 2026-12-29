@@ -746,6 +746,9 @@ export class PosOrder extends PosOrderAccounting {
                     : line.product_id.display_name,
                 product_id: product.id,
                 attribute_value_names: attributes.map((a) => a.name),
+                attribute_labels: attributes.map((a) =>
+                    a.attribute_id?.name ? `${a.attribute_id.name}: ${a.name}` : a.name
+                ),
                 quantity: quantity,
                 note: getStrNotes(line?.getNote?.() || false),
                 customer_note: getStrNotes(line?.getCustomerNote?.() || false),
