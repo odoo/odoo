@@ -269,6 +269,7 @@ class IrUiView(models.Model):
             new_page = page.copy({
                 'view_id': new_view.id,
                 'is_published': page.is_published,
+                'publish_on': page.publish_on,
             })
             page.menu_ids.filtered(lambda m: m.website_id.id == website.id).page_id = new_page.id
 
