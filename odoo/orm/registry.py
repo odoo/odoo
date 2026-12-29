@@ -1281,10 +1281,12 @@ class Registry(Mapping[str, type["BaseModel"]]):
             # If another process concurrently updates the registry, the sequence
             # will actually be out-of-date, and the next call to
             # _check_signaling() will detect that and trigger a registry reload.
-            return
-
-        names = sorted(names)
-        _logger.info("Caches invalidated, signaling through the database: %s", names)
+            # The sequences of the caches are part of the keys in the shared
+            # memory, so increment all of them.
+            names = sorted(_CACHES_BY_KEY)
+        else:
+            names = sorted(names)
+            _logger.info("Caches invalidated, signaling through the database: %s", names)
         # If another process concurrently updates the cache, the sequences
         # will actually be out-of-date, and the next call to
         # _check_signaling() will detect use the new sequence.

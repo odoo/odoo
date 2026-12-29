@@ -1157,9 +1157,6 @@ class BaseCase(case.TestCase):
                 patch.object(bus_misc, 'db_connect', _patched_ws_db_connect),
             )
 
-        def get_sequences(cr):
-            return registry.registry_sequence, registry.cache_sequences.copy()
-
         with ExitStack() as stack:
             for additional_patch in additional_patches:
                 stack.enter_context(additional_patch)
