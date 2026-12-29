@@ -130,6 +130,21 @@ class TestLangUrl(TestLangUrlCommon):
         self.assertEqual(res.status_code, 404, "Should not consider /_not_a_lang as a lang")
         self.assertURLEqual(res.url, '/_not_a_lang', "Should use /_not_a_lang as the path and not a lang")
 
+    def test_08_add_lang_on_another_website(self):
+        """ Adding a language to another website only should not redirect to
+        that language on the current website. """
+        website_2 = self.env['website'].create({'name': 'Website 2'})
+        action = self.env['base.language.install'].with_context(params={
+            'website_id': self.website.id,
+            'url_return': '[lang]',
+        }).create({
+            'lang_ids': self.env.ref('base.lang_es').ids,
+            'website_ids': website_2.ids,
+        }).lang_install()
+        self.assertEqual(action['context']['params']['website_id'], self.website.id)
+        r = self.url_open('/' + action['context']['params']['path'])
+        self.assertEqual(r.status_code, 200)
+
 
 @tagged('-at_install', 'post_install')
 class TestLangRedirectBots(TestLangUrlCommon):
