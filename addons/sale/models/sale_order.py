@@ -1843,16 +1843,31 @@ class SaleOrder(models.Model):
     def _generate_downpayment_invoices(self):
         """ Generate invoices as down payments for sale order.
 
-        :return: The generated down payment invoices.
+        The amount already invoiced as down payments, e.g. by a user while the payment was waiting
+        for its post-processing, is not invoiced again, and these invoices are returned too.
+
+        :return: The down payment invoices of the amount paid.
         :rtype: recordset of `account.move`
         """
         generated_invoices = self.env['account.move']
 
         for order in self:
+            downpayment_invoices = order.invoice_ids.filtered(
+                lambda move: (
+                    move.move_type == 'out_invoice'
+                    and move.state != 'cancel'
+                    and move.line_ids.sale_line_ids
+                    and all(move.line_ids.sale_line_ids.mapped('is_downpayment'))
+                )
+            )
+            generated_invoices |= downpayment_invoices
+            amount_to_invoice = order.amount_paid - sum(downpayment_invoices.mapped('amount_total'))
+            if order.currency_id.compare_amounts(amount_to_invoice, 0) <= 0:
+                continue
             downpayment_wizard = order.env['sale.advance.payment.inv'].create({
                 'sale_order_ids': order,
                 'advance_payment_method': 'fixed',
-                'fixed_amount': order.amount_paid,
+                'fixed_amount': amount_to_invoice,
             })
             generated_invoices |= downpayment_wizard._create_invoices(order)
 
