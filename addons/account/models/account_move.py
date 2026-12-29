@@ -650,6 +650,7 @@ class AccountMove(models.Model):
         readonly=True,
         tracking=True,
         copy=False,
+        index='trigram',
         help="The document(s) that generated the invoice.",
     )
     invoice_incoterm_id = fields.Many2one(
