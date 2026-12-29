@@ -529,7 +529,10 @@ class IrQwebFieldMonetary(models.AbstractModel):
         # lang.format will not set one by default. currency.round will not
         # provide one either. So we need to generate a precision value
         # (integer > 0) from the currency's rounding (a float generally < 1.0).
-        fmt = "%.{0}f".format(options.get('decimal_places', display_currency.decimal_places))
+        # The number of decimals can be forced with the 'decimal_places' option,
+        # in which case the value is rounded to it instead of to the currency.
+        decimal_places = options.get('decimal_places', display_currency.decimal_places)
+        fmt = "%.{0}f".format(decimal_places)
 
         if options.get('from_currency'):
             date = options.get('date') or fields.Date.today()
@@ -540,11 +543,16 @@ class IrQwebFieldMonetary(models.AbstractModel):
                 company = self.env.company
             value = options['from_currency']._convert(value, display_currency, company, date)
 
-        if float_is_zero(value, precision_digits=display_currency.decimal_places):
+        if float_is_zero(value, precision_digits=decimal_places):
             value = 0.0
 
+        if 'decimal_places' in options:
+            value = float_utils.float_round(value, precision_digits=decimal_places)
+        else:
+            value = display_currency.round(value)
+
         lang = self.user_lang()
-        formatted_amount = lang.format(fmt, display_currency.round(value), grouping=True)\
+        formatted_amount = lang.format(fmt, value, grouping=True)\
             .replace(r' ', '\N{NO-BREAK SPACE}').replace(r'-', '-\N{ZERO WIDTH NO-BREAK SPACE}')
 
         pre = post = ''

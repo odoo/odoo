@@ -190,3 +190,21 @@ class TestQwebFieldMany2One(common.TransactionCase):
         html_empty_rec = converter.value_to_html(123.45, {'display_currency': self.env['res.currency']})
         self.assertIn('123.45', html_empty_rec)
         self.assertIn(company_currency.symbol, html_empty_rec)
+
+    def test_monetary_field_render_decimal_places(self):
+        converter = self.env['ir.qweb.field.monetary']
+        currency = self.env.company.currency_id
+        self.assertEqual(currency.decimal_places, 2)
+
+        def amount(value, **options):
+            html = converter.value_to_html(value, {'display_currency': currency, **options})
+            return html.striptags().replace(currency.symbol, '').strip()
+
+        self.assertEqual(amount(0.123456), '0.12')
+        # more decimals than the currency: the value must not be rounded to the currency
+        self.assertEqual(amount(0.123456, decimal_places=6), '0.123456')
+        self.assertEqual(amount(0.001234, decimal_places=6), '0.001234')
+        self.assertEqual(amount(1234.5, decimal_places=4), '1,234.5000')
+        # fewer decimals than the currency
+        self.assertEqual(amount(2.5, decimal_places=0), '3')
+        self.assertEqual(amount(0.004, decimal_places=0), '0')
