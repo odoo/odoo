@@ -462,3 +462,33 @@ test("form with t-translation directive", () => {
     expect(compileTemplate(arch)).toHaveOuterHTML(expected);
     expect.verifySteps([]); // should no log any warning
 });
+
+test("do not set t-attf-class on <t> node inside group", () => {
+    const arch = /*xml*/ `
+        <form>
+            <group>
+                <t groups="dummy_team.group_dummy_team">
+                    <div>content</div>
+                </t>
+                <div class="o_other">other</div>
+            </group>
+        </form>
+    `;
+    const expected = /*xml*/ `
+        <t t-translation="off">
+            <div class="o_form_renderer o_form_nosheet" t-att-class="__comp__.props.class" t-attf-class="{{__comp__.props.record.isInEdition ? 'o_form_editable' : 'o_form_readonly'}} d-block {{ __comp__.props.record.dirty ? 'o_form_dirty' : !__comp__.props.record.isNew ? 'o_form_saved' : '' }}" t-ref="__comp__.rootRef">
+                <InnerGroup>
+                    <t t-set-slot="item_0" type="'item'" sequence="0" t-slot-scope="scope" isVisible="true" itemSpan="1">
+                        <t groups="dummy_team.group_dummy_team">
+                            <div>content</div>
+                        </t>
+                    </t>
+                    <t t-set-slot="item_1" type="'item'" sequence="1" t-slot-scope="scope" isVisible="true" itemSpan="1">
+                        <div class="o_other" t-attf-class="{{scope &amp;&amp; scope.className || &quot;&quot; }}">other</div>
+                    </t>
+                </InnerGroup>
+            </div>
+        </t>
+    `;
+    expect(compileTemplate(arch)).toHaveOuterHTML(expected);
+});
