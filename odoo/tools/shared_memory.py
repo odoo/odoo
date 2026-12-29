@@ -87,7 +87,8 @@ miss.
 
 LRU: a value read in the oldest part of the ring (``pos < written - ring
 size * (1 - REFRESH_RATIO)``) is written again at the head of the ring, so the
-values in use are not overwritten.
+values in use are not overwritten. The refresh is skipped when another writer
+holds the lock: the value is returned, and the next read tries again.
 
 The footer values are integers of the mapping (``ctypes``), read with plain
 reads (an aligned 8-byte read is not torn).
@@ -103,7 +104,7 @@ same bytes, nor the same slot.
 
 No lock for the lookups: a value written or overwritten during its copy
 fails its checks (``written`` passed it, another tail, key or kind), i.e. a
-miss.
+miss. A lookup never waits for the lock, not even to refresh a value (see LRU).
 
 The ``bytes`` values are kept as they are (``BYTES`` kind), the other
 values are marshalled (``MARSHAL``), else pickled (``PICKLE``), e.g. a
@@ -349,7 +350,7 @@ class SharedMemory:
                 continue
             if pos < written - ring_size * (1 - REFRESH_RATIO):
                 # LRU: the value is in use, write it again before it gets overwritten
-                self._set__(key_hash, (memoryview(entry)[:-TAIL_SIZE],), pos)
+                self._set__(key_hash, (memoryview(entry)[:-TAIL_SIZE],), pos, blocking=False)
             return value
         raise KeyError(key)
 
@@ -362,20 +363,28 @@ class SharedMemory:
         # the parts of the value, written one after the other: no copy
         self._set__(key_hash, (key_bytes, bytes((kind,)), data))
 
-    def _set__(self, key_hash: bytes, parts: tuple[Buffer, ...], stale_pos: int = 0) -> None:
+    def _set__(self, key_hash: bytes, parts: tuple[Buffer, ...], stale_pos: int = 0, blocking: bool = True) -> None:
         """ Write the bytes-like ``parts`` for the key of ``key_hash``, one
         after the other, under the lock. A refresh gives ``stale_pos``, the
         position of the value read: the same value at another position is
-        not written again. """
-        with self._thread_lock:
+        not written again. Without ``blocking`` (a refresh), nothing is
+        written if another writer holds the lock. """
+        if not self._thread_lock.acquire(blocking):
+            return
+        try:
             if self._lock_file is None:
                 self._write__(key_hash, parts, stale_pos)
                 return
-            fcntl.lockf(self._lock_file, fcntl.LOCK_EX)
+            try:
+                fcntl.lockf(self._lock_file, fcntl.LOCK_EX if blocking else fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except (BlockingIOError, PermissionError):  # EAGAIN or EACCES: held by another process
+                return
             try:
                 self._write__(key_hash, parts, stale_pos)
             finally:
                 fcntl.lockf(self._lock_file, fcntl.LOCK_UN)
+        finally:
+            self._thread_lock.release()
 
     def _write__(self, key_hash: bytes, parts: tuple[Buffer, ...], stale_pos: int) -> None:
         """ Write ``parts`` for the key of ``key_hash``, under the lock. """
