@@ -2213,6 +2213,7 @@ class BaseModel(metaclass=MetaModel):
             return cotable._model._read_group_groupby(cotable, f"{seq_fnames}:{granularity}" if granularity else seq_fnames)
 
         elif field.type == 'many2many':
+            table._model.check_field_access(field, 'read')
             sql_expr = field.join(table, only_ids=True).id
 
         elif field.type in ('datetime', 'date'):

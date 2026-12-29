@@ -96,6 +96,15 @@ class TestACL(TransactionCaseWithUserDemo):
         self.assertNotEqual(view_arch.xpath("//label[@for='code']"), [],
                              "Label for 'code' must be found in view definition again")
 
+    def test_field_group_by_restriction(self):
+        """ Grouping by a restricted many2many field should be forbidden. """
+        records = self.env['test_orm.discussion'].with_user(self.user_demo)
+        self._set_field_groups(records, 'categories', self.TEST_GROUP)
+        with self.assertRaises(AccessError):
+            records._read_group([], ['categories'])
+        self.test_group.user_ids += self.user_demo
+        records._read_group([], ['categories'])
+
     @mute_logger('odoo.models')
     def test_field_crud_restriction(self):
         "Read/Write RPC access to restricted field should be forbidden"
