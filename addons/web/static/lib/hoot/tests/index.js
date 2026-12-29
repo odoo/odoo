@@ -9,6 +9,7 @@ import "./hoot-dom/dom.test.js";
 import "./hoot-dom/events.test.js";
 import "./hoot-dom/time.test.js";
 import "./hoot_utils.test.js";
+import "./mock/date.test.js";
 import "./mock/navigator.test.js";
 import "./mock/network.test.js";
 import "./mock/window.test.js";
