@@ -78,3 +78,31 @@ class ProductLabelLayout(models.TransientModel):
             'copies': int(quantity),
             'packaging': self.env['uom.uom'],
         } for product, quantity in quantities.items() if quantity] + label_requests
+
+
+class StockQuantLabelLayout(models.TransientModel):
+    _name = 'stock.quant.label.layout'
+    _inherit = 'product.label.layout'
+    _description = 'Stock Quant Label Layout'
+
+    quant_ids = fields.Many2many('stock.quant')
+    quant_quantity = fields.Selection([
+        ('quant', 'On Hand Quantities'),
+        ('custom', 'Custom')], string="Label Quantity", required=True, default='quant')
+
+    def _get_quant_label_copies(self, quant):
+        if self.quant_quantity == 'custom':
+            return self.custom_quantity
+        uom_unit = self.env.ref('uom.product_uom_unit', raise_if_not_found=False)
+        if quant.uom_id._has_common_reference(uom_unit):
+            return int(quant.quantity)
+        return 1
+
+    def _get_label_requests(self):
+        self.ensure_one()
+        return [{
+            'product': quant.product_id,
+            'barcode_value': quant.lot_id.name or quant.product_id.barcode or '',
+            'copies': self._get_quant_label_copies(quant),
+            'packaging': self.env['uom.uom'],
+        } for quant in self.quant_ids]

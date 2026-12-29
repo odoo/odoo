@@ -18,4 +18,21 @@
             </xpath>
         </field>
     </record>
+
+    <record id="stock_quant_label_layout_form" model="ir.ui.view">
+        <field name="name">stock.quant.label.layout.form</field>
+        <field name="model">stock.quant.label.layout</field>
+        <field name="mode">primary</field>
+        <field name="priority">25</field>
+        <field name="inherit_id" ref="product.product_label_layout_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='custom_quantity']" position="before">
+                <field name="quant_quantity"/>
+            </xpath>
+            <xpath expr="//field[@name='custom_quantity']" position="attributes">
+                <attribute name="invisible">quant_quantity != 'custom'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='packaging_id']" position="replace"/>
+        </field>
+    </record>
 </odoo>
