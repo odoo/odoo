@@ -131,6 +131,11 @@ export class SuggestionService {
         const sortFunc = (c1, c2) => {
             const cleanedName1 = normalize(c1.source);
             const cleanedName2 = normalize(c2.source);
+            const exactMatch1 = cleanedName1 === cleanedSearchTerm;
+            const exactMatch2 = cleanedName2 === cleanedSearchTerm;
+            if (exactMatch1 !== exactMatch2) {
+                return exactMatch1 ? -1 : 1;
+            }
             if (
                 cleanedName1.startsWith(cleanedSearchTerm) &&
                 !cleanedName2.startsWith(cleanedSearchTerm)
