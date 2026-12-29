@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from odoo import Command
 from odoo.tests import new_test_user, tagged
@@ -116,6 +116,23 @@ class TestHolidaysOvertimeRules(HrHolidaysOvertimeCommon):
         total_hours = self._output_hours(output_atts)
         self.assertAlmostEqual(total_hours, 10.0, places=1,
                                msg="50h worked - 40h scheduled = 10h weekly overtime")
+
+    def test_attendance_time_off_is_not_a_leave(self):
+        """The time off generated from an attendance is attended time: the resource intervals API
+        never returns it as a leave, whatever the leave domain."""
+        self.new_attendance(datetime(2026, 5, 4, 8, 0), datetime(2026, 5, 4, 20, 0))
+        outputs = self._output_atts(self.employee)
+        self.assertTrue(outputs)
+        leave = self.env['resource.calendar.leaves'].create({
+            'name': 'Overtime',
+            'holiday_id': outputs[0].id,
+            'resource_id': self.employee.resource_id.id,
+            'date_from': outputs[0].date_from,
+            'date_to': outputs[0].date_to,
+        })
+        leaves = self.employee._leave_intervals(
+            datetime(2026, 5, 4, tzinfo=UTC), datetime(2026, 5, 5, tzinfo=UTC), domain=[])[self.employee]
+        self.assertNotIn(leave, [interval_leave for _start, _stop, records in leaves for interval_leave in records])
 
     def test_overtime_timing_adjacent_intervals(self):
         """Adjacent timing rules must not merge into one output time off.
