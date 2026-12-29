@@ -1667,6 +1667,9 @@ class HolidaysRequest(models.Model):
             return super(HolidaysRequest, self.sudo()).message_subscribe(partner_ids=partner_ids, subtype_ids=subtype_ids)
         return super(HolidaysRequest, self).message_subscribe(partner_ids=partner_ids, subtype_ids=subtype_ids)
 
+    def _message_auto_subscribe_filter_parent_partners(self, partner_ids):
+        return self._filter_partners_with_read_access(partner_ids)
+
     @api.model
     def get_unusual_days(self, date_from, date_to=None):
         employee_id = self.env.context.get('employee_id', False)
