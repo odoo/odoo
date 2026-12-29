@@ -30,6 +30,11 @@ export class TipScreen extends Component {
             this.goNextScreen();
             return;
         }
+        // An invoiced order cannot be tipped after the payment, its invoice is already posted
+        if (this.currentOrder.isToInvoice()) {
+            this.noTip();
+            return;
+        }
 
         onMounted(async () => {
             await this.printTipReceipt();
@@ -95,8 +100,10 @@ export class TipScreen extends Component {
         if (!this.pos.config.module_pos_restaurant) {
             await this.props?.finalizeValidation?.();
         }
-        const amount = this.pos.parseValidFloat(this.state.inputTipAmount);
         const order = this.pos.getOrder();
+        const amount = order.isToInvoice()
+            ? 0
+            : this.pos.parseValidFloat(this.state.inputTipAmount);
         const serverId = order.isSynced && order.id;
 
         if (!serverId) {
@@ -110,7 +117,10 @@ export class TipScreen extends Component {
         }
 
         if (!amount) {
-            await this.pos.data.write("pos.order", [serverId], { is_tipped: true, tip_amount: 0 });
+            order.is_tipped = true;
+            order.tip_amount = 0;
+            this.pos.addPendingOrder([order.id]);
+            await this.pos.syncAllOrders();
             this.goNextScreen();
             return;
         }
@@ -130,20 +140,12 @@ export class TipScreen extends Component {
             }
         }
 
-        order.state = "draft";
+        const totalDue = order.totalDue;
         await this.pos.setTip(amount);
-        order.state = "paid";
-        await this.adjustableTipLine.adjustAmount(amount);
-
-        const serializedTipLine = order.getSelectedOrderline().serializeForORM();
-        order.getSelectedOrderline().delete();
-        delete serializedTipLine["record_dependencies"];
-        delete serializedTipLine["relations_uuid_mapping"];
-        const serverTipLine = await this.pos.data.create("pos.order.line", [serializedTipLine]);
-        await this.pos.data.write("pos.order", [serverId], {
-            is_tipped: true,
-            tip_amount: serverTipLine[0].priceIncl,
-        });
+        // The tip can be taxed or rounded, the payment is raised by what it adds to the total
+        await this.adjustableTipLine.adjustAmount(order.totalDue - totalDue);
+        this.pos.addPendingOrder([order.id]);
+        await this.pos.syncAllOrders();
 
         this.goNextScreen();
     }

@@ -1947,3 +1947,73 @@ class TestPointOfSaleFlow(CommonPosTest):
             {'account_id': receivable_account.id, 'reconciled': True, 'reconciled_lines_ids': transfer_line.ids, 'amount_residual': 0.0},
             {'account_id': receivable_account.id, 'reconciled': False, 'reconciled_lines_ids': [], 'amount_residual': 20.0},
         ])
+
+    def test_tip_after_payment_on_printed_order(self):
+        tip_product = self.env.ref('point_of_sale.product_product_tip')
+        self.pos_config_usd.write({'iface_tipproduct': True, 'tip_product_id': tip_product.id, 'set_tip_after_payment': True})
+        order, _refund = self.create_backend_pos_order({
+            'line_data': [{'product_id': self.ten_dollars_no_tax.product_variant_id.id}],
+            'payment_data': [{'payment_method_id': self.bank_payment_method.id, 'amount': 10}],
+        })
+        order.nb_print = 1
+        payment = order.payment_ids
+        sync_data = {'uuid': order.uuid, 'session_id': order.session_id.id, 'state': 'paid', 'amount_return': 0, 'lines': []}
+        tip_data = {
+            'is_tipped': True,
+            'tip_amount': 2,
+            'lines': [[0, 0, {
+                'price_unit': 2, 'product_id': tip_product.id, 'price_subtotal': 2, 'price_subtotal_incl': 2,
+                'tax_ids': [[6, False, []]], 'qty': 1, 'uuid': 'line-tip',
+            }]],
+        }
+
+        # The payments of a printed order cannot be changed
+        self.env['pos.order'].sync_from_ui([{**sync_data, 'payment_ids': [[1, payment.id, {'amount': 5, 'payment_status': 'done'}]]}])
+        self.assertRecordValues(order, [{'is_tipped': False, 'amount_total': 10, 'amount_paid': 10}])
+        self.assertEqual(payment.amount, 10)
+
+        # Except to set its tip after the payment
+        self.env['pos.order'].sync_from_ui([{**sync_data, **copy.deepcopy(tip_data), 'payment_ids': [[1, payment.id, {'amount': 12, 'payment_status': 'done'}]]}])
+        self.assertRecordValues(order, [{'is_tipped': True, 'tip_amount': 2, 'amount_total': 12, 'amount_paid': 12}])
+        self.assertEqual(payment.amount, 12)
+
+        # Once tipped, the payments are locked again
+        self.env['pos.order'].sync_from_ui([{**sync_data, **copy.deepcopy(tip_data), 'payment_ids': [[1, payment.id, {'amount': 20, 'payment_status': 'done'}]]}])
+        self.assertRecordValues(order, [{'tip_amount': 2, 'amount_total': 12, 'amount_paid': 12}])
+        self.assertEqual(payment.amount, 12)
+
+        session = order.session_id
+        session.close_session_from_ui()
+        self.assertEqual(session.state, 'closed')
+
+    def test_tip_after_payment_with_cash_rounding(self):
+        tip_product = self.env.ref('point_of_sale.product_product_tip')
+        self.pos_config_usd.write({
+            'iface_tipproduct': True,
+            'tip_product_id': tip_product.id,
+            'set_tip_after_payment': True,
+            'cash_rounding': True,
+            'only_round_cash_method': False,
+            'rounding_method': self.account_cash_rounding_half.id,
+        })
+        order, _refund = self.create_backend_pos_order({
+            'line_data': [{'product_id': self.ten_dollars_no_tax.product_variant_id.id, 'price_unit': 10.02}],
+            'payment_data': [{'payment_method_id': self.bank_payment_method.id, 'amount': 10}],
+        })
+        payment = order.payment_ids
+
+        # The order of 10.02 is paid 10.00, with its tip of 1.50 it is paid 11.50 for 11.52
+        self.env['pos.order'].sync_from_ui([{
+            'uuid': order.uuid, 'session_id': order.session_id.id, 'state': 'paid', 'amount_return': 0,
+            'is_tipped': True, 'tip_amount': 1.5,
+            'lines': [[0, 0, {
+                'price_unit': 1.5, 'product_id': tip_product.id, 'price_subtotal': 1.5, 'price_subtotal_incl': 1.5,
+                'tax_ids': [[6, False, []]], 'qty': 1, 'uuid': 'line-tip',
+            }]],
+            'payment_ids': [[1, payment.id, {'amount': 11.5}]],
+        }])
+        self.assertRecordValues(order, [{'is_tipped': True, 'amount_total': 11.52, 'amount_paid': 11.5}])
+
+        session = order.session_id
+        session.close_session_from_ui()
+        self.assertEqual(session.state, 'closed')

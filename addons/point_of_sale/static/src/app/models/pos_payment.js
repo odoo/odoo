@@ -216,8 +216,12 @@ export class PosPayment extends Base {
     }
 
     async adjustAmount(amount) {
+        this.amount = this.pos_order_id.currency.round(this.amount + amount);
+        this.amount_currency = this.pos_order_id.convertAmountToCurrency(
+            this.amount,
+            this.currency
+        );
         if (this.payment_interface) {
-            this.amount += amount;
             await this.payment_interface.sendPaymentAdjust(this.uuid);
         }
     }

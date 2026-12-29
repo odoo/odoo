@@ -215,3 +215,33 @@ test("An order synced as draft then paid offline is sent again after a reload", 
     await store.afterProcessServerData();
     expect(order.isUnsyncedPaid).toBe(false);
 });
+
+test("A tip set offline after the payment is kept and sent again after a reload", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    order.addPaymentline(store.models["pos.payment.method"].get(2));
+    order.state = "paid";
+    await store.syncAllOrders();
+    expect(order.isUnsyncedPaid).toBe(false);
+
+    const payment = order.payment_ids[0];
+    const paidAmount = payment.amount;
+    order.state = "draft";
+    await store.setTip(2);
+    order.state = "paid";
+    await payment.adjustAmount(2);
+    expect(order.isUnsyncedPaid).toBe(true);
+    expect(order.canBeRemovedFromIndexedDB).toBe(false);
+
+    // The dirty flags are lost by a reload
+    order.unmarkDirty();
+    payment.unmarkDirty();
+    const syncedPayments = [];
+    onRpc("pos.order", "sync_from_ui", ({ args }) => {
+        syncedPayments.push(...args[0].flatMap((o) => o.payment_ids));
+    });
+    await store.afterProcessServerData();
+    expect(syncedPayments).toHaveLength(1);
+    expect(syncedPayments[0][2].amount).toBe(paidAmount + 2);
+    expect(order.isUnsyncedPaid).toBe(false);
+});

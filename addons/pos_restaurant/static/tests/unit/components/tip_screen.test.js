@@ -1,4 +1,4 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, waitUntil } from "@odoo/hoot";
 import { TipScreen } from "@point_of_sale/app/screens/tip_screen/tip_screen";
 import { mountWithCleanup, MockServer } from "@web/../tests/web_test_helpers";
 import { setupPosEnv, getFilledOrder } from "@point_of_sale/../tests/unit/utils";
@@ -30,10 +30,12 @@ async function setupScreen(inputTip = null, selectedPercentage = null) {
 
 test("validateTip", async () => {
     const { store, order, screen } = await setupScreen("2");
+    const paidAmount = order.payment_ids[0].amount;
     TipScreen.prototype.printTipReceipt = async () => {};
     await screen.validateTip();
     expect(order.is_tipped).toBe(true);
     expect(order.tip_amount).toBe(2);
+    expect(order.payment_ids[0].amount).toBe(paidAmount + 2);
     const tipLine = order.lines.find(
         (line) => line.product_id.id === store.config.tip_product_id.id
     );
@@ -46,6 +48,20 @@ test("validateTip", async () => {
     });
     expect(Boolean(tipLine)).toBe(true);
     expect(tipLine.price_unit).toBe(2);
+});
+
+test("an invoiced order is not tipped after the payment", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    order.addPaymentline(store.models["pos.payment.method"].get(2));
+    await store.syncAllOrders();
+    order.to_invoice = true;
+    order.uiState.TipScreen.inputTipAmount = "2";
+
+    await mountWithCleanup(TipScreen, { props: { orderUuid: order.uuid } });
+    await waitUntil(() => order.is_tipped);
+    expect(order.tip_amount).toBe(0);
+    expect(order.lines.some((l) => l.product_id.id === store.config.tip_product_id.id)).toBe(false);
 });
 
 test("tipAmount", async () => {

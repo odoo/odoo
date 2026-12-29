@@ -871,3 +871,15 @@ class TestFrontend(TestFrontendCommon):
     def test_table_merging_with_pos_user(self):
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_table_merging_with_pos_user')
+
+    def test_tip_after_payment_close_session(self):
+        self.pos_config.write({'set_tip_after_payment': True, 'iface_tipproduct': True})
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.start_pos_tour('PosResTipScreenTour')
+
+        session = self.pos_config.current_session_id
+        for order in session.order_ids:
+            self.assertEqual(order.amount_paid, order.amount_total)
+            self.assertEqual(sum(order.lines.mapped('price_subtotal_incl')), order.amount_total)
+        session.close_session_from_ui()
+        self.assertEqual(session.state, 'closed')

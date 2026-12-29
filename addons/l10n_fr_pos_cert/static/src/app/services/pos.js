@@ -3,9 +3,10 @@ import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
+export const FRENCH_COUNTRIES = ["FR", "MF", "MQ", "NC", "PF", "RE", "GF", "GP", "TF"];
+
 patch(PosStore.prototype, {
     is_french_country() {
-        const french_countries = ["FR", "MF", "MQ", "NC", "PF", "RE", "GF", "GP", "TF"];
         if (!this.company.country_id) {
             this.dialog.add(AlertDialog, {
                 title: _t("Missing Country"),
@@ -13,7 +14,7 @@ patch(PosStore.prototype, {
             });
             return false;
         }
-        return french_countries.includes(this.company.country_id?.code);
+        return FRENCH_COUNTRIES.includes(this.company.country_id?.code);
     },
 
     canEditPayment(order) {
