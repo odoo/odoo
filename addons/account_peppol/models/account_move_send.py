@@ -216,12 +216,30 @@ class AccountMoveSend(models.AbstractModel):
         else:
             return super()._is_applicable_to_company(method, company)
 
+    def _switch_slovak_partner_to_dic(self, move, invoice_edi_format):
+        partner = move.partner_id.commercial_partner_id.with_company(move.company_id)
+        if partner.peppol_eas != '9950' or not partner.peppol_endpoint or move.ubl_cii_xml_id:
+            return
+        if (
+            move.company_id._get_peppol_edi_mode() == 'demo'
+            or partner in partner.sudo()._get_partners_to_skip_peppol_computation()
+        ):
+            return
+        dic = partner.peppol_endpoint.upper().removeprefix('SK')
+        if partner._get_peppol_verification_state(dic, '0245', invoice_edi_format) == 'valid':
+            partner.sudo().write({
+                'peppol_eas': '0245',
+                'peppol_endpoint': dic,
+            })
+
     def _is_applicable_to_move(self, method, move, **move_data):
         # EXTENDS 'account'
         if method == 'peppol':
             partner = move.partner_id.commercial_partner_id.with_company(move.company_id)
             invoice_edi_format = move_data.get('invoice_edi_format') or partner._get_peppol_edi_format()
 
+            if not move_data.get('ubl_cii_xml_attachment_values'):
+                self._switch_slovak_partner_to_dic(move, invoice_edi_format)
             partner.button_account_peppol_check_partner_endpoint(company=move.company_id)
             if partner.peppol_verification_state != 'valid' and partner.peppol_endpoint and partner.peppol_eas in ('0208', '9925'):
                 # only for BE participants
@@ -246,6 +264,12 @@ class AccountMoveSend(models.AbstractModel):
             return result
         else:
             return super()._is_applicable_to_move(method, move, **move_data)
+
+    def _hook_invoice_document_before_pdf_report_render(self, invoice, invoice_data):
+        # EXTENDS 'account'
+        if 'peppol' in invoice_data['sending_methods']:
+            self._switch_slovak_partner_to_dic(invoice, invoice_data['invoice_edi_format'])
+        super()._hook_invoice_document_before_pdf_report_render(invoice, invoice_data)
 
     def _hook_if_errors(self, moves_data, allow_raising=True):
         # EXTENDS 'account'
