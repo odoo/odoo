@@ -52,6 +52,7 @@ class ResCompany(models.Model):
         comodel_name='account.journal',
         string='Peppol Purchase Journal',
         groups='base.group_user',
+        check_company=True,
         domain=[('type', '=', 'purchase')],
         compute='_compute_peppol_purchase_journal_id',
         store=True,
