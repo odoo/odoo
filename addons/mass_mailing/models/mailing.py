@@ -520,12 +520,17 @@ class MailingMailing(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         ab_testing_cron = self.env.ref('mass_mailing.ir_cron_mass_mailing_ab_testing').sudo()
+        skip_ab_campaign = self.env.context.get('skip_ab_testing_campaign_creation')
         for values in vals_list:
             if values.get('ab_testing_schedule_datetime'):
                 at = fields.Datetime.from_string(values['ab_testing_schedule_datetime'])
                 ab_testing_cron._trigger(at=at)
+            if values.get('ab_testing_enabled') and not skip_ab_campaign:
+                # Explicit False so pre-filled or default_campaign_id from context is ignored
+                values['campaign_id'] = False
         mailings = super().create(vals_list)
-        mailings._create_ab_testing_utm_campaigns()
+        if not skip_ab_campaign:
+            mailings._create_ab_testing_utm_campaigns()
         mailings._fix_attachment_ownership()
 
         for values, mailing in zip(vals_list, mailings):
@@ -541,13 +546,21 @@ class MailingMailing(models.Model):
             values['body_arch'] = self._convert_inline_images_to_urls(values['body_arch'])
         if values.get('body_html'):
             values['body_html'] = self._convert_inline_images_to_urls(values['body_html'])
+        mailings_to_enable_ab_testing = self.filtered(lambda m: not m.ab_testing_enabled) if values.get('ab_testing_enabled') else self.browse()
         # If ab_testing is already enabled on a mailing and the campaign is removed, we raise a ValidationError
         if values.get('campaign_id') is False and any(mailing.ab_testing_enabled for mailing in self) and 'ab_testing_enabled' not in values:
             raise ValidationError(_("A campaign should be set when A/B test is enabled"))
 
-        result = super().write(values)
-        if values.get('ab_testing_enabled'):
-            self._create_ab_testing_utm_campaigns()
+        if mailings_to_enable_ab_testing:
+            campaign_vals_list = [
+                mailing._get_default_ab_testing_campaign_values(values)
+                for mailing in mailings_to_enable_ab_testing
+            ]
+            self.env['utm.campaign'].create(campaign_vals_list)
+
+        result = super(MailingMailing, self - mailings_to_enable_ab_testing).write(values)
+        values.pop('campaign_id', None)  # campaign_id is already set on mailings_to_enable_ab_testing
+        result &= super(MailingMailing, mailings_to_enable_ab_testing).write(values)
         self._fix_attachment_ownership()
 
         if any(self.mapped('ab_testing_schedule_datetime')):
@@ -558,10 +571,12 @@ class MailingMailing(models.Model):
         return result
 
     def _create_ab_testing_utm_campaigns(self):
-        """ Creates the A/B test campaigns for the mailings that do not have campaign set already """
+        """ Creates a dedicated campaign for A/B mailing: A/B testing (siblings,
+        dedup, winner) is scoped to the campaign, so it cannot share one with other
+        mailings. """
         campaign_vals = [
             mailing._get_default_ab_testing_campaign_values()
-            for mailing in self.filtered(lambda mailing: mailing.ab_testing_enabled and not mailing.campaign_id)
+            for mailing in self.filtered('ab_testing_enabled')
         ]
         return self.env['utm.campaign'].create(campaign_vals)
 
@@ -569,6 +584,12 @@ class MailingMailing(models.Model):
         for record in self:
             record.attachment_ids.write({'res_model': record._name, 'res_id': record.id})
         return self
+
+    def copy(self, default=None):
+        # Copies of A/B mailings (alternative versions, winner) stay in their test campaign
+        ab_mailings = self.filtered('ab_testing_enabled')
+        ab_copies = super(MailingMailing, ab_mailings.with_context(skip_ab_testing_campaign_creation=True)).copy(default)
+        return ab_copies.with_env(self.env) + super(MailingMailing, self - ab_mailings).copy(default)
 
     def copy_data(self, default=None):
         vals_list = super().copy_data(default)
@@ -926,13 +947,16 @@ class MailingMailing(models.Model):
 
     def _get_default_ab_testing_campaign_values(self, values=None):
         values = values or dict()
-        return {
-            'ab_testing_schedule_datetime': values.get('ab_testing_schedule_datetime') or self.ab_testing_schedule_datetime,
-            'ab_testing_winner_selection': values.get('ab_testing_winner_selection') or self.ab_testing_winner_selection,
+        campaign_values = {
             'mailing_mail_ids': self.ids,
             'name': _('A/B Test: %s', values.get('subject') or self.subject or fields.Datetime.now()),
             'user_id': values.get('user_id') or self.user_id.id or self.env.user.id,
         }
+        if schedule_datetime := values.get('ab_testing_schedule_datetime') or self.ab_testing_schedule_datetime:
+            campaign_values['ab_testing_schedule_datetime'] = schedule_datetime
+        if winner_selection := values.get('ab_testing_winner_selection') or self.ab_testing_winner_selection:
+            campaign_values['ab_testing_winner_selection'] = winner_selection
+        return campaign_values
 
     # ------------------------------------------------------
     # Email Sending
