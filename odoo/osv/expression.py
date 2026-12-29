@@ -907,6 +907,9 @@ class expression(object):
                 while records:
                     child_ids.update(records._ids)
                     records = records.search([(parent_name, 'in', records.ids)], order='id') - records.browse(child_ids)
+                if prefix:
+                    # a subquery inside an OR prevents PostgreSQL from combining indexes
+                    return [(left, 'in', [id_ for id_ in child_ids if id_])]
                 domain = [('id', 'in', list(child_ids))]
             if prefix:
                 return [(left, 'in', left_model_sudo._search(domain))]

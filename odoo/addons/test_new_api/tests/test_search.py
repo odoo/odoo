@@ -795,6 +795,18 @@ class TestSubqueries(TransactionCase):
         """]):
             model.search([('foo_bar_name', '=', 'a')])
 
+    def test_hierarchy_one2many(self):
+        Model = self.env['test_new_api.modified']
+        records = Model.create([{'name': 'parent'}, {'name': 'child'}, {'name': 'other'}])
+        Line = self.env['test_new_api.modified.line']
+        parent = Line.create({'modified_id': records[0].id})
+        child = Line.create({'modified_id': records[1].id, 'parent_id': parent.id})
+        Line.create({'modified_id': records[2].id})
+
+        self.assertEqual(Model.search([('line_ids', 'child_of', parent.id)]), records[:2])
+        self.assertEqual(Model.search([('line_ids', 'child_of', child.id)]), records[1])
+        self.assertFalse(Model.search([('line_ids', 'child_of', [False])]))
+
 
 class TestFlushSearch(TransactionCase):
 
