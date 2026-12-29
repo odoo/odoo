@@ -5,11 +5,12 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.http.requestlib import Request
-from odoo.tests.common import HttpCase, JsonRpcException, tagged
+from odoo.tests.common import HttpCase, JsonRpcException, freeze_time, tagged
 from odoo.tools import mute_logger
 
 
 @tagged('post_install', '-at_install', 'hr_attendance_overtime')
+@freeze_time('2026-12-16 12:00:00')
 class TestHrAttendanceKiosk(HttpCase):
     """ Tests for kiosk """
 
