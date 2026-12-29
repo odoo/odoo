@@ -13,11 +13,11 @@ export class ProductVariantOption extends ProductTemplateOption {
             const productTemplate = el.querySelector('[data-oe-model="product.template"]');
             const variantId = parseInt(productProduct?.dataset.productId) || null;
             const templateId = productTemplate ? parseInt(productTemplate.dataset.oeId) : null;
-            const hasVariants = el.querySelector(".variant_attribute") || !templateId;
+            const hasVariants = el.querySelector(".variant_attribute");
 
             const model = hasVariants ? "product.product" : "product.template";
             const field = hasVariants ? "additional_product_tag_ids" : "product_tag_ids";
-            const productId = hasVariants ? variantId : templateId;
+            const productId = templateId && (hasVariants ? variantId : templateId);
 
             return {
                 model,

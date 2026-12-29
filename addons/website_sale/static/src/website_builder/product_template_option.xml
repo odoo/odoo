@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
 <t t-name="website_sale.ProductTemplateOption">
-    <BuilderRow label.translate="Tags">
+    <BuilderRow label.translate="Tags" t-if="this.domState.productId">
         <ModelMany2Many
             baseModel="this.domState.model"
             m2oField="this.domState.field"
