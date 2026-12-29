@@ -2021,6 +2021,23 @@ describe("links", () => {
         );
     });
 
+    test("should share the url of a link together with its label", async () => {
+        const { peerInfos, editor, type } = await setupPeers();
+        await type(" http://test.test/ ");
+        const label = editor.editable.querySelector("a").childNodes[1];
+        expect(label.textContent).toBe("http://test.test/");
+        editor.shared.selection.setSelection({
+            anchorNode: label,
+            anchorOffset: label.textContent.length,
+        });
+        await animationFrame();
+        await type("a");
+        validateLinkContent(
+            peerInfos,
+            `<p>a <a href="http://test.test/a">http://test.test/a</a> </p><p>b</p>`
+        );
+    });
+
     test("should share text typed in the FEFF after a link", async () => {
         const { peerInfos, editor, type } = await setupPeers();
         await type(" http://test.test/ ");

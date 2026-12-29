@@ -347,10 +347,8 @@ export class LinkPlugin extends Plugin {
             this.onBeforeInputFixFirefoxSelection.bind(this),
             withSequence(20, this.onBeforeInputConvertToLink.bind(this)),
         ],
-        on_input_handlers: [
-            this.onInputDeleteNormalizeLink.bind(this),
-            this.onInputConvertToLink.bind(this),
-        ],
+        on_will_commit_input_handlers: this.onInputDeleteNormalizeLink.bind(this),
+        on_input_handlers: this.onInputConvertToLink.bind(this),
         on_will_delete_handlers: this.updateCurrentLinkSyncState.bind(this),
         on_deleted_handlers: this.onInputDeleteNormalizeLink.bind(this),
         on_will_paste_handlers: this.updateCurrentLinkSyncState.bind(this),
