@@ -1,6 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime
 from unittest.mock import patch, ANY
+
+from freezegun import freeze_time
 
 from odoo.addons.mail.tests.common import MailCase
 from odoo.addons.microsoft_calendar.models.res_users import ResUsers
@@ -48,6 +51,65 @@ class TestMultiCalendar(TestCommon, MailCase):
 
         # assert
         self.assertFalse(event.calendar_id, "calendar_id must remain falsy after sync")
+
+    @patch.object(MicrosoftCalendarService, 'get_events')
+    def test_update_event_organized_outside_odoo(self, mock_get_events):
+        """
+        An Outlook event organized by someone who is not an Odoo user stays in the calendar
+        of the attendee who imported it when it is updated in Outlook.
+        """
+        outlook_event = dict(self.simple_event_from_outlook_attendee, organizer={
+            'emailAddress': {'address': "john.doe@odoo.com", 'name': "John Doe"},
+        })
+        mock_get_events.return_value = (MicrosoftEvent([outlook_event]), None)
+        self.organizer_user.with_user(self.organizer_user).sudo()._sync_microsoft_calendar()
+        event = self.env['calendar.event'].search([('ms_universal_event_id', '=', outlook_event['iCalUId'])])
+
+        mock_get_events.return_value = (MicrosoftEvent([dict(
+            outlook_event,
+            subject="renamed event",
+            lastModifiedDateTime=_modified_date_in_the_future(event),
+        )]), None)
+        self.organizer_user.with_user(self.organizer_user).sudo()._sync_microsoft_calendar()
+
+        self.assertRecordValues(event, [{
+            'name': "renamed event",
+            'user_id': False,
+            'calendar_id': self.organizer_user.primary_calendar_id.id,
+        }])
+
+    @freeze_time('2021-09-01')
+    @patch.object(MicrosoftCalendarService, 'get_events')
+    def test_update_calendarless_event_from_outlook_no_mail(self, mock_get_events):
+        """
+        Moving an event in Outlook does not notify the attendees, even if the event has no calendar in Odoo.
+        """
+        outlook_event = dict(self.simple_event_from_outlook_attendee, organizer={
+            'emailAddress': {'address': "john.doe@odoo.com", 'name': "John Doe"},
+        })
+        event = self.env['calendar.event'].with_context(dont_notify=True, no_mail_to_attendees=True).create(dict(
+            self.simple_event_values,
+            user_id=False,
+            calendar_id=False,
+            microsoft_id=outlook_event['id'],
+            ms_universal_event_id=outlook_event['iCalUId'],
+            need_sync_m=False,
+        ))
+
+        mock_get_events.return_value = (MicrosoftEvent([dict(
+            outlook_event,
+            start={'dateTime': '2021-09-23T10:00:00.0000000', 'timeZone': 'UTC'},
+            end={'dateTime': '2021-09-23T11:00:00.0000000', 'timeZone': 'UTC'},
+            lastModifiedDateTime=_modified_date_in_the_future(event),
+        )]), None)
+        self.organizer_user.with_user(self.organizer_user).sudo()._sync_microsoft_calendar()
+
+        self.assertEqual(event.start, datetime(2021, 9, 23, 10, 0))
+        self.assertFalse(self.env['mail.message'].search([
+            ('model', '=', 'calendar.event'),
+            ('res_id', '=', event.id),
+            ('message_type', '=', 'user_notification'),
+        ]))
 
     @users('mike@organizer.com')
     @patch.object(MicrosoftCalendarService, 'get_events')

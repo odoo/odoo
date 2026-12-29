@@ -134,7 +134,7 @@ class MicrosoftCalendarSync(models.AbstractModel):
         return super().unlink()
 
     def _write_from_microsoft(self, microsoft_event, vals):
-        self.with_context(dont_notify=True).write(vals)
+        self.with_context(dont_notify=True, no_mail_to_attendees=True).write(vals)
 
     @api.model
     def _create_from_microsoft(self, microsoft_event, vals_list):
