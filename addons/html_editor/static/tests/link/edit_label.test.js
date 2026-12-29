@@ -124,6 +124,17 @@ describe("range collapsed", () => {
         });
     });
 
+    test("should undo the last change of the label and of the url together", async () => {
+        await testEditor({
+            contentBefore: '<p>a<a href="https://google.com">https://google.com[]</a>b</p>',
+            stepFunction: async (editor) => {
+                await insertText(editor, "/ab");
+                undo(editor);
+            },
+            contentAfter: '<p>a<a href="https://google.com/a">https://google.com/a[]</a>b</p>',
+        });
+    });
+
     test("should not change the url when the label change (1)", async () => {
         await testEditor({
             contentBefore: '<p>a<a href="https://google.com">google.com[]</a>b</p>',
