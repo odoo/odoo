@@ -914,6 +914,34 @@ class TestVariantsNoCreate(ProductVariantsCommon):
         self.assertTrue(second_product.active)
         self.assertTrue(second_product.product_variant_ids)
 
+    def test_reference_unit_with_no_variants(self):
+        base_unit = self.env['product.base.unit'].create({'name': 'Test unit'})
+        test_template = self.env['product.template'].create({
+            'name': 'Sofa',
+            'base_unit_count': 12.5,
+            'base_unit_id': base_unit,
+        })
+
+        self.assertEqual(len(test_template.product_variant_ids), 1)
+        self.assertEqual(test_template.base_unit_count, 12.5)
+        self.assertEqual(test_template.base_unit_id, base_unit)
+
+    def test_reference_unit_mono(self):
+        base_unit = self.env['product.base.unit'].create({'name': 'Test unit'})
+        test_template = self.env['product.template'].create({
+            'name': 'Sofa',
+            'base_unit_count': 12.5,
+            'base_unit_id': base_unit,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': self.size_attribute.id,
+                'value_ids': [Command.link(self.size_attribute_s.id)],
+            })],
+        })
+
+        self.assertEqual(len(test_template.product_variant_ids), 1)
+        self.assertEqual(test_template.base_unit_count, 12.5)
+        self.assertEqual(test_template.base_unit_id, base_unit)
+
 @tagged('post_install', '-at_install')
 class TestVariantsManyAttributes(TransactionCase):
 

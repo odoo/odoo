@@ -1241,6 +1241,7 @@ class ProductTemplate(models.Model):
             'product_template_attribute_value_ids': [(6, 0, combination.ids)],
             'active': self.active,
             'base_unit_count': self.base_unit_count,
+            'base_unit_id': self.base_unit_id,
         }
 
     def has_dynamic_attributes(self):
