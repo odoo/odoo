@@ -36,6 +36,8 @@ export class ProductsDesignPanelPlugin extends Plugin {
                 if (gapToSave !== undefined) {
                     updateData.shop_gap = gapToSave;
                 }
+                updateData.shop_opt_products_image_bg =
+                    el.style.getPropertyValue("--wsale-product-img-bg") || false;
                 return updateData;
             },
         },

@@ -101,7 +101,6 @@ $o-wsale-shop-ratios: (
         width: var(--o-wsale-card-thumb-size);
         border-radius: var(--o-wsale-card-thumb-border-radius, inherit);
         box-shadow: var(--o-wsale-card-thumb-shadow);
-        background: var(--o-wsale-card-thumb-background, var(--gray-100));
         transform: var(--o-wsale-card-thumb-transform);
         transition: var(--o-wsale-card-thumb-transition);
         flex-shrink: 0;
@@ -112,6 +111,7 @@ $o-wsale-shop-ratios: (
         max-height: 80vh;
         aspect-ratio: var(--o-wsale-card-thumb-aspect-ratio, 1);
         min-height: var(--o-wsale-card-thumb-min-heigh);
+        clip-path: inset(0 round var(--o-wsale-card-thumb-border-radius, 0px));
 
         .oe_product_image_img_wrapper {
             &.oe_product_image_img_wrapper_secondary {
@@ -121,6 +121,7 @@ $o-wsale-shop-ratios: (
         }
         .oe_product_image_img, .oe_product_image_img_secondary {
             position: absolute;
+            background: var(--o-wsale-card-thumb-background, var(--wsale-product-img-bg, var(--o-color-3)));
             object-fit: var(--o-wsale-card-thumb-fill-mode, contain) !important;
             object-position: var(--o-wsale-card-thumb-position, center);
             background-size: var(--o-wsale-card-thumb-fill-mode, contain);
@@ -135,10 +136,12 @@ $o-wsale-shop-ratios: (
             .oe_product_image_img {
                 transform: var(--o-wsale-card-img-transform);
                 transition: var(--o-wsale-card-img-transition);
+                will-change: transform;
             }
             .oe_product_image_img_secondary {
                 transform: var(--o-wsale-card-img-secondary-transform);
                 transition: var(--o-wsale-card-img-secondary-transition);
+                will-change: transform;
                 opacity: var(--o-wsale-card-img-secondary-opacity, 0);
             }
             &:hover, &:focus-visible {
@@ -245,14 +248,19 @@ $o-wsale-shop-ratios: (
 
         /* Only visible in /shop page */
         .css_attribute_preview_thumbnail {
-            border: var(--o-bs-border-width) solid var(--o-border-color);
-            border-radius: var(--o-wsale-card-attribute-previewer-thumbnail-border-radius, var(--border-radius-sm));
+            background-color: var(--wsale-product-img-bg, var(--o-color-3));
+            border: none;
+            border-radius: MIN(var(--o-wsale-card-attribute-previewer-thumbnail-border-radius, var(--o-wsale-opt-border-radius, var(--border-radius))), 20%);
             aspect-ratio: var(--o-wsale-card-thumb-aspect-ratio, 1/1);
-            transition: border-color 0.05s ease-in-out;
+            outline-offset: calc(var(--o-bs-border-width) * -1);
+            will-change: transform;
 
             &:hover {
-                border-color: var(--primary);
+                outline: var(--o-bs-border-width) solid var(--primary);
             }
+        }
+        .css_attribute_image {
+            outline-offset: calc(var(--o-bs-border-width) * -1);
         }
         .btn {
             border: var(--o-bs-border-width) solid var(--o-border-color);
@@ -594,7 +602,11 @@ $o-wsale-shop-ratios: (
 }
 
 .o_wsale_products_opt_design_cards {
-    --_padding-base: var(--o-bs-spacer-2);
+    --_padding-base: clamp(
+        var(--o-bs-spacer-2),
+        min(var(--o-wsale-opt-border-radius, 0px) * 0.5, var(--o-wsale-opt-border-radius, 0px) - var(--btn-border-radius)),
+        var(--o-bs-spacer-3)
+    );
     --o-wsale-card-border-width: 1px;
     --o-wsale-card-info-padding: var(--o-bs-spacer-2) var(--_padding-base) var(--_padding-base);
     --o-wsale-card-info-grow: 1;
@@ -606,17 +618,11 @@ $o-wsale-shop-ratios: (
     $-br-top: MAX(0px, calc(var(--o-wsale-card-border-radius) - 1px));
     --o-wsale-card-thumb-border-radius: #{$-br-top} #{$-br-top} 0 0;
 
-    &:where(.o_wsale_products_opt_rounded_5) {
-        --_padding-base: min(var(--o-bs-spacer-3), max(calc(var(--o-wsale-opt-border-radius) - var(--btn-border-radius)), var(--o-bs-spacer-2)));
-        &.o_wsale_products_opt_actions_onhover {
-            --o-wsale-card-info-padding: var(--o-bs-spacer-2) var(--_padding-base);
-        }
+    &.o_wsale_products_opt_actions_onhover {
+        --o-wsale-card-info-padding: var(--o-bs-spacer-2) var(--_padding-base);
     }
-
     &.o_wsale_products_opt_actions_inline {
-        &:where(:not(.o_wsale_products_opt_rounded_0)) {
-            --o-wsale-card-info-padding: var(--o-bs-spacer-2) max(var(--_padding-base), calc(var(--o-wsale-opt-border-radius) - max(var(--btn-border-radius), var(--_padding-base)))) var(--_padding-base);
-        }
+        --o-wsale-card-info-padding: var(--o-bs-spacer-2) max(var(--_padding-base), calc(var(--o-wsale-opt-border-radius, 0px) - max(var(--btn-border-radius), var(--_padding-base)))) var(--_padding-base);
     }
 
 
@@ -680,26 +686,24 @@ $o-wsale-shop-ratios: (
     --o-wsale-card-pseudobg-x: 0;
     --o-wsale-card-btns-inset: var(--_padding-base) var(--_padding-base) auto var(--_padding-base);
 
-    --o-wsale-card-offset-top: var(--_padding-base);
-    --o-wsale-card-offset-x: var(--_padding-base);
-
     &.o_wsale_products_opt_actions_onhover {
         --o-wsale-card-btns-inset: var(--o-wsale-card-offset-top) var(--o-wsale-card-offset-x) auto var(--o-wsale-card-offset-x);
     }
 
-    &:where(:not(.o_wsale_products_opt_rounded_0)) {
-        &.o_wsale_products_opt_actions_inline {
-            --o-wsale-card-info-padding: var(--o-bs-spacer-2) 0 min(var(--o-bs-spacer-2), calc(var(--o-wsale-opt-border-radius) - calc(var(--_padding-base) + var(--btn-border-radius)))) 0;
-        }
-        --o-wsale-card-thumb-border-radius: max(var(--border-radius-sm), calc(var(--o-wsale-opt-border-radius) - var(--_padding-base)));
-
-        --_offset-top: calc(var(--o-wsale-card-thumb-border-radius) * 0.1);
-        --_offset-h: calc(var(--o-wsale-card-thumb-border-radius) * 0.2);
-
-        --o-wsale-card-offset-top: calc(var(--_padding-base) + var(--_offset-top));
-        --o-wsale-card-offset-x: calc(var(--_padding-base) + var(--_offset-h));
-        --o-wsale-ribbon-badge-offset-x: calc(var(--o-bs-spacer-2) + var(--_offset-h));
+    &.o_wsale_products_opt_actions_inline {
+        --o-wsale-card-info-padding: var(--o-bs-spacer-2) 0 min(var(--o-bs-spacer-2), calc(var(--o-wsale-opt-border-radius) - calc(var(--_padding-base) + var(--btn-border-radius)))) 0;
     }
+    --o-wsale-card-thumb-border-radius: min(
+        var(--o-wsale-opt-border-radius),
+        max(var(--border-radius-sm), calc(var(--o-wsale-opt-border-radius) - var(--_padding-base)))
+    );
+
+    --_offset-top: calc(var(--o-wsale-card-thumb-border-radius) * 0.1);
+    --_offset-h: calc(var(--o-wsale-card-thumb-border-radius) * 0.2);
+
+    --o-wsale-card-offset-top: calc(var(--_padding-base) + var(--_offset-top));
+    --o-wsale-card-offset-x: calc(var(--_padding-base) + var(--_offset-h));
+    --o-wsale-ribbon-badge-offset-x: calc(var(--o-bs-spacer-2) + var(--_offset-h));
 
     @media (min-width: 992px) {
         .o_wsale_attribute_previewer {
@@ -1405,6 +1409,20 @@ $_wsale_products_roundness_map: (
     }
 }
 
+.o_wsale_product_image {
+    border: none;
+    clip-path: inset(0 round MIN(var(--o-wsale-opt-border-radius, var(--border-radius)), 20%));
+    background-color: var(--wsale-product-img-bg, var(--o-color-3));
+}
+
+.o_wsale_products_grid_table, .o_wishlist_table {
+    --wsale-product-img-bg: initial;
+}
+
+.o_wishlist_table {
+    // Always follow the shop roundness, set on <body>.
+    --o-wsale-opt-border-radius: inherit;
+}
 
 /* ==== Card Hover Effects */
 .o_wsale_products_opt_hover_background, .o_wsale_products_opt_hover_background_zoom {
@@ -1574,10 +1592,10 @@ $_wsale_products_roundness_map: (
         @content;
     }
 }
-/* Default opacity for secondary images, prevents PNG transparency from showing
-   the underlying image when hover effect: None */
+/* Keep the primary image fully opaque so the background never shows through
+   while the secondary image fades in on hover. */
 .o_wsale_products_opt_img_secondary_show .oe_product_image_link_has_secondary {
-    --o-wsale-card-img-opacity-hover: 0;
+    --o-wsale-card-img-opacity-hover: 1;
 }
 
 .o_wsale_products_opt_img_hover_zoom_in {
