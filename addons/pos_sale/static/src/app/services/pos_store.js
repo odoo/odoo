@@ -19,6 +19,7 @@ patch(PosStore.prototype, {
             url.searchParams.delete("pay_sale_order");
             window.history.replaceState(window.history.state, "", url);
         }
+        this.pendingSaleOrderId = soId;
         await super.setup(...arguments);
         if (soId) {
             this.payWhenLoggedIn(soId);
@@ -53,6 +54,7 @@ patch(PosStore.prototype, {
             )
         );
         if (existingOrder) {
+            this.pendingSaleOrderId = false;
             this.setOrder(existingOrder);
         } else {
             let saleOrder;
@@ -61,6 +63,7 @@ patch(PosStore.prototype, {
                 saleOrder = await this._getSaleOrder(soId);
             } catch (error) {
                 console.error(error);
+                this.pendingSaleOrderId = false;
                 this.notification.add(_t("Could not load the sale order for payment."), {
                     type: "danger",
                 });
@@ -72,12 +75,19 @@ patch(PosStore.prototype, {
             if (!this.getOrder() || this.getOrder().lines.length) {
                 this.addNewOrder();
             }
+            this.pendingSaleOrderId = false;
+            // In restaurant, race with FloorScreen: its resetTable() removes this order before
+            // settleSO() adds lines. Navigating to ProductScreen avoids it.
+            this.navigate("ProductScreen", { orderUuid: this.getOrder().uuid });
             // not blocked: settleSO may ask the cashier (pos_sale_stock's SN/Lots dialog)
             await this._processSaleOrder(saleOrder, { settle: true });
         }
         if (this.getOrder().lines.length) {
             await this.pay();
         }
+    },
+    shouldSelectPreset(order) {
+        return !this.pendingSaleOrderId && super.shouldSelectPreset(order);
     },
     async onClickSaleOrder(clickedOrderId) {
         const sale_order = await this._getSaleOrder(clickedOrderId);
