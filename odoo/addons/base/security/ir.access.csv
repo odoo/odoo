@@ -82,6 +82,9 @@ api_key_admin,Administrators can view user keys to revoke them,res.users.apikeys
 api_key_user_1,Users can read and delete their own keys,res.users.apikeys,base.group_portal,r,"[('user_id', '=', user.id)]"
 access_res_users_apikeys_description_employee,API key wizard employees,res.users.apikeys.description,base.group_user,cr,
 access_res_users_apikeys_description_portal,API key wizard,res.users.apikeys.description,base.group_portal,cr,
+access_res_users_apikeys_description_access_employee,API key restriction wizard employees,res.users.apikeys.description.access,base.group_user,cr,
+access_res_users_apikeys_access_user,Users can read the restrictions of their own keys,res.users.apikeys.access,base.group_user,r,"[('apikey_id.user_id', '=', user.id)]"
+access_res_users_apikeys_access_system,Administrators can read the restrictions of all keys,res.users.apikeys.access,base.group_system,r,
 access_res_users_apikeys_show_employee,API key result employees,res.users.apikeys.show,base.group_user,cr,
 res_users_settings_rule_admin,Administrators can access all User Settings.,res.users.settings,base.group_system,crud,
 res_users_settings_rule_user,res.users.settings: access their own entries,res.users.settings,base.group_user,crud,"[('user_id', '=', user.id)]"

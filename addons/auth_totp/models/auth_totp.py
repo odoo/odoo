@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models
+from odoo import fields, models
 from odoo.addons.auth_totp.controllers.home import TRUSTED_DEVICE_AGE_DAYS
 
 import logging
@@ -17,8 +17,21 @@ class Auth_TotpDevice(models.Model):
     _description = "Authentication Device"
     _auto = False
 
-    def _generate(self, scope, name, expiration_date, readonly=False):
-        key = super()._generate(scope, name, expiration_date, readonly=readonly)
+    # trusted devices are not restricted like API keys
+    group_ids = fields.Many2many(store=False, compute='_compute_no_restrictions')
+    access_ids = fields.One2many(inverse_name=None, store=False, compute='_compute_no_restrictions')
+
+    def _compute_no_restrictions(self):
+        self.group_ids = False
+        self.access_ids = False
+
+    def _set_restrictions(self, group_ids, access_vals_list):
+        pass
+
+    def _generate(self, scope, name, expiration_date, readonly=False, *, group_ids=(), access_vals_list=()):
+        key = super()._generate(
+            scope, name, expiration_date, readonly=readonly, group_ids=group_ids, access_vals_list=access_vals_list,
+        )
         # the device is inserted with raw SQL, which bypasses the ORM cache
         self.env.user.invalidate_recordset(['totp_trusted_device_ids'])
         return key
