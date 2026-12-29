@@ -1,6 +1,6 @@
-import { test, expect } from "@odoo/hoot";
+import { destroy, test, expect } from "@odoo/hoot";
 import { queryFirst, animationFrame } from "@odoo/hoot-dom";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { CartPage } from "@pos_self_order/app/pages/cart_page/cart_page";
 import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
@@ -89,6 +89,34 @@ test("add note button is not shown in kiosk mode", async () => {
 
     const orderNoteContainer = queryFirst(".order-note");
     expect(orderNoteContainer).toBe(null);
+});
+
+test("order note is kept and editable after changing the preset", async () => {
+    const store = await setupSelfPosEnv("mobile", "counter", "each", {
+        module_pos_restaurant: false,
+    });
+    const order = await getFilledSelfOrder(store);
+    order.setPreset(store.models["pos.preset"].get(1));
+
+    const editNote = async (note) => {
+        await contains(".order-note button").click();
+        await contains(".modal textarea").edit(note);
+        await contains(".modal-footer button:contains(Apply)").click();
+    };
+
+    const cart = await mountWithCleanup(CartPage, {});
+    await editNote("No onions");
+    destroy(cart);
+
+    order.setPreset(store.models["pos.preset"].get(10));
+    const comp = await mountWithCleanup(CartPage, {});
+    expect(".order-note").toHaveText(/No onions/);
+
+    order.setGeneralCustomerNote("Old note");
+    await editNote("No onions, extra napkins");
+    expect(".order-note").toHaveText(/No onions, extra napkins/);
+    await comp.pay();
+    expect(order.general_customer_note).toBe("No onions, extra napkins");
 });
 
 test("slots at capacity should disabled in self order", async () => {

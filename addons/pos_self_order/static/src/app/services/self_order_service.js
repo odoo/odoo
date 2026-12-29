@@ -787,6 +787,7 @@ export class SelfOrder extends Reactive {
         }
 
         this.currentOrder.general_customer_note = this.currentOrder.uiState.lastGeneralCustomerNote;
+        this.currentOrder.uiState.draftCustomerNote = null;
         this.currentOrder.recomputeChanges();
         if (Math.max(this.currentOrder.lines.map((l) => l.qty)) <= 0) {
             this.router.navigate("default");

@@ -23,9 +23,7 @@ export class CartPage extends Component {
         this.selfOrder = useSelfOrder();
         this.dialog = useService("dialog");
         this.router = useService("router");
-        this.state = useState({
-            orderNoteValue: "",
-        });
+        this.state = useState({});
 
         this.scrollShadow = useScrollShadow(useRef("scrollContainer"));
         useLayoutEffect(
@@ -50,7 +48,8 @@ export class CartPage extends Component {
     }
 
     get orderNote() {
-        return this.selfOrder?.currentOrder?.general_customer_note || this.state?.orderNoteValue;
+        const order = this.selfOrder.currentOrder;
+        return order.uiState.draftCustomerNote ?? order.general_customer_note;
     }
 
     get lines() {
@@ -89,14 +88,14 @@ export class CartPage extends Component {
     async openNotePopup() {
         const note = await makeAwaitable(this.dialog, TextInputPopup, {
             title: _t("Add an order note"),
-            startingValue: this.orderNote,
+            startingValue: this.orderNote || "",
             placeholder: _t(
                 "Specify which utensils, napkins, straws, and condiments you want to be included or any special instructions that you want the restaurant to be aware of"
             ),
             rows: 4,
         });
         if (note !== undefined) {
-            this.state.orderNoteValue = note;
+            this.selfOrder.currentOrder.uiState.draftCustomerNote = note.trim();
         }
     }
 
@@ -199,10 +198,8 @@ export class CartPage extends Component {
         } else if (this.selfOrder.currentTable) {
             this.selectTableDependingOnMode(this.selfOrder.currentTable);
         }
-        const noteText = this.state.orderNoteValue.trim();
-        if (noteText) {
-            this.selfOrder.currentOrder.general_customer_note = noteText;
-        }
+        this.selfOrder.currentOrder.general_customer_note = this.orderNote;
+        this.selfOrder.currentOrder.uiState.draftCustomerNote = null;
         this.selfOrder.rpcLoading = true;
         await this.selfOrder.confirmOrder();
         this.selfOrder.rpcLoading = false;

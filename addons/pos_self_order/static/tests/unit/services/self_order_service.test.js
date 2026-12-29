@@ -399,7 +399,9 @@ test("cancelOrder reverts an unsent general note", async () => {
     await store.confirmOrder();
 
     order.general_customer_note = "No onions";
+    order.uiState.draftCustomerNote = "Extra napkins";
     store.cancelOrder();
+    expect(order.uiState.draftCustomerNote).toBe(null);
     expect(order.general_customer_note).toBe("");
     await store.confirmOrder();
 
