@@ -1584,7 +1584,7 @@ def preload_registries(dbnames):
 def _init_shared_memory():
     """ Create the shared memory of the caches, before forking the workers;
     also with a single process and in tests, for the same behavior. """
-    sizes = dict(_REGISTRY_SHM_CACHES)
+    sizes = {name: size for name, (size, _value_size) in _REGISTRY_SHM_CACHES.items()}
     for name, size in config['shared_memory'].items():
         if name not in _REGISTRY_SHM_CACHES:
             _logger.warning("cannot use shared memory for cache: %r", name)
@@ -1593,7 +1593,10 @@ def _init_shared_memory():
     sizes = {name: size for name, size in sizes.items() if size}
     if sizes:
         _logger.info("shared memory: %s", sizes)
-        init_shared_memory({name: size << 20 for name, size in sizes.items()})  # MB
+        init_shared_memory({
+            name: (size << 20, _REGISTRY_SHM_CACHES[name][1])  # MB
+            for name, size in sizes.items()
+        })
 
 
 def start(preload=None, stop=False):

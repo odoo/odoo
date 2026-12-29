@@ -4,16 +4,16 @@ Memory shared by the processes of a prefork server: a cache of values by
 key, in an anonymous shared mapping.
 
 A :class:`SharedMemory` is a mapping of a given size, created before forking
-the workers. The hashtable takes 5% of it, then grows with the number of
-values (see :meth:`SharedMemory._grow__`)::
+the workers. The size of its hashtable is fixed, from the expected average
+size of the values: when the ring is full, ``LOAD`` of the slots are used::
 
     footer:
-    +---------+---------+---------+---------+---------+-----------+
-    | written | slots   | used    | cycled  | cycled  | (free)    |
-    |         |         |         | last    | before  |           |
-    | 8 bytes | 8 bytes | 8 bytes | 8 bytes | 8 bytes | 24 bytes  |
-    | Q       | Q       | Q       | d       | d       | 24x       |
-    +---------+---------+---------+---------+---------+-----------+
+    +---------+---------+---------+-----------+
+    | written | cycled  | cycled  | (free)    |
+    |         | last    | before  |           |
+    | 8 bytes | 8 bytes | 8 bytes | 40 bytes  |
+    | Q       | d       | d       | 40x       |
+    +---------+---------+---------+-----------+
 
     hashtable:
     +-----------+---------+---------+
@@ -28,13 +28,10 @@ values (see :meth:`SharedMemory._grow__`)::
     | value 6 | value 7 | ue 3 | value 4 | ...   | hashtable | footer |
     +--------------------------------------------+-----------+--------+
 
-- footer (64 bytes, its own cache line, 3 integers): ``written``, the
-    absolute write position in the ring (from 1, never wraps), the
-    number of slots, which gives the ring size, and ``used``, the number of
-    slots an insert took while not alive (see the growth below), and the
-    times (``time.time()``) of the last two starts of a new turn of the ring,
-    for the statistics: their difference is the time a value stays in the
-    ring.
+- footer (64 bytes, its own cache line): ``written``, the absolute write
+    position in the ring (from 1, never wraps), and the times (``time.time()``)
+    of the last two starts of a new turn of the ring, for the statistics: their
+    difference is the time a value stays in the ring.
 - ring: a value goes at ``pos % ring size``; a value never
     crosses the end of the ring, the writing goes back to its start and
     overwrites the oldest values.
@@ -72,30 +69,28 @@ did not pass it during the copy, its tail, its key and its kind, then
 deserializes it: the checked bytes are the ones written for the key. Else it
 tries the next candidate.
 
-Growth: with more than ``MAX_LOAD`` of the slots used, the hashtable
-doubles, up to ``MAX_HASHTABLE_RATIO`` of the mapping (5%, 10%, 20%, 40%),
-as long as the end of the ring it takes was not written yet: then, the ring
-holds as many values as it ever does. Until then, no value got overwritten
-in the ring, and ``used`` is the number of values: an insert that takes an
-alive slot (same key, or the oldest value lost) does not count. The old
-hashtable is copied over the end of the ring, and is both halves of the new
-one: the slot ``i`` of a key is the slot ``i`` or ``i + slots``. The copy
-that no probe of the key reaches counts as free: in the first turn of the
-ring (``pos < ring size``, the only values that may have been copied), an
-insert takes a slot that no probe of its key reaches, and
-:meth:`SharedMemory.alive_values` does not count it. Otherwise the load
-would not halve (and ``used`` would undercount it). Every value stays at
-``pos``, in either layout. The layout is read from the footer at each
-operation: a lookup racing a growth reads a dead slot or other bytes, i.e. a
-miss.
+Hashtable size: an insert loses an alive value when its 3 candidate slots
+are alive, i.e. about ``load ** 3`` of the inserts. With ``value_size``, the
+expected average size of the values (key and tail included), the hashtable
+has ``slots`` such that a full ring of such values uses ``LOAD`` of them
+(25%: ~1.6% of the inserts lose a value)::
+
+    slots * SLOT_SIZE + ring size = mapping size - FOOTER_SIZE
+    ring size = slots * LOAD * value_size
+
+The hashtable takes ``SLOT_SIZE / (SLOT_SIZE + LOAD * value_size)`` of the
+mapping, whatever its size: 5% for 2.4 KB values, 34% for 250-byte values.
+Larger values leave slots unused, smaller ones lose more alive values (see
+:meth:`SharedMemory.report`). The layout never changes: the processes
+compute it from the size of the mapping, without reading it.
 
 LRU: a value read in the oldest part of the ring (``pos < written - ring
 size * (1 - REFRESH_RATIO)``) is written again at the head of the ring, so the
 values in use are not overwritten. The refresh is skipped when another writer
 holds the lock: the value is returned, and the next read tries again.
 
-The footer values are integers of the mapping (``ctypes``), read with plain
-reads (an aligned 8-byte read is not torn).
+``written`` is an integer of the mapping (``ctypes``), read with plain reads
+(an aligned 8-byte read is not torn).
 
 The writes are serialized by a ``fcntl.lockf`` lock of a temporary file
 opened before forking the workers, and a thread lock in the process (a
@@ -146,12 +141,10 @@ except ImportError:  # Windows: no fork, a single process
 
 _logger = logging.getLogger(__name__)
 
-# footer: 3 unsigned 64-bit integers and 2 doubles, in their own cache line, at the end
+# footer: in its own cache line, at the end
 FOOTER_SIZE = 64
-WRITTEN = 0                     # absolute position of the next value in the ring
-SLOTS = 8                       # number of hashtable slots
-USED = 16                       # number of slots taken while not alive
-CYCLED = 24                     # the times of the last two turns of the ring: last, before (two doubles)
+WRITTEN = 0                     # absolute position of the next value in the ring (unsigned 64-bit integer)
+CYCLED = 8                      # the times of the last two turns of the ring: last, before (two doubles)
 
 HASHTABLE_SLOT = struct.Struct('=20sIQ')  # key hash, len, pos: 32 bytes, two per cache line
 HASH_SIZE = 20                  # the bytes of the digest of the key in its slot
@@ -165,9 +158,8 @@ MASK = (1 << 64) - 1
 
 assert SLOT_SIZE == 32, "slots must be aligned with memory"
 
-HASHTABLE_RATIO = 0.05          # the part of the mapping taken by the hashtable at first
-MAX_HASHTABLE_RATIO = 0.40      # the hashtable doubles up to that part of the mapping
-MAX_LOAD = 0.25                 # the hashtable grows when more of its slots are used
+LOAD = 0.25                     # the part of the slots used by a full ring of values of the expected size
+DEFAULT_VALUE_SIZE = 512        # the expected average size of the values, by default
 MAX_VALUE_RATIO = 10            # a value takes at most a tenth of the ring
 REFRESH_RATIO = 0.2             # a value read in the oldest 20% of the ring is written again
 
@@ -267,22 +259,27 @@ def _alive(length: int, pos: int, written: int, ring_size: int) -> bool:
 
 class SharedMemory:
 
-    def __init__(self, size: int):
+    def __init__(self, size: int, value_size: int = DEFAULT_VALUE_SIZE):
+        """ A mapping of ``size`` bytes, with a hashtable for values of
+        ``value_size`` bytes on average (see the hashtable size above). """
         if size < 64 * 1024:
             raise ValueError(f"Shared memory size too small: {size}, needs 64k")
         if size % 64:
             # the footer in its own cache line, the slots aligned
             raise ValueError(f"Shared memory size not a multiple of 64: {size}")
+        if value_size < SLOT_SIZE:
+            raise ValueError(f"Shared memory value size too small: {value_size}, needs {SLOT_SIZE}")
         self.size = size  # the size of the mapping
+        self.value_size = value_size
         self.buffer = mmap.mmap(-1, size)  # anonymous and MAP_SHARED: inherited by the forked processes
         footer = size - FOOTER_SIZE
         self.written = ctypes.c_uint64.from_buffer(self.buffer, footer + WRITTEN)
-        self.slots = ctypes.c_uint64.from_buffer(self.buffer, footer + SLOTS)
-        self.used = ctypes.c_uint64.from_buffer(self.buffer, footer + USED)
-        self.cycled = (ctypes.c_double * 2).from_buffer(self.buffer, footer + CYCLED)
         self.written.value = 1
-        self.slots.value = int(size * HASHTABLE_RATIO) // SLOT_SIZE
-        self._set_layout__(self.slots.value)
+        self.cycled = (ctypes.c_double * 2).from_buffer(self.buffer, footer + CYCLED)
+        # the layout, fixed: the number of slots, and the ring size (the
+        # offset of the hashtable)
+        self.slots = int(footer / (SLOT_SIZE + LOAD * value_size))
+        self.ring_size = footer - self.slots * SLOT_SIZE
         # in the memory of the processes only, inherited by the forked
         # workers, never in the shared memory
         secret = os.urandom(SECRET_SIZE)
@@ -311,14 +308,6 @@ class SharedMemory:
     # the 3 probes of a key, from its key hash
     _probes = staticmethod(PROBES.unpack_from)
 
-    def _set_layout__(self, slots: int) -> tuple[int, int]:
-        """ Set and return ``_layout`` for ``slots``: the number of slots and
-        the ring size (the offset of the hashtable). It is checked against the
-        footer at each operation: the hashtable may grow (see
-        :meth:`_grow__`). """
-        self._layout = layout = (slots, self.size - FOOTER_SIZE - slots * SLOT_SIZE)
-        return layout
-
     def get__(self, key):
         """ Return the value of ``key``, or raise ``KeyError``. Raise
         ``TypeError`` if the key can not be shared. """
@@ -326,9 +315,7 @@ class SharedMemory:
         unpack_from = HASHTABLE_SLOT.unpack_from
         key_bytes, key_hash = self._hash(key)
         key_length = len(key_bytes)
-        slots, ring_size = self._layout
-        if slots != self.slots.value:  # the hashtable grew, see _grow__
-            slots, ring_size = self._set_layout__(self.slots.value)
+        slots, ring_size = self.slots, self.ring_size
 
         written = self.written.value
         for probe in self._probes(key_hash):
@@ -396,32 +383,21 @@ class SharedMemory:
     def _write__(self, key_hash: bytes, parts: tuple[Buffer, ...], stale_pos: int) -> None:
         """ Write ``parts`` for the key of ``key_hash``, under the lock. """
         buffer = self.buffer
-        slots, ring_size = self._layout
-        if slots != self.slots.value:  # the hashtable grew, see _grow__
-            slots, ring_size = self._set_layout__(self.slots.value)
+        slots, ring_size = self.slots, self.ring_size
         written = self.written.value
 
         size = sum(map(len, parts))
         length = size + TAIL_SIZE
         if length > ring_size // MAX_VALUE_RATIO:
             return
-        if self._grow__(written, slots, ring_size):
-            slots, ring_size = self._layout
 
         candidate = None
         oldest_pos = None
         for probe in self._probes(key_hash):
-            index = probe % slots
-            slot = ring_size + SLOT_SIZE * index
+            slot = ring_size + SLOT_SIZE * (probe % slots)
             slot_hash, slot_length, slot_pos = HASHTABLE_SLOT.unpack_from(buffer, slot)
-            if not _alive(slot_length, slot_pos, written, ring_size) or (
-                # in the first turn of the ring, a copy made by _grow__ that no
-                # probe of its key reaches: free
-                slot_pos < ring_size
-                and all(p % slots != index for p in self._probes(slot_hash))
-            ):
+            if not _alive(slot_length, slot_pos, written, ring_size):
                 candidate = slot  # not alive: overwrite it
-                self.used.value += 1
                 break
             if slot_hash == key_hash:
                 if slot_pos != stale_pos and slot_length == length:
@@ -458,65 +434,40 @@ class SharedMemory:
         TAIL.pack_into(buffer, at, (pos + self.__tail_secret) & MASK)
         HASHTABLE_SLOT.pack_into(buffer, candidate, key_hash, length, pos)
 
-    def _grow__(self, written: int, slots: int, ring_size: int) -> bool:
-        """ Before an insert, under the lock: while the values fit in the
-        ring without the end the hashtable would take, double the hashtable if
-        more than ``MAX_LOAD`` of its slots are used, up to
-        ``MAX_HASHTABLE_RATIO`` of the mapping, and return whether it grew.
-
-        The hashtable grows over the end of the ring, where no value was
-        written yet: the old one is copied there, and is both halves of the
-        new one, where the slot ``i`` of a key is the slot ``i`` or ``i +
-        slots``; the copy that no probe of its key reaches is freed by the
-        next insert that probes it (see :meth:`_write__`). The values stay at
-        ``pos``. """
-        if self.used.value <= MAX_LOAD * slots:
-            return False
-        new_slots = 2 * slots
-        new_ring_size = ring_size - slots * SLOT_SIZE
-        if written >= new_ring_size or new_slots * SLOT_SIZE > self.size * MAX_HASHTABLE_RATIO:
-            return False  # the end of the ring is written, or no step left: no longer grows
-        self.buffer.move(new_ring_size, ring_size, slots * SLOT_SIZE)
-        self.slots.value = new_slots
-        self._set_layout__(new_slots)
-        _logger.info("shared memory: the hashtable grows from %d to %d slots", slots, new_slots)
-        return True
-
     def alive_values(self) -> int:
         """ The number of values still in the ring, by their slots: above
         ~25% of the slots, the 3 candidate slots of a new value are often all
         taken, and alive values get lost (the hashtable is too small). Reads
         the whole hashtable, for the statistics only. """
-        slots, ring_size = self._layout
-        if slots != self.slots.value:  # the hashtable grew, see _grow__
-            slots, ring_size = self._set_layout__(self.slots.value)
+        ring_size = self.ring_size
         written = self.written.value
         with memoryview(self.buffer) as buffer, buffer[ring_size:self.size - FOOTER_SIZE] as table:
             return sum(
                 1
-                for index, (key_hash, length, pos) in enumerate(HASHTABLE_SLOT.iter_unpack(table))
-                if pos and _alive(length, pos, written, ring_size) and (
-                    # in the first turn of the ring, not a copy made by _grow__
-                    # that no probe of its key reaches
-                    pos >= ring_size
-                    or any(p % slots == index for p in self._probes(key_hash))
-                )
+                for _key_hash, length, pos in HASHTABLE_SLOT.iter_unpack(table)
+                if pos and _alive(length, pos, written, ring_size)
             )
 
     def report(self) -> str:
-        slots, ring_size = self._set_layout__(self.slots.value)
+        slots, ring_size = self.slots, self.ring_size
         alive = self.alive_values()
         used = min(self.written.value - 1, ring_size)
-        report = (
-            f"{alive} alive values in {slots} slots ({alive / slots:.1%}), "
+        ring_line = (
             f"ring {human_size(used) or '0 bytes'}/{human_size(ring_size)}"
+            if used < ring_size else
+            f"ring  {human_size(ring_size)}"
         )
+        report = [
+            f"{alive} alive values in {slots} slots ({alive / slots:.1%})",
+            ring_line,
+            f"{used // alive if alive else 0} bytes per value (expected {self.value_size})",
+        ]
         last, before = self.cycled
         if used == ring_size and last:
-            report += f", cycled {time.time() - last:.1f}s ago"
+            report.append(f", cycled {time.time() - last:.1f}s ago")
             if before:
-                report += f", cycle time {last - before:.1f}s"
-        return report
+                report.append(f", cycle time {last - before:.1f}s")
+        return ", ".join(report)
 
 
 #####################################################
@@ -536,11 +487,13 @@ if hasattr(os, 'register_at_fork'):
     os.register_at_fork(after_in_child=_after_fork_in_child)
 
 
-def init_shared_memory(sizes: dict[str, int]) -> None:
-    """ Initialize the shared memory blocks: ``{cache name: size in bytes}``. """
+def init_shared_memory(sizes: dict[str, tuple[int, int]]) -> None:
+    """ Initialize the shared memory blocks: ``{cache name: (size, value
+    size)}``, in bytes, the value size being the expected average size of the
+    values (see :class:`SharedMemory`). """
     _shared.update(
-        (name, SharedMemory(size))
-        for name, size in sizes.items()
+        (name, SharedMemory(size, value_size))
+        for name, (size, value_size) in sizes.items()
         if size > 0
     )
 
@@ -553,7 +506,7 @@ def reset_shared_memory() -> None:
     set the signaling sequences back after each test, the values shared during
     a test would be used with the same sequences by the next ones. """
     for name, shm in _shared.items():
-        _shared[name] = SharedMemory(shm.size)
+        _shared[name] = SharedMemory(shm.size, shm.value_size)
 
 
 def shared_memory_size() -> int:
