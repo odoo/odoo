@@ -265,6 +265,38 @@ class TestExpression(SavepointCaseWithUserDemo, TransactionExpressionCase):
         self.assertEqual(Bank.search([('partner_id', 'child_of', top.ids)]), bank_top + bank_med + bank_bot)
         self.assertEqual(Bank.search([('partner_id', 'parent_of', bot.ids)]), bank_top + bank_med + bank_bot)
 
+    def test_10_hierarchy_many2one_no_subquery(self):
+        parent = self.env['res.partner'].create({'name': 'Hierarchy Parent'})
+        child = self.env['res.partner'].create({'name': 'Child', 'parent_id': parent.id, 'active': False})
+        Bank = self.env['res.partner.bank']
+        banks = Bank.create([
+            {'acc_number': 'hierarchy 1', 'partner_id': parent.id},
+            {'acc_number': 'hierarchy 2', 'partner_id': child.id},
+        ])
+
+        for value in (parent.id, parent.ids, 'Hierarchy Parent'):
+            with self.subTest(value=value):
+                self.assertEqual(Bank.search([('partner_id', 'child_of', value)]), banks)
+
+        children_query = '''
+            SELECT "res_partner"."id"
+            FROM "res_partner"
+            WHERE ("res_partner"."parent_id" IN %s)
+            ORDER BY "res_partner"."id"
+        '''
+        with self.assertQueries([children_query, children_query, '''
+            SELECT "res_partner_bank"."id"
+            FROM "res_partner_bank"
+            WHERE (("res_partner_bank"."active" = %s) AND ("res_partner_bank"."partner_id" IN %s))
+            ORDER BY "res_partner_bank"."sequence", "res_partner_bank"."id"
+        ''']):
+            Bank.search([('partner_id', 'child_of', parent.id)])
+
+        # a falsy id must not match the records without a value
+        Module = self.env['ir.module.module']
+        Module.create({'name': 'hierarchy_no_category', 'category_id': False})
+        self.assertFalse(Module.search([('category_id', 'child_of', [False])]))
+
     def test_10_eq_lt_gt_lte_gte(self):
         # test if less/greater than or equal operators work
         currency = self.env['res.currency'].search([], limit=1)
