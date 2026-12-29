@@ -8,8 +8,11 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 
+import { ReadonlySyntaxHighlightingComponent } from "@html_editor/others/embedded_components/core/syntax_highlighting/readonly_syntax_highlighting";
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-dom";
+import { onWillDestroy } from "@odoo/owl";
+import { patchWithCleanup, serverState } from "@web/../tests/web_test_helpers";
 import { cookie } from "@web/core/browser/cookie";
 import { getOrigin } from "@web/core/utils/urls";
 
@@ -107,6 +110,31 @@ test("code block embedded in an email message's body should be ignored", async (
         "pre[data-embedded='readonlySyntaxHighlighting']:not([data-embedded-mounted]):text(print('hello'))",
         { parent: [".o-mail-Message-shadowBody", { shadowRoot: true }] }
     );
+});
+
+test("code block of a message is destroyed when editing the message", async () => {
+    patchWithCleanup(ReadonlySyntaxHighlightingComponent.prototype, {
+        setup() {
+            super.setup(...arguments);
+            onWillDestroy(() => expect.step("code block destroyed"));
+        },
+    });
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Jeanne" });
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: `<pre data-embedded="readonlySyntaxHighlighting" data-language-id="plaintext">print('hello')</pre>`,
+        message_type: "comment",
+        model: "res.partner",
+        res_id: partnerId,
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await contains("pre[data-embedded-mounted]");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:text('Edit')");
+    await contains(".o-mail-Message .o-mail-Composer-input");
+    expect.verifySteps(["code block destroyed"]);
 });
 
 test("read more button of an email message keeps its pill in dark theme", async () => {
