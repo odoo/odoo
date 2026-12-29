@@ -243,7 +243,8 @@ function changedProducts(db, { writes = {} }, before) {
  * @returns {{ written: number, deleted: number }} see writeRecords
  */
 export function writeIndexedRecords(db, changes) {
-    return db.transaction(() => {
+    // A savepoint: it nests in the transaction of the caller (see download.js)
+    return db.savepoint(() => {
         // The products of the variants deleted: unknown once they are
         const before = rowsWhere(
             db,

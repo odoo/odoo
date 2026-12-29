@@ -244,7 +244,7 @@ const expectError = (fn, code) => {
     let result = prepareSchema(db);
     check(result.reset && result.previousVersion === 0, `new: ${JSON.stringify(result)}`);
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version not written");
-    check(tables().join() === "meta,outbox,partner_search,pos_category_products,product_search", `tables: ${tables()}`);
+    check(tables().join() === "meta,outbox,partner_search,pos_category_products,product_search,withdrawn_records", `tables: ${tables()}`);
     check(columns("outbox").join() === "uuid,position,date,try,type,model,method,ids,values,args,kwargs,fields,options,queue",
         `outbox: ${columns("outbox")}`);
     // Opened again: nothing changes
@@ -302,7 +302,7 @@ const expectError = (fn, code) => {
     check(db.selectValue("SELECT uuid FROM pos_order") === "order-1", "order lost by a reset");
     check(db.selectValue("SELECT model FROM outbox") === "res.partner", "outbox lost by a reset");
     result = prepareSchema(db);
-    check(result.reset && tables().join() === "meta,outbox,partner_search,pos_category_products,pos_order,product_search", `back: ${tables()}`);
+    check(result.reset && tables().join() === "meta,outbox,partner_search,pos_category_products,pos_order,product_search,withdrawn_records", `back: ${tables()}`);
     check(db.selectValue("SELECT count(*) FROM outbox") === 1, "outbox lost when back");
 
     // A failed reset leaves the database as it was, version included
@@ -314,7 +314,7 @@ const expectError = (fn, code) => {
     }
     check(failed, "a broken table did not fail");
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version changed by a failure");
-    check(tables().join() === "meta,outbox,partner_search,pos_category_products,pos_order,product_search", `tables after a failure: ${tables()}`);
+    check(tables().join() === "meta,outbox,partner_search,pos_category_products,pos_order,product_search,withdrawn_records", `tables after a failure: ${tables()}`);
 
     // "Reload Data": everything goes, at the same version, what waits to be sent included
     result = prepareSchema(db, { clear: true });
@@ -322,6 +322,213 @@ const expectError = (fn, code) => {
     check(db.selectValue("SELECT count(*) FROM outbox") === 0, "outbox left by a clear");
 
     db.close();
+    console.log("test successful");
+})().catch((error) => console.error(error.message));
+"""
+
+
+DOWNLOAD_TEST_JS = """
+// worker/download.js on a real SQLite, in memory, with a server of the test
+const check = (condition, message) => {
+    if (!condition) {
+        throw new Error(message);
+    }
+};
+const same = (a, b, message) =>
+    check(JSON.stringify(a) === JSON.stringify(b), `${message}: ${JSON.stringify(a)}`);
+
+(async () => {
+    const { default: sqlite3InitModule } = await import("/pos/storage/lib/index.mjs");
+    const { prepareSchema, syncModelTable } = await import("/pos/storage/worker/schema.js");
+    const { prepareSearchIndexes, searchProducts, writeIndexedRecords } = await import(
+        "/pos/storage/worker/search.js"
+    );
+    const { CatalogDownload, PACKET, purgeWithdrawn } = await import(
+        "/pos/storage/worker/download.js"
+    );
+    const { listProducts } = await import("/pos/storage/worker/catalog.js");
+    const sqlite3 = await sqlite3InitModule();
+    const db = new sqlite3.oo1.DB(":memory:");
+    prepareSchema(db);
+    const types = (fields) =>
+        Object.fromEntries(Object.entries(fields).map(([name, type]) => [name, { type }]));
+    const tables = {
+        "product.template": {
+            name: "char", barcode: "char", available_in_pos: "boolean", active: "boolean",
+            pos_categ_ids: "many2many", product_variant_ids: "one2many", taxes_id: "many2many",
+            is_favorite: "boolean", pos_sequence: "integer", extra: "json",
+        },
+        "product.product": {
+            display_name: "char", barcode: "char", product_tmpl_id: "many2one",
+            product_template_attribute_value_ids: "many2many",
+        },
+        "product.pricelist": { name: "char", item_ids: "one2many" },
+        "product.pricelist.item": {
+            product_tmpl_id: "many2one", pricelist_id: "many2one", fixed_price: "float",
+        },
+        "account.tax": { name: "char" },
+    };
+    for (const [name, fields] of Object.entries(tables)) {
+        syncModelTable(db, { name, key: "id", fields: types({ write_date: "datetime", ...fields }) });
+    }
+    syncModelTable(db, { name: "pos.order.line", key: "uuid", fields: types({
+        product_id: "many2one", tax_ids: "many2many", attribute_value_ids: "many2many",
+    }) });
+    prepareSearchIndexes(db);
+
+    // The server: its records, the calls it got, and what happens before it answers one
+    const OLD = "2026-01-01 10:00:00";
+    const NEW = "2026-01-02 10:00:00";
+    const seconds = (date) => Date.parse(date.replace(" ", "T") + "Z") / 1000;
+    const server = Object.fromEntries(Object.keys(tables).map((model) => [model, new Map()]));
+    const put = (model, record) => server[model].set(record.id, { write_date: OLD, ...record });
+    const product = (id, name, more = {}) => {
+        put("product.template", {
+            id, name, active: true, available_in_pos: true, pos_categ_ids: [1],
+            product_variant_ids: [id + 1000], taxes_id: [1], barcode: `T${id}`, ...more,
+        });
+        put("product.product", {
+            id: id + 1000, display_name: name, product_tmpl_id: id, barcode: `T${id}`,
+        });
+    };
+    let calls = [];
+    let before = () => {};
+    const callServer = async (model, method, args) => {
+        calls.push([method, args[1]]);
+        const answer = method === "load_catalog_inventory"
+            ? Object.fromEntries(Object.entries(server).map(([name, records]) => [
+                name, [...records.values()].map((r) => [r.id, seconds(r.write_date)]),
+            ]))
+            : Object.fromEntries(Object.entries(args[1]).map(([name, ids]) => [
+                name, ids.map((id) => server[name].get(id)).filter(Boolean),
+            ]));
+        await before(method, args[1]);
+        return answer;
+    };
+    let changes = [];
+    const download = new CatalogDownload({ db, callServer, onChange: (change) => changes.push(change) });
+    const run = async () => {
+        calls = [];
+        changes = [];
+        return download.run({ sessionId: 1, jsonFields: { "product.template": ["extra"] } });
+    };
+    const names = () => db.selectValues("SELECT name FROM product_template ORDER BY id");
+    const listed = () => listProducts(db, { groups: [[1]], limit: 100 }).groups[0].ids;
+
+    // First time: everything, the product after what points to it
+    put("account.tax", { id: 1, name: "Tax" });
+    put("product.pricelist", { id: 1, name: "List", item_ids: [1] });
+    put("product.pricelist.item", { id: 1, product_tmpl_id: 1, pricelist_id: 1, fixed_price: 5 });
+    product(1, "Alpha", { extra: "text" });
+    product(2, "Beta");
+    let result = await run();
+    same(result, { written: 7, withdrawn: 0, deleted: 0 }, "first download");
+    same(calls.map(([method, packet]) => packet ? Object.keys(packet) : method), [
+        "load_catalog_inventory",
+        ["account.tax", "product.pricelist.item", "product.product"],
+        ["product.pricelist", "product.template"],
+    ], "order of the packets");
+    same(searchProducts(db, { query: "alp" }), [1], "indexed");
+    check(db.selectValue("SELECT extra FROM product_template WHERE id = 1") === '"text"', "json text");
+
+    // Nothing changed: the inventory only
+    result = await run();
+    same([result.written, calls.length, changes.length], [0, 1, 0], "nothing changed");
+
+    // A product changed, a variant changed: its product is asked again
+    product(1, "Alpha 2", { write_date: NEW });
+    server["product.product"].get(1002).write_date = NEW;
+    await run();
+    same(calls.slice(1).map(([, packet]) => packet), [
+        { "product.product": [1002] }, { "product.template": [1, 2] },
+    ], "changed");
+    same(names(), ["Alpha 2", "Beta"], "names");
+
+    // Products and rule not listed any more, one of them in an order kept
+    product(3, "Gamma");
+    await run();
+    writeIndexedRecords(db, { writes: { "pos.order.line": [{ uuid: "l", product_id: 1001, tax_ids: [1] }] } });
+    for (const id of [1, 3]) {
+        server["product.template"].delete(id);
+        server["product.product"].delete(id + 1000);
+    }
+    server["product.pricelist.item"].delete(1);
+    server["product.pricelist"].get(1).item_ids = [];
+    result = await run();
+    same(result, { written: 1, withdrawn: 4, deleted: 1 }, "withdrawn");
+    check(db.selectValue("SELECT item_ids FROM product_pricelist") === "[]", "rules of the pricelist");
+    same(changes.slice(0, 1), [{
+        written: {},
+        withdrawn: { "product.product": [1001, 1003], "product.template": [1, 3] },
+        deleted: { "product.pricelist.item": [1] },
+    }], "changes");
+    same(names(), ["Alpha 2", "Beta", "Gamma"], "still readable");
+    same(listed(), [2], "not listed any more");
+    same(searchProducts(db, { query: "alp" }), [], "not found any more");
+    check(!db.selectValue("SELECT count(*) FROM product_product WHERE barcode IN ('T1', 'T3')"), "still scanned");
+    same(await run(), { written: 0, withdrawn: 0, deleted: 0 }, "withdrawn once");
+
+    // Next start: the one of the order stays until the order is gone
+    purgeWithdrawn(db);
+    same(names(), ["Alpha 2", "Beta"], "purged");
+    same(db.selectValues("SELECT id FROM product_product ORDER BY id"), [1001, 1002], "variants purged");
+    // Back in the PoS, with the same date: whole again
+    product(1, "Alpha 2", { write_date: NEW });
+    result = await run();
+    same([listed(), searchProducts(db, { query: "alp" })], [[1, 2], [1]], "back");
+    purgeWithdrawn(db);
+    same(names(), ["Alpha 2", "Beta"], "not purged once back");
+    server["product.template"].delete(1);
+    server["product.product"].delete(1001);
+    await run();
+    writeIndexedRecords(db, { deletes: { "pos.order.line": ["l"] } });
+    purgeWithdrawn(db);
+    same(names(), ["Beta"], "purged once the order is gone");
+    check(!db.selectValue("SELECT count(*) FROM withdrawn_records"), "marks left");
+
+    // What the page receives meanwhile: a product created stays, a more recent one is kept
+    put("product.template", { ...server["product.template"].get(2), name: "Beta old", write_date: NEW });
+    before = (method, packet) => {
+        if (method === "load_catalog_inventory") {
+            writeIndexedRecords(db, { writes: { "product.template": [
+                { id: 9, name: "Created", write_date: NEW },
+            ] } });
+        } else if (packet["product.template"]) {
+            writeIndexedRecords(db, { writes: { "product.template": [
+                { id: 2, name: "Beta recent", write_date: "2026-01-03 10:00:00" },
+            ] } });
+        }
+    };
+    result = await run();
+    same(names(), ["Beta recent", "Created"], "received meanwhile");
+    same([result.written, result.withdrawn], [0, 0], "nothing written over");
+    before = () => {};
+
+    // A cut: what is written stays, the next run asks for the rest only
+    for (let id = 10; id < 10 + PACKET + 50; id++) {
+        product(id, `Many ${id}`);
+    }
+    product(9, "Created", { write_date: NEW });
+    before = () => {
+        if (calls.length === 5) {
+            throw Object.assign(new Error("cut"), { code: "offline" });
+        }
+    };
+    let error;
+    await run().catch((e) => (error = e));
+    check(error?.code === "offline", `cut: ${error}`);
+    before = () => {};
+    const [first, second] = [run(), download.run({ sessionId: 1 })];
+    check((await first) === (await second), "two runs at the same time");
+    const asked = calls.slice(1).map(([, packet]) => Object.keys(packet).join());
+    check(asked.length === 1 && asked[0] === "product.template" && names().length === PACKET + 52,
+        `resumed: ${asked} ${names().length}`);
+
+    // The server lists nothing: not believed
+    server["product.template"].clear();
+    error = null;
+    await run().catch((e) => (error = e));
+    check(error?.code === "server_error" && names().length === PACKET + 52, "emptied");
     console.log("test successful");
 })().catch((error) => console.error(error.message));
 """
@@ -343,6 +550,11 @@ class TestPosStorageSchema(HttpCase):
         customers, as the PoS computes it, at each write; they are found and sorted as the PoS
         does in memory """
         self.browser_js('/web/login', SEARCH_TEST_JS)
+
+    def test_download(self):
+        """ worker/download.js with a real SQLite: downloads what is missing or changed, withdraws
+        what left the catalog, resumes after a cut """
+        self.browser_js('/web/login', DOWNLOAD_TEST_JS)
 
 
 POS_STORAGE_JS = """
@@ -411,6 +623,68 @@ POS_STORAGE_JS = """
 """
 
 
+DOWNLOAD_IN_POS_JS = """
+// The real worker asks the real server, from an open register that loaded a part of the catalog
+(async () => {
+    for (let wait = 0; !window.posmodel?.data.serverCache?.booted; wait += 100) {
+        if (wait > 30000) {
+            throw new Error("the PoS did not load");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    const { data } = posmodel;
+    const storage = await data.storage;
+    const inMemory = data.models["product.template"].length;
+    const params = { sessionId: odoo.pos_session_id };
+    const inventory = await data.orm.call("pos.session", "load_catalog_inventory", [[odoo.pos_session_id]]);
+    await data.serverCache._queue((client) => data.serverCache._prepareTables(client, Object.keys(inventory)));
+    if (inMemory >= inventory["product.template"].length) {
+        throw new Error(`the whole catalog is in memory: ${inMemory}`);
+    }
+
+    const result = await storage.request("download_catalog", params);
+    const kept = await storage.request("read_ids", { models: Object.keys(inventory) });
+    for (const [model, rows] of Object.entries(inventory)) {
+        const ids = (list) => JSON.stringify(list.map(([id]) => id).sort((a, b) => a - b));
+        if (ids(kept[model]) !== ids(rows)) {
+            throw new Error(`${model}: ${ids(kept[model])} kept, ${ids(rows)} listed`);
+        }
+    }
+    for (const [model, rows] of Object.entries(inventory)) {
+        const dates = new Map(kept[model]);
+        const wrong = rows.find(([id, date]) => Date.parse(`${dates.get(id)?.replace(" ", "T")}Z`) / 1000 !== date);
+        if (wrong) {
+            throw new Error(`${model}: listed ${wrong}, kept ${dates.get(wrong[0])}`);
+        }
+    }
+    const again = await storage.request("download_catalog", params);
+    if (!result.written || again.written || again.withdrawn || again.deleted) {
+        throw new Error(`first: ${JSON.stringify(result)}, again: ${JSON.stringify(again)}`);
+    }
+    if (data.models["product.template"].length !== inMemory) {
+        throw new Error("the memory changed");
+    }
+    // The same values as those the page receives and writes itself
+    const template = data.models["product.template"].getAll().find(({ active }) => active);
+    const requests = [{ model: "product.template", field: "id", values: [template.id] }];
+    const [[before]] = await storage.request("find_records", { requests });
+    await storage.request("write_records", {
+        writes: { "product.template": [{ id: template.id, write_date: null }] },
+    });
+    await storage.request("download_catalog", params);
+    const [[after]] = await storage.request("find_records", { requests });
+    if (JSON.stringify(before) !== JSON.stringify(after)) {
+        throw new Error(`page: ${JSON.stringify(before)}, worker: ${JSON.stringify(after)}`);
+    }
+    const error = await storage.request("download_catalog", { sessionId: 999999999 }).catch((e) => e);
+    if (error.code !== "server_error") {
+        throw new Error(`unknown session: ${error.code} ${error.message}`);
+    }
+    console.log("test successful");
+})().catch((error) => console.error(error.message));
+"""
+
+
 @odoo.tests.tagged('post_install', '-at_install')
 class TestPosStorageInPos(TestPointOfSaleHttpCommon):
 
@@ -426,6 +700,16 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
     def test_new_engine_starts_the_storage(self):
         """ In "new" mode, the PoS starts the storage worker of its register """
         self._open_pos('new')
+
+    def test_new_engine_downloads_the_catalog(self):
+        """ The worker downloads the products the PoS did not load, straight from the server """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        self.env['ir.config_parameter'].sudo().set_int('point_of_sale.limited_product_count', 3)
+        self.env['product.template'].create([
+            {'name': f'Storage Downloaded {number}', 'available_in_pos': True} for number in range(8)
+        ])
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        self.browser_js(f'/pos/ui/{self.main_pos_config.id}', DOWNLOAD_IN_POS_JS, login='pos_user')
 
     def test_legacy_engine_starts_no_storage(self):
         self._open_pos('legacy')

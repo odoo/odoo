@@ -19,11 +19,13 @@
  *               site, e.g. private browsing), "open_failed" (unexpected)
  * Requests: "status", "sync_models", "write_records", "read_records", "find_records",
  * "read_ids", "pending", "clear", "search_products", "search_partners", "list_partners",
- * "list_products"; "selftest" in check mode.
+ * "list_products", "download_catalog"; "selftest" in check mode.
+ * Later events: "catalog_changed" (see CatalogDownload of download.js).
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
 import { listProducts } from "./catalog.js";
+import { CatalogDownload, purgeWithdrawn } from "./download.js";
 import { countPending, findRecords, readIds, readRecords } from "./records.js";
 import { prepareSchema, syncModelTable } from "./schema.js";
 import {
@@ -33,6 +35,7 @@ import {
     searchProducts,
     writeIndexedRecords,
 } from "./search.js";
+import { callServer } from "./server.js";
 import { openDatabase } from "./sqlite.js";
 
 const endpoint = new Endpoint(globalThis);
@@ -112,6 +115,13 @@ function handleRequests({ db, pool }, directory) {
     endpoint.handle("list_partners", (params) => listPartners(db, params));
     // The first products of categories, as the product screen shows them (see catalog.js)
     endpoint.handle("list_products", (params) => listProducts(db, params));
+    // Compares the catalog with the server, and downloads what changed (see download.js)
+    const download = new CatalogDownload({
+        db,
+        callServer,
+        onChange: (changes) => endpoint.notify("catalog_changed", changes),
+    });
+    endpoint.handle("download_catalog", (params) => download.run(params));
     // Creates the tables of Odoo models, or adds the columns of their new fields (see
     // syncModelTable): all of them or none
     endpoint.handle("sync_models", ({ models }) => {
@@ -164,6 +174,7 @@ async function start() {
     const directory = check ? CHECK_DIRECTORY : getDirectory(params);
     const database = await openDatabase({ directory, clear: check });
     const { version, reset } = prepareSchema(database.db);
+    purgeWithdrawn(database.db);
     handleRequests(database, directory);
     if (check) {
         handleSelftest(database);

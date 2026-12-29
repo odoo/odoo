@@ -8,7 +8,7 @@
  *   column, a field gone leaves its column unused: a change of the Odoo models never needs
  *   a migration, nor a new SCHEMA_VERSION.
  * - our own tables (meta, the outbox, the full-text tables of the search, the products of
- *   each category): any change of them bumps SCHEMA_VERSION.
+ *   each category, the withdrawn records): any change of them bumps SCHEMA_VERSION.
  *
  * There are no migration scripts: the database is a copy of the server, except what waits
  * to be sent. At another version, the copy of the server is dropped and created again, and
@@ -19,10 +19,11 @@
  */
 import { StorageError } from "../protocol/errors.js";
 import { CATALOG_TABLES } from "./catalog.js";
+import { DOWNLOAD_TABLES } from "./download.js";
 import { SEARCH_TABLES } from "./search.js";
 
 /** Bumped on any change of FIXED_TABLES, or of the way the model tables are built */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 /** Our own tables, at SCHEMA_VERSION */
 const FIXED_TABLES = [
@@ -51,6 +52,8 @@ const FIXED_TABLES = [
     ...SEARCH_TABLES,
     // The products of each category (see catalog.js)
     ...CATALOG_TABLES,
+    // The records the server does not list any more (see download.js)
+    ...DOWNLOAD_TABLES,
 ];
 
 /**

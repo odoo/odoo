@@ -68,6 +68,11 @@ point_of_sale/
         │                      models, built from their fields
         ├── catalog.js         products of each category (table of links, kept up to date at
         │                      each write), listed and sorted as the product screen does
+        ├── download.js        the whole catalog, kept in the local database: compared with the
+        │                      inventory of the server, downloaded by packets; what left it
+        │                      is withdrawn, then deleted once no order uses it. Not started
+        │                      by the page yet
+        ├── server.js          the calls of the worker to the Odoo server
         ├── search.js          full-text index of the products and customers (FTS5,
         │                      trigram): the text the PoS searches, computed from the
         │                      tables at each write; searched as the PoS finds and sorts
