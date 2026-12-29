@@ -865,9 +865,6 @@
                                 <th t-if="line_counter" id="line_number_header" class="text-start" style="width: 1%; white-space: nowrap;">#</th>
                                 <th class="text-start" id="product_name_header">Description</th>
                                 <th class="text-end" id="product_qty_header">Quantity</th>
-                                <th t-if="display_discount" class="text-end d-none d-sm-table-cell" id="product_discount_header">
-                                    <span>Discount</span>
-                                </th>
                                 <th class="text-end text-nowrap d-none d-sm-table-cell" id="product_unit_price_header">
                                     Unit Price
                                 </th>
@@ -1116,35 +1113,30 @@
                                                 <span t-if="display_uom" t-field="line.product_uom_id"/>
                                             </div>
                                         </td>
-                                        <td t-if="display_discount" name="td_product_discount"
-                                            class="text-end d-none d-sm-table-cell">
-                                            <t t-if="not collapse_prices">
-                                                <!-- ! Always check collapse_prices separately; keep
-                                                discount condition below for XPath -->
-                                                <span t-if="line.discount &gt; 0"
-                                                    class="badge text-bg-success">
-                                                    <t
-                                                        t-out="((line.discount % 1) and '%s' or '%d') % line.discount" />
-                                                    % </span>
-                                            </t>
-                                        </td>
                                         <td
                                             name="td_product_priceunit"
                                             class="text-end d-none d-sm-table-cell"
                                         >
                                             <t t-if="not collapse_prices">
-                                                <span
-                                                    t-if="line.discount &gt;= 0"
-                                                    t-field="line.price_unit"
-                                                    t-att-style="line.discount and 'text-decoration: line-through' or None"
-                                                    t-att-class="(line.discount and 'text-muted' or '')"
-                                                    t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"
-                                                />
-                                                <span t-if="line.discount" class="ms-2">
+                                            <!-- ! Always check collapse_prices separately; keep
+                                                discount condition below for XPath -->
+                                                <span t-if="line.discount" class="d-block">
                                                     <t
                                                         t-out="line._get_discounted_price()"
                                                         t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"
                                                     />
+                                                </span>
+                                                <span
+                                                    t-if="line.discount &gt;= 0"
+                                                    t-field="line.price_unit"
+                                                    t-att-class="line.discount &gt; 0 and 'text-decoration-line-through opacity-50' or ''"
+                                                    t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"
+                                                />
+                                                <span
+                                                    t-if="line.discount &gt; 0"
+                                                    class="small text-success fw-medium ms-1"
+                                                >
+                                                    −<t t-out="((line.discount % 1) and '%s' or '%d') % line.discount"/>%
                                                 </span>
                                             </t>
                                         </td>
