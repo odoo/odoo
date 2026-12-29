@@ -2974,7 +2974,8 @@ class IrQweb(models.AbstractModel):
         field_options.update(compile_options)
         field_options['type'] = field_options.get('widget', field.type)
         inherit_branding = self.env.context.get('inherit_branding')
-        translate = self.env.context.get('edit_translations') and values.get('translatable') and field.translate
+        translate_original = self.env.context.get('edit_translations') and values.get('translatable') and field.translate
+        translate = translate_original
         if (inherit_branding or translate) and not self._can_user_modify(record):
             inherit_branding = False
             translate = False
@@ -2989,7 +2990,8 @@ class IrQweb(models.AbstractModel):
         content = converter.record_to_html(record, field_name, field_options)
         attributes = converter.attributes(record, field_name, field_options, values)
 
-        return (attributes, content, inherit_branding or translate)
+        # I'am not sure that the translation part make sense in the 'force_display'
+        return (attributes, content, self.env.context.get('inherit_branding') or translate_original)
 
     def _get_widget(self, value, expression, tagName, field_options, values):
         """Method called at compile time to return the widget value.

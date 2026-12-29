@@ -644,6 +644,33 @@ class TestViewSaving(TestViewSavingCommon):
             h.DIV(h.P('Hello World'), h.SPAN({'t-field': 'partner.phone'})),
         )
 
+    def test_save_section_with_non_editable_empty_embedded_field(self):
+        """ Saving a view section must keep the `t-field` it contains even if
+        the field is empty and the user is not allowed to edit its record. """
+        designer = new_test_user(self.env, login='designer', groups='website.group_website_designer')
+        partner = self.env['res.partner'].create({'name': 'Test Partner'})
+        self.assertFalse(partner.phone)
+        self.assertFalse(partner.with_user(designer).has_access('write'))
+        view = self.env['ir.ui.view'].create({
+            'name': 'Test non editable empty embedded field saving',
+            'type': 'qweb',
+            'arch': '<div><p>Hello</p><span t-field="partner.phone"/></div>',
+        })
+        view = view.with_user(designer)
+        partner = partner.with_user(designer)
+
+        rendered = self.env['ir.qweb'].with_user(designer).with_context(inherit_branding=True)._render(view.id, {'partner': partner})
+        root = html.fromstring(str(rendered))
+        root.find('p').text = 'Hello World'
+
+        view.save(value=html.tostring(root, encoding='unicode'), xpath='/div')
+        arch = ET.fromstring(view.arch)
+        self.assertIsNotNone(arch.find('span'), "the empty t-field should not be removed from the view")
+        self.eq(
+            arch,
+            h.DIV(h.P('Hello World'), h.SPAN({'t-field': 'partner.phone'})),
+        )
+
     def test_save_t_field_options(self):
         """ The options of a t-field (`t-options` and `t-options-*`) must be
         kept after a render / save round trip of the view section containing
