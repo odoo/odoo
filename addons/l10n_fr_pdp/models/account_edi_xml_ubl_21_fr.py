@@ -1,5 +1,5 @@
 from odoo import _, api, models
-from odoo.tools.misc import formatLang
+from odoo.tools.misc import formatLang, str2bool
 
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import FloatFmt
 
@@ -44,7 +44,12 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         return f"{invoice.name.replace('/', '_')}_ubl_21_fr.xml"
 
     def _export_invoice(self, invoice, convert_fixed_taxes=True):
-        # Use new helpers
+        if str2bool(
+            self.env['ir.config_parameter'].sudo().get_param('l10n_fr_pdp.use_cen16931_builder', True),
+            default=True,
+        ):
+            return self.env['account.edi.xml.ubl_21_fr_new']._export_invoice(invoice, convert_fixed_taxes)
+
         return self._export_invoice_new(invoice)
 
     def _export_invoice_constraints_new(self, invoice, vals):
@@ -61,7 +66,7 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
                 constraints[f"ubl_21_fr_{partner_type}_identifier_required"] = self.env._("The following partner's SIREN or SIRET is missing: %s", commercial_partner.display_name)
 
         if vals['document_type'] == 'credit_note' and not (invoice.reversed_entry_id.name or invoice.reversed_entry_id.invoice_date):
-            constraints[f"ubl_21_fr_{partner_type}_refund_invoice_reference"] = self.env._("You cannot create a Credit Note without an original invoice: %s", vals['invoice'].name)
+            constraints["ubl_21_fr_refund_invoice_reference"] = self.env._("You cannot create a Credit Note without an original invoice: %s", vals['invoice'].name)
 
         customer = vals['customer'].commercial_partner_id
         if self._pdp_is_b2g(customer) and not self._pdp_can_invoice_b2g(customer):
@@ -71,6 +76,27 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         document_id = vals['document_node'].get('cbc:ID', {}).get('_text') or ''
         if self._pdp_is_b2g(customer) and len(document_id) > 20:
             constraints["ubl_21_fr_cpro_len_id"] = self.env._("The invoice number must not exceed 20 characters: %s", document_id)
+
+        billing_context = vals['document_node']['cbc:ProfileID']['_text']
+        invoice_type_code = (
+            vals['document_node']['cbc:InvoiceTypeCode']['_text']
+            if vals['document_type'] == 'invoice'
+            else vals['document_node']['cbc:CreditNoteTypeCode']['_text']
+        )
+        # [BR-FR-CO-07]-BT-9 Due date, if present, must not be before BT-2
+        # Issue date, unless it's a down payment or the billing context is
+        # B2/S2/M2 (already paid).
+        if (
+            invoice.invoice_date_due
+            and invoice.invoice_date_due < invoice.invoice_date
+            and not invoice._is_downpayment()
+            and billing_context not in ('B2', 'S2', 'M2')
+            and invoice_type_code not in (386, 500, 503)
+        ):
+            constraints['ubl_21_fr_due_date_before_issue_date'] = self.env._(
+                "The due date (%(due_date)s) cannot be before the issue date (%(issue_date)s).",
+                due_date=invoice.invoice_date_due, issue_date=invoice.invoice_date,
+            )
 
         return constraints
 
@@ -285,6 +311,19 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
                 },
             }
         }
+
+    # -------------------------------------------------------------------------
+    # IMPORT
+    # -------------------------------------------------------------------------
+
+    def _import_invoice_ubl_cii(self, invoice, file_data, new=False):
+        if str2bool(
+            self.env['ir.config_parameter'].sudo().get_param('l10n_fr_pdp.use_cen16931_builder', True),
+            default=True,
+        ):
+            return self.env['account.edi.xml.ubl_21_fr_new']._import_invoice_ubl_cii(invoice, file_data, new)
+
+        return super()._import_invoice_ubl_cii(invoice, file_data, new)
 
     def _import_ubl_invoice_add_customer_values(self, collected_values):
         invoice = collected_values['invoice']

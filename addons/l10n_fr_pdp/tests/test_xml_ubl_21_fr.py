@@ -1,4 +1,5 @@
 from lxml import etree
+from contextlib import closing
 from unittest.mock import patch
 
 from odoo import Command
@@ -25,10 +26,13 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         return 'ubl_21_fr', 'invoice', 'fr'
 
     def test_export_invoice_partner_fr(self):
-        invoice = self._create_french_invoice()
-        invoice.action_post()
-        self._send_patched(invoice)
-        self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice")
+        for use_cen16931_builder in ('True', 'False'):
+            with self.subTest(use_cen16931_builder=use_cen16931_builder), closing(self.env.cr.savepoint()):
+                self.env['ir.config_parameter'].sudo().set_param('l10n_fr_pdp.use_cen16931_builder', use_cen16931_builder)
+                invoice = self._create_french_invoice()
+                invoice.action_post()
+                self._send_patched(invoice)
+                self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice")
 
     def test_export_invoice_partner_fr_tax_unit(self):
         """
@@ -55,10 +59,13 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
             'main_company_id': self.env.company.id,
         })
 
-        invoice = self._create_french_invoice()
-        invoice.action_post()
-        self._send_patched(invoice)
-        self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_tax_unit")
+        for use_cen16931_builder in ('True', 'False'):
+            with self.subTest(use_cen16931_builder=use_cen16931_builder), closing(self.env.cr.savepoint()):
+                self.env['ir.config_parameter'].sudo().set_param('l10n_fr_pdp.use_cen16931_builder', use_cen16931_builder)
+                invoice = self._create_french_invoice()
+                invoice.action_post()
+                self._send_patched(invoice)
+                self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_tax_unit")
 
     def test_export_invoice_partner_fr_foreign_tax_units(self):
         """ Tax units of other countries are not French Single Taxpayer Groups: they must be ignored. """
@@ -83,6 +90,44 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         invoice.action_post()
         self._send_patched(invoice)
         self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice")
+
+    def test_export_invoice_line_discount(self):
+        """ A discounted invoice line should be exported as an AllowanceCharge on the line. """
+        invoice = self._create_french_invoice()
+        invoice.invoice_line_ids[0].discount = 10.0
+        invoice.action_post()
+        self._send_patched(invoice)
+        self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_discount")
+
+    def test_export_invoice_global_discount(self):
+        """ A document-level (sale order) discount should be exported as a document AllowanceCharge. """
+        order = self._create_sale_order()
+        self._apply_sale_order_discount(order, 'percent', 10)
+        invoice = self._create_final_invoice(order, post=True)
+        self._send_patched(invoice)
+        self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_global_discount")
+
+    def test_import_invoice_partner_fr(self):
+        """ Export a plain invoice, re-import it as a bill, check it comes back. """
+        invoice = self._create_french_invoice()
+        invoice.action_post()
+
+        xml_content, errors = self.env['account.edi.xml.ubl_21_fr']._export_invoice(invoice)
+        self.assertFalse(errors)
+
+        xml_attachment = self.env['ir.attachment'].create({
+            'raw': xml_content,
+            'name': 'test_invoice.xml',
+        })
+        imported_invoice = self._import_invoice_as_attachment_on(
+            attachment=xml_attachment,
+            journal=self.company_data['default_journal_purchase'],
+        )
+
+        self.assertEqual(imported_invoice.move_type, 'in_invoice')
+        self.assertEqual(len(imported_invoice.invoice_line_ids), len(invoice.invoice_line_ids))
+        self.assertEqual(imported_invoice.amount_untaxed, invoice.amount_untaxed)
+        self.assertEqual(imported_invoice.amount_total, invoice.amount_total)
 
     def test_export_invoice_partner_fr_without_pdp(self):
         """
@@ -109,17 +154,78 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
 
     def test_export_rounding(self):
         """Test that the unit prices have at most 6 decimals. """
-        invoice = self._create_french_invoice(invoice_line_ids=[Command.create({
-            'product_id': self.product_a.id,
-            'quantity': 6.0,
-            'price_unit': 60.0,
-            'discount': 33.33,
-        })])
-        invoice.action_post()
-        self._send_patched(invoice)
-        self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_rounding")
+        for use_cen16931_builder in ('True', 'False'):
+            with self.subTest(use_cen16931_builder=use_cen16931_builder), closing(self.env.cr.savepoint()):
+                self.env['ir.config_parameter'].sudo().set_param('l10n_fr_pdp.use_cen16931_builder', use_cen16931_builder)
+                invoice = self._create_french_invoice(invoice_line_ids=[Command.create({
+                    'product_id': self.product_a.id,
+                    'quantity': 6.0,
+                    'price_unit': 60.0,
+                    'discount': 33.33,
+                })])
+                invoice.action_post()
+                self._send_patched(invoice)
+                self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_rounding")
+
+    def test_export_invoice_early_payment_discount(self):
+        """ A mixed early payment discount term should be exported as a document AllowanceCharge."""
+        for use_cen16931_builder in ('True', 'False'):
+            with self.subTest(use_cen16931_builder=use_cen16931_builder), closing(self.env.cr.savepoint()):
+                self.env['ir.config_parameter'].sudo().set_param('l10n_fr_pdp.use_cen16931_builder', use_cen16931_builder)
+                invoice = self._create_french_invoice(
+                    invoice_payment_term_id=self._create_mixed_early_payment_term().id,
+                )
+                invoice.action_post()
+                self._send_patched(invoice)
+                self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_early_payment_discount")
+
+    def test_export_invoice_foreign_currency(self):
+        """
+        For a foreign-currency invoice, the tax amount must also be reported in the company's
+        accounting currency (BR-FR-CO-12), without duplicating the tax breakdown (TaxSubtotal).
+        """
+        for use_cen16931_builder in ('True', 'False'):
+            with self.subTest(use_cen16931_builder=use_cen16931_builder), closing(self.env.cr.savepoint()):
+                self.env['ir.config_parameter'].sudo().set_param('l10n_fr_pdp.use_cen16931_builder', use_cen16931_builder)
+                currency = self.setup_other_currency('USD')
+                invoice = self._create_french_invoice(currency_id=currency.id)
+                invoice.action_post()
+                self._send_patched(invoice)
+                self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_foreign_currency")
+
+    def test_export_invoice_BR_S_08_tax_subtotal_taxable_amount(self):
+        """ [BR-S-08] The TaxSubtotal taxable amount must equal the sum of the invoice line
+        net amounts sharing that tax category, even when fixed taxes included in the base
+        amount introduce small rounding discrepancies. """
+        for use_cen16931_builder in ('True', 'False'):
+            with self.subTest(use_cen16931_builder=use_cen16931_builder), closing(self.env.cr.savepoint()):
+                self.env['ir.config_parameter'].sudo().set_param('l10n_fr_pdp.use_cen16931_builder', use_cen16931_builder)
+                tax_recupel = self.fixed_tax(1.254, name="RECUPEL", include_base_amount=True)
+                tax_auvibel = self.fixed_tax(1.254, name="AUVIBEL", include_base_amount=True)
+                tax_21 = self.percent_tax(21.0)
+                invoice = self._create_french_invoice(invoice_line_ids=[
+                    self._prepare_invoice_line(
+                        product_id=self.product_a.id,
+                        price_unit=100.0,
+                        tax_ids=tax_recupel + tax_21,
+                    ),
+                    self._prepare_invoice_line(
+                        product_id=self.product_a.id,
+                        price_unit=100.0,
+                        tax_ids=tax_auvibel + tax_21,
+                    ),
+                ])
+                invoice.action_post()
+                self._send_patched(invoice)
+                self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_BR_S_08_tax_subtotal_taxable_amount")
 
     def test_export_credit_note_partner_fr(self):
+        for use_cen16931_builder in ('True', 'False'):
+            with self.subTest(use_cen16931_builder=use_cen16931_builder), closing(self.env.cr.savepoint()):
+                self.env['ir.config_parameter'].sudo().set_param('l10n_fr_pdp.use_cen16931_builder', use_cen16931_builder)
+                self._run_export_credit_note_partner_fr()
+
+    def _run_export_credit_note_partner_fr(self):
         invoice = self._create_french_invoice()
 
         invoice.action_post()
@@ -142,15 +248,24 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         self.partner_a.peppol_supported_documents = [CPRO_INVOICE_IDENTIFIER]
         self.assertTrue(self.env['account.edi.xml.ubl_21_fr']._pdp_is_b2g(self.partner_a))
 
-        invoice = self._create_french_invoice(
-            buyer_reference="Chorus Pro buyer reference",
-            purchase_order_reference="Chorus Pro purchase order reference",
-        )
-        invoice.action_post()
-        self._send_patched(invoice)
-        self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_b2g")
+        for use_cen16931_builder in ('True', 'False'):
+            with self.subTest(use_cen16931_builder=use_cen16931_builder), closing(self.env.cr.savepoint()):
+                self.env['ir.config_parameter'].sudo().set_param('l10n_fr_pdp.use_cen16931_builder', use_cen16931_builder)
+                invoice = self._create_french_invoice(
+                    buyer_reference="Chorus Pro buyer reference",
+                    purchase_order_reference="Chorus Pro purchase order reference",
+                )
+                invoice.action_post()
+                self._send_patched(invoice)
+                self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_b2g")
 
     def test_export_downpayments_partner_fr(self):
+        for use_cen16931_builder in ('True', 'False'):
+            with self.subTest(use_cen16931_builder=use_cen16931_builder), closing(self.env.cr.savepoint()):
+                self.env['ir.config_parameter'].sudo().set_param('l10n_fr_pdp.use_cen16931_builder', use_cen16931_builder)
+                self._run_export_downpayments_partner_fr()
+
+    def _run_export_downpayments_partner_fr(self):
         self.product_b.taxes_id = self.percent_tax(20.0).ids
         order = self._create_sale_order()
         order.order_line[1].product_uom_qty = 2
@@ -204,6 +319,12 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         self._assert_invoice_ubl_file(final_invoice, "ubl_21_fr_out_final_invoice")
 
     def test_export_invoice_with_no_vat(self):
+        for use_cen16931_builder in ('True', 'False'):
+            with self.subTest(use_cen16931_builder=use_cen16931_builder), closing(self.env.cr.savepoint()):
+                self.env['ir.config_parameter'].sudo().set_param('l10n_fr_pdp.use_cen16931_builder', use_cen16931_builder)
+                self._run_export_invoice_with_no_vat()
+
+    def _run_export_invoice_with_no_vat(self):
         self.company_data['company'].write({'vat': False, 'siret': '96851575905808'})
         invoice = self._create_french_invoice()
         invoice.action_post()
