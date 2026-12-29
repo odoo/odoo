@@ -815,7 +815,7 @@ class ResUsers(models.Model):
         return vals_list
 
     @api.model
-    @api.ormcache('self.env.uid')
+    @api.ormcache('self.env.uid')  # XXX sharedcache: frozendict is not marshallable, and the value depends on request.best_lang
     def context_get(self):
         # use read() to not read other fields: this must work while modifying
         # the schema of models res.users or res.partner
@@ -845,7 +845,7 @@ class ResUsers(models.Model):
 
         return frozendict(context)
 
-    @api.ormcache('self.id')
+    @api.ormcache('self.id')  # XXX sharedcache? a cheap query: the shared memory may not be faster
     def _get_company_ids(self):
         # use search() instead of `self.company_ids` to avoid extra query for `active_test`
         domain = [('active', '=', True), ('user_ids', 'in', self.id)]
@@ -957,7 +957,7 @@ class ResUsers(models.Model):
         """Hook called after the user's HTTP session is fully authenticated."""
 
     @api.model
-    @api.ormcache('uid', 'passwd')
+    @api.ormcache('uid', 'passwd')  # XXX not sharedcache: the password would be in the shared memory
     def _check_uid_passwd(self, uid, passwd):
         """Verifies that the given (uid, password) is authorized and
            raise an exception if it is not."""
@@ -994,7 +994,7 @@ class ResUsers(models.Model):
             "group_by": SQL("res_users.id"),
         }
 
-    @api.ormcache('sid')
+    @api.ormcache('sid')  # XXX not sharedcache: the session id would be in the shared memory
     def _compute_session_token(self, sid):
         """ Compute a session token given a session id and a user id """
         # retrieve the fields used to generate the session token
@@ -1250,7 +1250,7 @@ class ResUsers(models.Model):
         # for new record don't fill the ormcache
         return group_id in (self._get_group_ids() if self.id else self.all_group_ids._origin._ids)
 
-    @api.ormcache('self.id')
+    @api.ormcache('self.id')  # XXX sharedcache? a cheap query: the shared memory may not be faster
     def _get_group_ids(self):
         """ Return ``self``'s group ids (as a tuple)."""
         self.ensure_one()
@@ -1327,8 +1327,7 @@ class ResUsers(models.Model):
     def get_company_currency_id(self):
         return self.env.company.currency_id.id
 
-    # not shared: a CryptContext object
-    @api.ormcache(cache='stable.unshare')
+    @api.ormcache(cache='stable')
     def _crypt_context(self):
         """ Passlib CryptContext instance used to encrypt and verify
         passwords. Can be overridden if technical, legal or political matters
@@ -1699,7 +1698,7 @@ class ResUsersApikeys(models.Model):
             return None
         return uid
 
-    @api.ormcache('scope', 'key')
+    @api.ormcache('scope', 'key')  # XXX not sharedcache: the API key would be in the shared memory, and datetime is not marshallable
     def _check_credentials_cached(self, scope, key):
         """ Return ``(user_id, expiration_date)`` of a valid key, or
         ``(None, None)`` otherwise. The expiration date must be checked by the

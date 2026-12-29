@@ -399,7 +399,6 @@ from odoo.tools.safe_eval import (
     safe_transform,
     to_opcodes,
 )
-from odoo.tools.lru import LRU
 from odoo.tools.misc import str2bool, file_open, file_path
 from odoo.tools.image import image_data_uri
 from odoo.tools.profiler import ExecutionContext
@@ -1068,7 +1067,7 @@ class IrQweb(models.AbstractModel):
 
     @tools.conditional(
         'xml' not in tools.config['dev_mode'],
-        api.ormcache('ref', 'tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())', cache='templates'),
+        api.sharedcache('ref', 'tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())', cache='templates'),
     )
     def _get_template_version(self, ref: int) -> str | tuple:
         """ The digest of the template, or its compiled code when it is not
@@ -1087,7 +1086,7 @@ class IrQweb(models.AbstractModel):
         # unlike hash(), the digest is the same in every worker
         return hashlib.sha256(document.encode()).hexdigest()
 
-    @api.ormcache('ref', 'view_digest', 'cache_key', cache='templates.code')
+    @api.sharedcache('ref', 'view_digest', 'cache_key', cache='templates.code')
     def _template_code__(self, ref: int, view_digest: str, cache_key: tuple):
         """ Memo of the compiled code by version of the template: unlike
         :meth:`_get_template_version`, it is not invalidated with the templates,
@@ -3066,7 +3065,7 @@ class IrQweb(models.AbstractModel):
         # in non-xml-debug mode we want assets to be cached forever, and the admin can force a cache clear
         # by restarting the server after updating the source code (or using the "Clear server cache" in debug tools)
         'xml' not in tools.config['dev_mode'],
-        api.ormcache('bundle', 'css', 'js', 'binary', 'tuple(sorted(assets_params.items()))', 'rtl', 'autoprefix', cache='assets'),
+        api.sharedcache('bundle', 'css', 'js', 'binary', 'tuple(sorted(assets_params.items()))', 'rtl', 'autoprefix', cache='assets'),
     )
     def _generate_asset_links_cache(self, bundle, css=True, js=True, binary=False, assets_params=None, rtl=False, autoprefix=False):
         return self._generate_asset_links(bundle, css, js, binary, False, assets_params, rtl, autoprefix=autoprefix)
@@ -3310,10 +3309,8 @@ def render(template_name: str | int, values: dict, load: Callable[[str], tuple[e
 
     class MockTransaction:
         def __init__(self):
-            self.ormcaches__ = {
-                cache_name: LRU(cache_size)
-                for cache_name, cache_size in _REGISTRY_CACHES.items()
-            }
+            from odoo.orm.environments import CacheLayer  # noqa: PLC0415
+            self.ormcaches__ = {cache_name: CacheLayer(None) for cache_name in _REGISTRY_CACHES}
             self.registry = registry
             self._registry_invalidated = 0
             self._wrote__ = False

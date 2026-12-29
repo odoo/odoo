@@ -15,7 +15,7 @@ _logger = logging.getLogger(__name__)
 
 Type_ = Literal['bool', 'int', 'float', 'str']
 
-INVALID_VALUE = object()
+INVALID_VALUE = ...  # a singleton that marshal keeps (see api.sharedcache)
 
 """
 A dictionary holding some configuration parameters to be initialized when the database is created.
@@ -128,7 +128,7 @@ class IrConfig_Parameter(models.Model):
             return default
         return value
 
-    @api.ormcache('key', 'type_', cache='stable')
+    @api.sharedcache('key', 'type_', cache='stable')
     def _get(self, key: str, type_: Type_ = 'str') -> tuple[Any, int | None]:
         """
         Return a pair ``(value, id)`` with the value of the config parameter (or ``INVALID_VALUE`` if invalid) and

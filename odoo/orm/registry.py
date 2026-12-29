@@ -54,18 +54,19 @@ _REGISTRY_CACHES = {
     'default': 8192,
     'assets': 512,
     'stable': 1024,
-    'stable.unshare': 64,
     'routing': 1024,  # 2 entries per website
     'routing.rewrites': 8192,  # url_rewrite entries
     'templates': 1024,  # templates digest and the pages by url (website.page)
-    'templates.unshare': 64,
     'templates.code': 128,  # code by version of the template, see ir.qweb
     'groups': 64,  # see res.groups
 }
-# shared memory per cache (see odoo.tools.shared_memory): its default size in
-# MB (overridden by --shared-memory, 0 disables it), and the expected average
-# size of its values in bytes, which gives the size of its hashtable
+# shared memory per cache, used by api.sharedcache (see odoo.tools.shared_memory):
+# its default size in MB (overridden by --shared-memory, 0 disables it), and the
+# expected average size of its values in bytes, which gives the size of its
+# hashtable
+# XXX if we have api.sharedcache, then we should have a setting for each cache as we decide by function
 _REGISTRY_SHM_CACHES = {
+    'default': (0, 1000),
     'assets': (16, 650),
     'stable': (16, 800),
     'templates': (64, 250),  # also the urls of the requests (404, variants)
@@ -77,8 +78,8 @@ _REGISTRY_SHM_CACHES = {
 _CACHES_BY_KEY = {
     'default': ('default',),
     'assets': ('assets',),
-    'stable': ('stable', 'default', 'stable.unshare'),
-    'templates': ('templates', 'templates.unshare'),
+    'stable': ('stable', 'default'),
+    'templates': ('templates',),
     'routing': ('routing', 'routing.rewrites'),
     'groups': ('groups', 'default', 'templates'),  # The processing of groups is saved in the view
 }

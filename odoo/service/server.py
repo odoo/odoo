@@ -1581,7 +1581,7 @@ def preload_registries(dbnames):
     return rc
 
 
-def _init_shared_memory():
+def setup_shared_memory():
     """ Create the shared memory of the caches, before forking the workers;
     also with a single process and in tests, for the same behavior. """
     sizes = {name: size for name, (size, _value_size) in _REGISTRY_SHM_CACHES.items()}
@@ -1614,6 +1614,7 @@ def start(preload=None, stop=False):
         if config['test_enable']:
             _logger.warning("Unit testing in workers mode could fail; use --workers 0.")
 
+        setup_shared_memory()
         server = PreforkServer(root)
     else:
         if platform.system() == "Linux" and sys.maxsize > 2**32 and "MALLOC_ARENA_MAX" not in os.environ:
@@ -1638,10 +1639,9 @@ def start(preload=None, stop=False):
                 assert libc.mallopt(ctypes.c_int(M_ARENA_MAX), ctypes.c_int(2))
             except Exception:  # noqa: BLE001
                 _logger.warning("Could not set ARENA_MAX through mallopt()", exc_info=True)
+        if config['shared_memory']:
+            setup_shared_memory()
         server = ThreadedServer(root)
-
-    if not odoo.evented:  # the gevent server is another process: not forked, no shared mapping
-        _init_shared_memory()
 
     watcher = None
     if 'reload' in config['dev_mode'] and not odoo.evented:

@@ -30,6 +30,10 @@ from odoo.tools import config as conf  # noqa: F401
 #conf['db_port'] = 5432
 #conf['db_password'] = 'secret'
 
+# Optional size in MB of the memory shared between the workers, per cache
+# (0 disables it; see --shared-memory)
+#conf['shared_memory'] = {'templates': 64, 'stable': 32}
+
 # ----------------------------------------------------------
 # Initializing the server
 # ----------------------------------------------------------

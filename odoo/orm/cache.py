@@ -12,7 +12,7 @@ import time
 import typing
 
 from odoo.tools.misc import get_object_size
-from odoo.tools.shared_memory import _shared as shared_memories
+from odoo.tools.shared_memory import _shared as shared_memories, serialize
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable
@@ -70,7 +70,8 @@ class ormcache:
     because the underlying cursor will eventually be closed and raise a
     `psycopg2.InterfaceError`.
 
-    See the server option ``--shared-memory``.
+    The values are kept in the memory of the process; see :class:`sharedcache`
+    for values shared between the workers.
     """
     key: Callable[..., tuple]
 
@@ -120,11 +121,8 @@ class ormcache:
         try:
             value = d[key]
         except KeyError:
-            shm_key = self.shared_key(model, key) if self.cache_name in shared_memories else None
             try:
-                if shm_key is None:
-                    raise
-                value = d[key] = shared_memories[self.cache_name].get__(shm_key)
+                value = self._fetch(model, d, key)
             except KeyError:
                 counter.miss += 1
                 counter.tx_miss += tx_first_lookup
@@ -165,41 +163,104 @@ class ormcache:
             counter.cache_name = self.cache_name
             tx_lookups.add(tx_key)
 
-        shm_key = None
         try:
             r = d[key]
             counter.hit += 1
             counter.tx_hit += tx_first_lookup
             return r
         except KeyError:
-            shm_key = self.shared_key(model, key) if self.cache_name in shared_memories else None
-            if shm_key is not None:
-                try:
-                    r = d[key] = shared_memories[self.cache_name].get__(shm_key)
-                    counter.hit += 1
-                    counter.tx_hit += tx_first_lookup
-                    return r
-                except KeyError:
-                    pass
-            counter.miss += 1
-            counter.tx_miss += tx_first_lookup
+            pass
         except TypeError:
             _logger.warning("cache lookup error on %r", key, exc_info=True)
             counter.err += 1
             counter.tx_err += tx_first_lookup
             return self.method(*args, **kwargs)
 
+        try:
+            r = self._fetch(model, d, key)
+            counter.hit += 1
+            counter.tx_hit += tx_first_lookup
+            return r
+        except KeyError:
+            counter.miss += 1
+            counter.tx_miss += tx_first_lookup
+
         start = time.monotonic()
         value = self.method(*args, **kwargs)
         counter.gen_time += time.monotonic() - start
+        self._store(model, d, key, value)
+        return value
+
+    def _fetch(self, model: BaseModel, d: CacheLayer, key: tuple):
+        """ Return the value of ``key`` from outside the transaction cache
+        layer ``d``, and put it in ``d``; or raise ``KeyError``. """
+        raise KeyError(key)
+
+    def _store(self, model: BaseModel, d: CacheLayer, key: tuple, value) -> None:
+        """ Store the computed ``value`` of ``key`` in the transaction cache
+        layer ``d``. """
         d[key] = value
+
+
+class sharedcache(ormcache):
+    """ An :class:`ormcache` whose values are also shared between the workers
+    of a prefork server, through the shared memory of its cache (see the
+    server option ``--shared-memory`` and :mod:`odoo.tools.shared_memory`)::
+
+        @sharedcache('ref', cache='templates')
+        def _get_template_version(self, ref):
+            ...
+
+    A lookup checks the transaction values, then the shared memory, then
+    computes. The shared memory is not used while the registry is loading,
+    before signaling was checked, or once the transaction wrote or invalidated
+    the cache, and without shared memory (no workers, or a size of 0): the
+    values are then cached like with an :class:`ormcache`.
+
+    The method must return a value that ``marshal`` supports (``bytes``,
+    ``str``, numbers, ``None``, and ``tuple``, ``list``, ``dict``, ``set``,
+    ``frozenset`` of those, or code objects), and the arguments of the key
+    must have a ``repr`` that is the same in every process: otherwise the
+    lookup raises ``TypeError``. A value read from the shared memory is a
+    copy: like with an :class:`ormcache`, the callers must not modify it.
+
+    With shared memory, the values are kept in the transaction (and its
+    savepoints), not in the caches of the registry: they do not take the
+    slots of the :class:`ormcache` values, and a transaction reads them from
+    the shared memory again.
+    """
+
+    def __init__(self, *args: str, cache: str, **kwargs):
+        super().__init__(*args, cache=cache, **kwargs)
+        from .registry import _REGISTRY_SHM_CACHES  # noqa: PLC0415
+        assert cache in _REGISTRY_SHM_CACHES, f"sharedcache: no shared memory for cache {cache!r}"
+
+    def _fetch(self, model: BaseModel, d: CacheLayer, key: tuple):
+        shm_key = self.shared_key(model, key)
+        if shm_key is None:
+            raise KeyError(key)
+        value = shared_memories[self.cache_name].get__(shm_key)
+        d.set_local(key, value)  # in the shared memory, not in the caches of the registry
+        return value
+
+    def _store(self, model: BaseModel, d: CacheLayer, key: tuple, value) -> None:
+        shm_key = self.shared_key(model, key)
         if shm_key is not None:
             shared_memories[self.cache_name].set__(shm_key, value)
-        return value
+        else:
+            serialize(value)  # the same values with or without the shared memory
+        if shm_key is not None:
+            # in the shared memory, not in the caches of the registry
+            d.set_local(key, value)
+        else:
+            # not shared: on the LRU, like an ormcache
+            d[key] = value
 
     def shared_key(self, model: BaseModel, key: tuple) -> tuple | None:
         """ Return the key of the value in the shared memory, or ``None`` if
         the shared memory must not be used. """
+        if self.cache_name not in shared_memories:
+            return None
         transaction = model.env.transaction
         if transaction._wrote__:
             return None  # the values may depend on the writes: the transaction layers only

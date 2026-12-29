@@ -645,7 +645,7 @@ class IrModuleModule(models.Model):
         return super().search_panel_select_range(field_name, **kwargs)
 
     @api.model
-    @api.ormcache('module', 'lang', cache='stable')
+    @api.sharedcache('module', 'lang', cache='stable')
     def _get_imported_module_translations_for_webclient(self, module, lang):
         if not lang:
             lang = self.env.context.get("lang") or 'en_US'

@@ -17,7 +17,7 @@ from psycopg2.extras import Json
 from odoo import api, fields, models, tools
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import BinaryBytes, frozendict, reset_cached_properties, split_every, sql, unique, OrderedSet, SQL
+from odoo.tools import BinaryBytes, reset_cached_properties, split_every, sql, unique, OrderedSet, SQL
 from odoo.tools.constants import IN_MAX
 from odoo.tools.safe_eval import expr_eval, safe_eval, datetime, dateutil, time
 from odoo.tools.translate import FIELD_TRANSLATE, LazyTranslate, _
@@ -337,9 +337,16 @@ class IrModel(models.Model):
 
     @api.ormcache('name', cache='stable')
     def _get_id(self, name):
+        if self.env.registry.ready:
+            return self._get_ids().get(name)
         self.env.cr.execute("SELECT id FROM ir_model WHERE model=%s", (name,))
         result = self.env.cr.fetchone()
         return result and result[0]
+
+    @api.sharedcache(cache='stable')
+    def _get_ids(self):
+        self.env.cr.execute("SELECT model, id FROM ir_model")
+        return dict(self.env.cr.fetchall())
 
     @api.ondelete(at_uninstall=True)
     def _drop_table(self):
@@ -1638,7 +1645,7 @@ class IrModelFields(models.Model):
         return self._get_fields_cached(model_name).get(field_name, {}).get('selection', [])
 
     @api.model
-    @api.ormcache('model_name', 'self.env.lang', cache='stable')
+    @api.sharedcache('model_name', 'self.env.lang', cache='stable')
     def _get_fields_cached(self, model_name):
         """ Return the translated information of all model field's in the context's language.
         Note that the result contains the available translations only.
@@ -1659,7 +1666,7 @@ class IrModelFields(models.Model):
             result[field.name]['selection'] = [
                 (sel.value, sel.name) for sel in field.selection_ids
             ]
-        return frozendict(result)
+        return result
 
 
 class IrModelInherit(models.Model):

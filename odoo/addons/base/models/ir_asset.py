@@ -114,7 +114,7 @@ class IrAsset(models.Model):
 
     @tools.conditional(
         'xml' not in tools.config['dev_mode'],
-        api.ormcache('bundle', 'tuple(sorted(assets_params.items()))', cache='assets'),
+        api.sharedcache('bundle', 'tuple(sorted(assets_params.items()))', cache='assets'),
     )
     def _get_asset_paths(self, bundle, assets_params):
         """

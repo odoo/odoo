@@ -201,7 +201,7 @@ class MailTrackMixin(models.AbstractModel):
         self._track_clear()
         return records_su, initial_values, trackings
 
-    @api.ormcache('self.env.uid', 'self.env.su')
+    @api.sharedcache('self.env.uid', 'self.env.su', cache='default')
     def _track_get_fields(self) -> set[str]:
         """ Return the set of tracked fields names for the current model. """
         model_fields = {

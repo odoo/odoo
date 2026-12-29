@@ -350,15 +350,15 @@ class ResCurrency(models.CachedModel):
         return tools.float_is_zero(amount, precision_rounding=self.rounding)
 
     @api.model
-    @api.ormcache(cache='stable')
+    @api.sharedcache(cache='stable')  # XXX ormcache?
     def get_all_currencies(self):
         """Info for all active currencies."""
         currencies = self.sudo().get_all()
-        return frozendict({
+        return {
             c.id: {'name': c.name, 'symbol': c.symbol, 'position': c.position, 'digits': [69, c.decimal_places]}
             for c in currencies
             if c.active
-        })
+        }
 
     @api.model
     def _get_conversion_rate(self, from_currency, to_currency, company=None, date=None):

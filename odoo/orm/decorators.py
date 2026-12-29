@@ -18,7 +18,7 @@ if typing.TYPE_CHECKING:
     type Decorator[C: Callable] = Callable[[C], C]
 
 # re-export here as well
-from .cache import ormcache  # noqa: F401
+from .cache import ormcache, sharedcache  # noqa: F401
 
 _logger = logging.getLogger('odoo.api')
 

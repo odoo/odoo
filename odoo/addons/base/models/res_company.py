@@ -516,7 +516,7 @@ class ResCompany(models.CachedModel):
 
         return main_company
 
-    @api.ormcache('frozenset(self.env.companies.ids)', 'self.id', 'self.env.uid')
+    @api.ormcache('frozenset(self.env.companies.ids)', 'self.id', 'self.env.uid')  # XXX sharedcache? cheap to compute; the key should be tuple(sorted(...))
     def __accessible_branches(self):
         # Get branches of this company that the current user can use
         self.ensure_one()
@@ -595,8 +595,7 @@ class ResCompany(models.CachedModel):
                 if existing is None:
                     company[fname] = field.default(company)
 
-    # not shared: a cache bucket of the process, filled by the caller
-    @ormcache('self.id', cache='stable.unshare')
+    @ormcache('self.id', cache='stable')
     def _get_zeep_cache__(self):  # noqa: PLW3201
         """Return a cache bucket used by ``odoo.tools.zeep`` for XSDs/WSDLs."""
         return {}
