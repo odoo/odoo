@@ -16,9 +16,10 @@ patch(Message.prototype, {
         if (!bodyEl) {
             return;
         }
-        super.prepareMessageBody(...arguments);
+        const roots = super.prepareMessageBody(...arguments);
         Array.from(bodyEl.querySelectorAll(".o-mail-ellipsis")).forEach((el) => el.remove());
         this.insertEllipsisbtn(bodyEl);
+        return roots;
     },
 
     /**
