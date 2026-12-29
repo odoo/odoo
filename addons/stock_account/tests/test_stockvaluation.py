@@ -2229,9 +2229,10 @@ class TestStockValuation(TestStockValuationCommon):
 
     def test_at_date_fifo_2(self):
         """ Check the change of the cost of a fifo product will be taken into account in the value
-        at date for remaining quantities.
+        at date for remaining quantities, also check when valued in batch with another fifo product.
         """
         product = self.product_fifo
+        other_product = self.product_fifo_auto
 
         now = Datetime.now()
         date1 = now - timedelta(days=8)
@@ -2243,6 +2244,7 @@ class TestStockValuation(TestStockValuationCommon):
         # receive 10@10
         with freeze_time(date1):
             self._make_in_move(product, 10, 10)
+            self._make_in_move(other_product, 10, 10)
         with freeze_time(date2):
             self._make_in_move(product, 10, 15)
 
@@ -2283,9 +2285,10 @@ class TestStockValuation(TestStockValuationCommon):
         product = product.with_context(to_date=Datetime.to_string(date5))
         self.assertEqual(product.qty_available, 22)
         self.assertEqual(product.total_value, 440)
-        product = product.with_context(to_date=False)
-        self.assertEqual(product.qty_available, 22)
-        self.assertEqual(product.total_value, 220)
+        # The cost change must also be taken into account when valued in batch
+        products = (product | other_product).with_context(to_date=False)
+        self.assertEqual(products.mapped('qty_available'), [22, 10])
+        self.assertEqual(products.mapped('total_value'), [220, 100])
 
     def test_at_date_fifo_stable_after_std_price_drift(self):
         """ Historical FIFO valuation must remain stable when standard_price
