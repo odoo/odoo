@@ -608,6 +608,7 @@ class Many2one(_Relational['IdType']):
         and return the joined table's corresponding model and alias.
         """
         model = table._model
+        model.check_field_access(self, 'read')
         comodel = model.env[self.comodel_name]
         can_be_null = self not in model.env.registry.not_null_fields
         if self.delegate or model.env.su:
@@ -1261,6 +1262,7 @@ class One2many(_RelationalMulti):
         and return the joined table's corresponding model and alias.
         """
         model = table._model
+        model.check_field_access(self, 'read')
         comodel = model.env[self.comodel_name].with_context(**self.context)
         codomain = self.get_comodel_domain(model)
         coquery = comodel._search(codomain, bypass_access=self.bypass_search_access, search_from_field=self)
@@ -1788,6 +1790,7 @@ class Many2many(_RelationalMulti):
         """ Add a LEFT JOIN to ``query`` by following field ``self``,
         and return the joined table's corresponding model and alias.
         """
+        table._model.check_field_access(self, 'read')
         if not self.store:
             # traverse_related, skip last one if not stored
             if self.related:
